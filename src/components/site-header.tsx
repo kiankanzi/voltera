@@ -28,6 +28,11 @@ export function SiteHeader() {
       data-top={atTop}
       className="group/header fixed inset-x-0 top-0 z-40 text-white"
     >
+      {/* What scrolls away blurs before it reaches the edge of the screen. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-sm transition-opacity duration-500 [mask-image:linear-gradient(#000_30%,transparent)] group-data-[top=true]/header:opacity-0"
+      />
       <div className="shell relative grid h-20 grid-cols-[1fr_auto] items-center transition-[height] duration-500 ease-volt group-data-[top=false]/header:h-22 lg:grid-cols-[1fr_auto_1fr] lg:group-data-[top=true]/header:h-24">
         <div
           aria-hidden="true"

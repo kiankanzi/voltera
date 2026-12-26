@@ -1400,10 +1400,16 @@
   }
 }
 
+/* Only the picture moves: on phones its frame has to end where the shade does. */
 .closing-photo {
-  @variant live {
+  overflow: clip;
+
+  & > img {
     transform-origin: 50% 40%;
-    scale: calc(1.16 - 0.16 * var(--enter));
+
+    @variant live {
+      scale: calc(1.16 - 0.16 * var(--enter));
+    }
   }
 }
 
