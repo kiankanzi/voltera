@@ -226,7 +226,7 @@
     @variant live {
       position: absolute;
       top: 6rem;
-      right: var(--gutter);
+      inset-inline-end: var(--gutter);
       margin: 0;
       opacity: var(--move);
       translate: none;
@@ -242,7 +242,7 @@
       min(0.383 * var(--photo), 74svh - 0.175 * var(--photo)) - 1.1667 *
         var(--card) - 0.75rem
     );
-    right: var(--gutter);
+    inset-inline-end: var(--gutter);
     margin: 0;
     translate: none;
   }
@@ -269,7 +269,8 @@
 
 .journey-line {
   position: absolute;
-  inset: 0.875rem auto 0.875rem 0.3125rem;
+  inset-block: 0.875rem;
+  inset-inline-start: 0.3125rem;
   width: 1px;
   background: rgb(255 255 255 / 0.6);
 }
@@ -308,7 +309,7 @@
   .journey-stop {
     position: absolute;
     top: 0;
-    left: calc(var(--at) * 100%);
+    inset-inline-start: calc(var(--at) * 100%);
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -318,12 +319,12 @@
     }
 
     &[data-align="center"] {
-      translate: -50%;
+      translate: calc(var(--flip) * -50%);
     }
 
     &[data-align="end"] {
       align-items: flex-end;
-      translate: -100%;
+      translate: calc(var(--flip) * -100%);
     }
   }
 
@@ -345,7 +346,7 @@
 
   .journey-current {
     display: block;
-    transform-origin: left;
+    transform-origin: var(--start);
     background: var(--color-volt);
     scale: var(--pin) 1;
   }
@@ -392,7 +393,7 @@
     .journey-dot {
       position: absolute;
       top: 0;
-      left: calc(var(--at) * (100% - 0.6875rem));
+      inset-inline-start: calc(var(--at) * (100% - 0.6875rem));
     }
 
     .journey-number,
@@ -406,11 +407,11 @@
     }
 
     .journey-number {
-      left: 0;
+      inset-inline-start: 0;
     }
 
     .journey-label {
-      left: 2.25rem;
+      inset-inline-start: 2.25rem;
     }
   }
 }
@@ -438,18 +439,19 @@
 
 .points {
   position: relative;
-  padding-left: 2.25rem;
+  padding-inline-start: 2.25rem;
 
   @media (width >= 64rem) {
-    padding-left: 4rem;
+    padding-inline-start: 4rem;
   }
 }
 
 .points-line {
   position: absolute;
-  inset: 0.9rem auto 0 0.3125rem;
+  inset-block: 0.9rem 0;
+  inset-inline-start: 0.3125rem;
   width: 2px;
-  translate: -50%;
+  translate: calc(var(--flip) * -50%);
   background: rgb(0 0 0 / 0.1);
 }
 
@@ -474,7 +476,7 @@
   &::before {
     position: absolute;
     top: 0.55rem;
-    left: -2.25rem;
+    inset-inline-start: -2.25rem;
     width: 0.75rem;
     aspect-ratio: 1;
     border-radius: 50%;
@@ -488,7 +490,7 @@
 
     @media (width >= 64rem) {
       top: 0.95rem;
-      left: -4rem;
+      inset-inline-start: -4rem;
     }
   }
 
@@ -634,18 +636,28 @@
     }
 
     .panels > .panel {
-      inset: 0 auto 0 0;
+      --hidden: calc((1 - var(--is-open)) * var(--rest));
+
+      inset-block: 0;
+      inset-inline: 0 auto;
       width: var(--open);
       height: auto;
-      translate: calc(var(--i) * var(--step) + var(--after) * var(--rest));
+      translate: calc(
+        var(--flip) * (var(--i) * var(--step) + var(--after) * var(--rest))
+      );
       clip-path: inset(
-        0 calc((1 - var(--is-open)) * var(--rest)) 0 0 round var(--radius)
+        0 calc(var(--ltr) * var(--hidden)) 0 calc(var(--rtl) * var(--hidden))
+          round var(--radius)
       );
     }
 
     .panels .panel-photo {
+      /* the subject's distance from the side where the strip is */
+      --focus: calc(var(--rtl) + var(--flip) * var(--focus-x));
+
       translate: calc(
-        (1 - var(--is-open)) * (var(--strip) / 2 - var(--focus-x) * var(--open))
+        var(--flip) * (1 - var(--is-open)) *
+          (var(--strip) / 2 - var(--focus) * var(--open))
       );
     }
 
@@ -654,14 +666,15 @@
     }
 
     .panel:not([data-open="true"]) .panel-button {
-      right: auto;
+      inset-inline-end: auto;
       bottom: 0;
       width: var(--strip);
       height: auto;
     }
 
     .panels .panel-label {
-      inset: auto auto 0 0;
+      inset-block: auto 0;
+      inset-inline: 0 auto;
       width: var(--strip);
       height: auto;
       align-items: flex-start;
@@ -715,7 +728,8 @@
 }
 
 /* The lights sit at 69.3% / 40% of the 2600 × 1733 photo. As in the hero, the
-   photo is laid out at its closest and starts scaled down. */
+   photo is laid out at its closest and starts scaled down. From right to left
+   it is mirrored around the lights, which move to the other side. */
 .why-camera {
   --zoom: 1.3;
   --width: max(100cqw, 200cqh);
@@ -726,11 +740,14 @@
 
   position: absolute;
   top: calc(var(--at-y) - 0.4 * var(--zoom) * var(--height));
-  left: calc(var(--at-x) - 0.693 * var(--zoom) * var(--width));
+  left: calc(
+    var(--rtl) * 100cqw + var(--flip) * var(--at-x) - 0.693 * var(--zoom) *
+      var(--width)
+  );
   width: calc(var(--width) * var(--zoom));
   aspect-ratio: 2600 / 1733;
   transform-origin: 69.3% 40%;
-  scale: var(--scale);
+  scale: calc(var(--flip) * var(--scale)) var(--scale);
 
   @variant live {
     --at-y: 52cqh;
@@ -792,7 +809,7 @@
 }
 
 .why-current {
-  transform-origin: left;
+  transform-origin: var(--start);
 
   @variant live {
     scale: var(--pin) 1;
@@ -877,7 +894,7 @@
     @media (width >= 64rem) {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       grid-template-rows: auto 1fr auto auto;
-      row-gap: 1.5rem;
+      row-gap: clamp(1rem, 4svh, 1.5rem);
     }
 
     @media (width < 64rem) {
@@ -1003,7 +1020,7 @@
   --tall: 88cqh;
 
   position: absolute;
-  right: 8%;
+  inset-inline-end: 8%;
   bottom: 6cqh;
   width: 18.9em;
   height: 38.75em;
@@ -1020,10 +1037,10 @@
   @media (width < 64rem) {
     --tall: min(132cqh, 118cqw);
 
-    right: 50%;
+    inset-inline-end: 50%;
     bottom: auto;
     top: 8cqh;
-    translate: 50%;
+    translate: calc(var(--flip) * 50%);
   }
 }
 
@@ -1047,7 +1064,11 @@
 }
 
 .paid-after {
-  clip-path: inset(0 calc((1 - var(--paid)) * 100%) 0 0 round 1.2em);
+  --hidden: calc((1 - var(--paid)) * 100%);
+  clip-path: inset(
+    0 calc(var(--ltr) * var(--hidden)) 0 calc(var(--rtl) * var(--hidden)) round
+      1.2em
+  );
 }
 
 /* ---------------------------------------------------------------- network
@@ -1078,6 +1099,122 @@
   }
 }
 
+.network-title {
+  font-size: clamp(2.5rem, 1.3rem + 5vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.038em;
+  white-space: nowrap;
+
+  @media (width >= 64rem) {
+    font-size: clamp(2.75rem, min(4.9vw, 7.4svh), 4.25rem);
+  }
+
+  &:lang(fa) {
+    font-size: clamp(2.125rem, 1.1rem + 4.4vw, 4rem);
+    line-height: 1.3;
+
+    @media (width >= 64rem) {
+      font-size: clamp(2.375rem, min(4vw, 6svh), 3.5rem);
+    }
+  }
+}
+
+/* Phones and tablets: the map stays at the top while the list passes under it.
+   Large screens: one screen high, the map fills it, and the list scrolls in a
+   column that is no wider than it needs to be, so the map can be used. */
+.finder {
+  --map-height: clamp(18rem, 80svh, 34rem);
+  --map-pinned: 0px;
+
+  display: flex;
+  flex-direction: column;
+  padding-block: 6rem 2.5rem;
+
+  @media (width < 64rem) and (height >= 40rem) {
+    --map-height: 46svh;
+    --map-pinned: var(--map-height);
+  }
+
+  @media (width >= 64rem) {
+    height: max(100svh, 44rem);
+    padding-block: 6.5rem 0;
+
+    & > :not(.map-view) {
+      position: relative;
+      z-index: 1;
+      width: var(--finder);
+      flex: none;
+    }
+
+    & > .finder-list {
+      flex: 1 1 0;
+    }
+  }
+}
+
+.finder-search {
+  margin-top: 1.5rem;
+}
+
+.finder-status {
+  margin-top: 1.25rem;
+}
+
+.finder-list {
+  margin-top: 0.75rem;
+
+  :is(a, button) {
+    scroll-margin-block: calc(var(--map-pinned) + 5rem) 4rem;
+  }
+
+  @media (width >= 64rem) {
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 3rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+    mask-image: linear-gradient(to top, transparent, #000 3rem);
+  }
+}
+
+.city-heading {
+  z-index: 1;
+  background: var(--color-night);
+
+  /* Lower screens need the space for the stations. */
+  @media (width >= 64rem) or (height >= 40rem) {
+    position: sticky;
+    top: var(--map-pinned);
+  }
+}
+
+/* Without scripts nothing can be opened, so all addresses are on the page. */
+.city-stations {
+  padding-bottom: 0.5rem;
+
+  @media (scripting: enabled) {
+    &:not([data-open="true"]) {
+      display: none;
+    }
+  }
+}
+
+/* The map. Its camera hangs above the country and goes down into a city:
+   --dive runs from 0 to 1. The city's own map is a part of the country, 40
+   times as detailed, so both are drawn with one zoom and stay together. */
+
+@property --dive {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --near {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 @property --look-x {
   syntax: "<number>";
   inherits: true;
@@ -1090,70 +1227,43 @@
   initial-value: 0.5;
 }
 
-@property --zoom {
+@property --city-x {
   syntax: "<number>";
   inherits: true;
-  initial-value: 1;
+  initial-value: 0.5;
+}
+
+@property --city-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
 }
 
 .map-view {
   position: relative;
-  height: min(94vw, 34rem);
-  margin-inline: calc(var(--gutter) * -1);
+  z-index: 2;
+  height: var(--map-height);
+  flex: none;
+  margin: 1.25rem calc(var(--gutter) * -1) 0;
   overflow: clip;
+  background: var(--color-night);
   container-type: size;
 
-  @media (width >= 64rem) {
-    position: absolute;
-    inset: 0;
-    height: auto;
-    margin: 0;
+  @media (width < 64rem) and (height >= 40rem) {
+    position: sticky;
+    top: 0;
   }
-}
-
-/* On large screens the map fills the section; everything else is a column on
-   top of it, no wider than it needs to be, so the map can be used. */
-.finder > :not(.map-view) {
-  @media (width >= 64rem) {
-    position: relative;
-    z-index: 1;
-    align-self: flex-start;
-  }
-}
-
-/* The camera looks at --look-x / --look-y, a point of the map as a share of its
-   width and height, and holds it at the middle of the free area. */
-.map {
-  --near: 2.7;
-  --width: 106cqw;
-  --middle-x: 50cqw;
-  --middle-y: 50cqh;
-
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--width);
-  aspect-ratio: 10 / 9;
-  transform-origin: 0 0;
-  translate: calc(var(--middle-x) - var(--look-x) * var(--width) * var(--zoom))
-    calc(var(--middle-y) - var(--look-y) * 0.9 * var(--width) * var(--zoom));
-  scale: var(--zoom);
 
   @media (width >= 64rem) {
-    --near: 2.1;
     --panel: calc(
       max(0px, (100cqw - 90rem) / 2) + var(--gutter) + var(--finder)
     );
-    --width: calc((100cqw - var(--panel)) * 1.1);
-    --middle-x: calc((100cqw + var(--panel)) / 2 + 2rem);
-    --middle-y: calc(50cqh + 1.5rem);
-  }
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      --look-x 1.1s cubic-bezier(0.5, 0, 0.15, 1),
-      --look-y 1.1s cubic-bezier(0.5, 0, 0.15, 1),
-      --zoom 1.1s cubic-bezier(0.5, 0, 0.15, 1);
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    height: auto;
+    margin: 0;
   }
 }
 
@@ -1167,141 +1277,535 @@
   }
 }
 
-.map-shade {
+.map-camera {
+  /* The widths of both maps, in parts of the free area around the middle */
+  --unit: min(100cqw, 105cqh);
+  --country-width: 1.75;
+  --city-width: 1.2;
+  --closest: 2.4;
+  --middle-x: 50cqw;
+  --middle-y: calc(50cqh + 1.25rem);
+  /* the point of the country at the middle */
+  --rest-x: 0.565;
+  --rest-y: 0.47;
+
+  /* Phones: the cities have to fit in between the header and the captions. */
+  @media (width < 37.5rem) {
+    --country-width: 1.5;
+    --rest-x: 0.55;
+    --rest-y: 0.485;
+  }
+  @media (width < 37.5rem) and (40rem <= height < 52rem) {
+    --country-width: 1.32;
+  }
+  @media (width < 37.5rem) and (40rem <= height < 46rem) {
+    --country-width: 1.1;
+    --rest-x: 0.6;
+  }
+
+  /* of the country, until its part has the width of the city's map */
+  --zoom: calc(
+    1 + (var(--city-width) / (var(--share) * var(--country-width)) - 1) *
+      var(--dive)
+  );
+  /* the city moves from its place in the country to the middle */
+  --rest: calc((1 - var(--dive)) * var(--country-width) * var(--unit));
+  --goal-x: calc(
+    var(--middle-x) + (var(--city-x) - var(--rest-x)) * var(--rest)
+  );
+  --goal-y: calc(
+    var(--middle-y) + (var(--city-y) - var(--rest-y)) * 0.9 * var(--rest)
+  );
+
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(to bottom, var(--color-night), transparent 12%),
-    linear-gradient(to top, var(--color-night), transparent 12%);
-  pointer-events: none;
+
+  &[data-down="true"] {
+    --dive: 1;
+  }
 
   @media (width >= 64rem) {
-    --panel: calc(
-      max(0px, (100cqw - 90rem) / 2) + var(--gutter) + var(--finder)
-    );
+    --unit: min(100cqw - var(--panel), 105cqh);
+    --country-width: 1.2;
+    --city-width: 1.12;
+    --closest: 2.2;
+    --middle-x: calc(50cqw + var(--flip) * (var(--panel) / 2 + 1rem));
+    --middle-y: calc(50cqh + 1.5rem);
+    --rest-x: 0.5;
+    --rest-y: 0.49;
+  }
 
-    background:
-      linear-gradient(
-        to right,
-        var(--color-night) calc(var(--panel) - 3rem),
-        rgb(5 14 19 / 0.82) calc(var(--panel) + 1rem),
-        transparent calc(var(--panel) + 5.5rem)
-      ),
-      linear-gradient(to bottom, rgb(5 14 19 / 0.8), transparent 7rem);
+  /* Zooming looks even when each moment enlarges the picture as much as the
+     one before, so the curves are exponential, with soft ends. */
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      --dive 1.4s
+        linear(
+          0,
+          0.015,
+          0.063,
+          0.147,
+          0.258,
+          0.384,
+          0.511,
+          0.627,
+          0.725,
+          0.804,
+          0.863,
+          0.907,
+          0.938,
+          0.96,
+          0.975,
+          0.985,
+          0.991,
+          0.996,
+          0.998,
+          1,
+          1
+        ),
+      --city-x 0.4s,
+      --city-y 0.4s;
+
+    &[data-down="true"] {
+      transition-duration: 1.6s, 0.4s, 0.4s;
+      transition-timing-function:
+        linear(
+          0,
+          0,
+          0.002,
+          0.004,
+          0.009,
+          0.015,
+          0.025,
+          0.04,
+          0.062,
+          0.093,
+          0.137,
+          0.196,
+          0.275,
+          0.373,
+          0.489,
+          0.616,
+          0.742,
+          0.853,
+          0.937,
+          0.985,
+          1
+        ),
+        ease, ease;
+    }
   }
 }
 
+.country,
+.city {
+  --left: calc(
+    var(--goal-x) - var(--look-x) * var(--scale) * var(--width) * var(--unit)
+  );
+  --top: calc(
+    var(--goal-y) - var(--look-y) * var(--scale) * 0.9 * var(--width) *
+      var(--unit)
+  );
+
+  position: absolute;
+  inset: 0;
+}
+
+.country {
+  --width: var(--country-width);
+  --scale: var(--zoom);
+  --look-x: var(--city-x);
+  --look-y: var(--city-y);
+}
+
+.city {
+  --width: var(--city-width);
+  --scale: calc(
+    var(--zoom) * var(--share) * var(--country-width) / var(--city-width) *
+      var(--near)
+  );
+
+  visibility: hidden;
+
+  &[data-close="true"] {
+    --near: var(--closest);
+  }
+
+  /* From one city straight to the next, the new one fades in over the old. */
+  &[data-last="true"] {
+    z-index: 1;
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      --near 1.1s cubic-bezier(0.5, 0, 0.15, 1),
+      --look-x 1.1s cubic-bezier(0.5, 0, 0.15, 1),
+      --look-y 1.1s cubic-bezier(0.5, 0, 0.15, 1),
+      visibility 0s 0.6s;
+
+    &[data-last="true"] {
+      transition-delay: 0s;
+      animation: map-arrive 0.6s;
+    }
+  }
+}
+
+@keyframes map-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A picture that moves with the camera */
+.map {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--width) * var(--unit));
+  aspect-ratio: 10 / 9;
+  transform-origin: 0 0;
+  translate: var(--left) var(--top);
+  scale: var(--scale);
+  will-change: translate, scale;
+
+  .country > & {
+    opacity: clamp(
+      0,
+      max(1.15 - var(--dive) * 3.6, 0.45 - var(--dive) * 0.6),
+      1
+    );
+  }
+
+  .city > & {
+    /* emerges from a soft spot in the country, whole at the end */
+    opacity: clamp(0, (var(--dive) - 0.02) * 9, 1);
+    mask: radial-gradient(
+      farthest-side,
+      #000 calc(30% + 115% * var(--dive)),
+      transparent calc(90% + 115% * var(--dive))
+    );
+  }
+
+  /* laid out as large as it gets, so that it is sharp there */
+  .city > &.map-close {
+    width: calc(var(--closest) * var(--width) * var(--unit));
+    opacity: clamp(0, (var(--near) - 1.15) * 2, 1);
+    scale: calc(var(--scale) / var(--closest));
+  }
+}
+
+/* Something at --x / --y of the picture, as shares of its width and height */
+.on-map {
+  --at-x: calc(
+    var(--left) + var(--x) * var(--scale) * var(--width) * var(--unit)
+  );
+  --at-y: calc(
+    var(--top) + var(--y) * var(--scale) * 0.9 * var(--width) * var(--unit)
+  );
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: calc(var(--at-x) - 50%) calc(var(--at-y) - 50%);
+}
+
 .map-route {
+  opacity: clamp(0, 1.25 - var(--dive) * 18, 1);
   fill: none;
   stroke: var(--color-volt);
-  stroke-width: calc(0.2 / var(--zoom));
-  stroke-opacity: 0.75;
+  stroke-width: 2.6;
+  stroke-opacity: 0.8;
   stroke-dasharray: 1 1;
+  stroke-linejoin: round;
 
   @variant live {
     stroke-dashoffset: calc(1 - clamp(0, (var(--enter) - 0.42) / 0.5, 1));
   }
 }
 
-.station {
-  --size: 2.375rem;
+/* A city on the country: a light with its name to the side. The button takes
+   in both, so neighbours like Tehran and Karaj can be told apart. */
+.city-light {
   --on: 1;
-  --look: 1;
+  --dot: 1.375rem;
 
-  position: absolute;
-  display: grid;
-  width: var(--size);
-  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  color: #fff;
   cursor: pointer;
-  place-items: center;
-  translate: -50% -50%;
-  scale: calc(var(--on) * var(--look) / var(--zoom));
-
-  @media (width >= 64rem) {
-    --size: 3.75rem;
-  }
+  direction: ltr;
+  opacity: clamp(0, 1.4 - var(--dive) * 30, 1);
+  scale: var(--on);
+  transform-origin: calc(var(--dot) / 2) 50%;
+  translate: calc(var(--at-x) - var(--dot) / 2) calc(var(--at-y) - 50%);
 
   @variant live {
-    --on: clamp(0.001, (var(--enter) - 0.4 - var(--i) * 0.035) * 9, 1);
+    --on: clamp(0.001, (var(--enter) - 0.4 - var(--i) * 0.07) * 9, 1);
+  }
+
+  &::before {
+    width: 0.625rem;
+    aspect-ratio: 1;
+    flex: none;
+    margin-inline: calc((var(--dot) - 0.625rem) / 2);
+    border-radius: 50%;
+    background: var(--color-volt);
+    box-shadow:
+      0 0 0 0.25rem color-mix(in srgb, var(--color-volt) 24%, transparent),
+      0 0 1.75rem 0.5rem color-mix(in srgb, var(--color-volt) 36%, transparent);
+    content: "";
+  }
+
+  &[data-side="west"] {
+    flex-direction: row-reverse;
+    transform-origin: calc(100% - var(--dot) / 2) 50%;
+    translate: calc(var(--at-x) - 100% + var(--dot) / 2) calc(var(--at-y) - 50%);
+  }
+
+  &[data-side="south"] {
+    /* On the smallest maps it would touch its neighbour there. */
+    @media not ((width < 37.5rem) and (40rem <= height < 46rem)) {
+      height: auto;
+      flex-direction: column;
+      padding-top: calc((var(--dot) - 0.625rem) / 2);
+      transform-origin: 50% calc(var(--dot) / 2);
+      translate: calc(var(--at-x) - 50%) calc(var(--at-y) - var(--dot) / 2);
+    }
   }
 
   &[data-match="false"] {
-    --look: 0.55;
+    opacity: 0.45;
+  }
+
+  .map-camera[data-down="true"] & {
+    pointer-events: none;
+  }
+}
+
+.city-label {
+  display: flex;
+  gap: 0.375rem;
+  border-radius: 99rem;
+  background: rgb(5 14 19 / 0.78);
+  padding: 0.125rem 0.625rem;
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+
+  &:lang(fa) {
+    direction: rtl;
+  }
+
+  .city-light:is(:hover, [data-hinted="true"]) & {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.375rem;
+  }
+}
+
+/* A station in a city: large and bright if it charges fast */
+.station {
+  --size: 0.875rem;
+  --on: clamp(0.001, (var(--dive) - 0.6 - var(--i) * 0.005) * 8, 1);
+  --look: 1;
+
+  display: grid;
+  width: max(1.5rem, var(--size));
+  aspect-ratio: 1;
+  cursor: pointer;
+  place-items: center;
+  scale: calc(var(--on) * var(--look));
+
+  &[data-fast="true"] {
+    --size: 1.5rem;
+    z-index: 1;
+
+    @media (width >= 64rem) {
+      --size: 1.75rem;
+    }
+  }
+
+  &[data-match="false"] {
+    --look: 0.6;
+    opacity: 0.45;
+  }
+
+  &:is(:hover, [data-hinted="true"]) {
+    --look: 1.2;
+    z-index: 3;
+    opacity: 1;
   }
 
   &[data-chosen="true"] {
-    --look: 1.3;
+    --size: 2.25rem;
+    --look: 1;
     z-index: 2;
   }
-
-  &:hover {
-    z-index: 3;
-  }
 }
 
-.station-halo,
 .station-core {
-  grid-area: 1 / 1;
   display: grid;
+  width: var(--size);
   aspect-ratio: 1;
   place-items: center;
+  border: 1.5px solid var(--color-volt);
   border-radius: 50%;
-}
-
-.station-halo {
-  width: 100%;
-  border: 1px solid color-mix(in srgb, var(--status) 45%, transparent);
-  background: radial-gradient(
-    closest-side,
-    transparent 50%,
-    color-mix(in srgb, var(--status) 34%, transparent)
-  );
-}
-
-.station-core {
-  width: 56%;
-  background: #0c1520;
-  color: var(--status);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status) 55%, #0c1520);
+  background: #17301f;
+  color: #000;
 
   & > svg {
-    width: 56%;
+    width: 58%;
     height: auto;
+    opacity: 0;
+  }
+
+  .station:is([data-fast="true"], [data-chosen="true"]) & {
+    background: var(--color-volt);
+    box-shadow: 0 0 1.25rem
+      color-mix(in srgb, var(--color-volt) 40%, transparent);
+
+    & > svg {
+      opacity: 1;
+    }
+  }
+
+  .station[data-approximate="true"] & {
+    border-style: dashed;
+    border-color: #fff;
   }
 
   .station[data-chosen="true"] & {
-    background: var(--status);
-    color: #000;
+    box-shadow:
+      0 0 0 0.375rem color-mix(in srgb, var(--color-volt) 24%, transparent),
+      0 0 2.5rem 0.5rem color-mix(in srgb, var(--color-volt) 45%, transparent);
   }
 }
 
 .station-label {
   position: absolute;
-  bottom: calc(100% + 0.375rem);
-  display: flex;
-  align-items: center;
+  bottom: calc(100% + 0.5rem);
   border-radius: 99rem;
   background: #fff;
   padding: 0.3125rem 0.75rem;
   color: #000;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-medium);
-  line-height: 1.25rem;
+  line-height: 1.375rem;
   letter-spacing: -0.015em;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
 
-  .station:hover &,
-  .station[data-chosen="true"] & {
+  .station:is(:hover, [data-hinted="true"], [data-chosen="true"]) & {
     opacity: 1;
   }
 }
 
 .station,
+.station-core,
 .station-label {
   @media (prefers-reduced-motion: no-preference) {
-    transition: opacity 0.25s;
+    transition:
+      opacity 0.25s,
+      width 0.25s;
+  }
+}
+
+.map-you {
+  width: 1rem;
+  aspect-ratio: 1;
+  z-index: 4;
+  border: 0.1875rem solid #fff;
+  border-radius: 50%;
+  background: #1f7bff;
+  box-shadow: 0 0 0 0.375rem rgb(31 123 255 / 0.3);
+  pointer-events: none;
+
+  .country > & {
+    opacity: clamp(0, 1.4 - var(--dive) * 30, 1);
+  }
+
+  .city > & {
+    opacity: clamp(0, (var(--dive) - 0.6) * 4, 1);
+  }
+}
+
+.map-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, var(--color-night), transparent 12%),
+    linear-gradient(to top, var(--color-night), transparent 16%);
+  pointer-events: none;
+
+  @media (width >= 64rem) {
+    background:
+      linear-gradient(
+        calc(90deg * var(--flip)),
+        var(--color-night) calc(var(--panel) + 0.5rem),
+        rgb(5 14 19 / 0.82) calc(var(--panel) + 2.5rem),
+        transparent calc(var(--panel) + 7rem)
+      ),
+      linear-gradient(to bottom, rgb(5 14 19 / 0.8), transparent 7rem);
+  }
+}
+
+.map-label {
+  position: absolute;
+  bottom: 1.25rem;
+  inset-inline-start: var(--gutter);
+  z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+  border-radius: 99rem;
+  padding: 0.5rem 1.0625rem;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  letter-spacing: -0.025em;
+
+  @media (width >= 64rem) {
+    top: 6.75rem;
+    bottom: auto;
+    inset-inline: auto var(--gutter);
+  }
+}
+
+.map-credit {
+  position: absolute;
+  bottom: 1.25rem;
+  inset-inline-end: var(--gutter);
+  z-index: 2;
+  max-width: min(11.5rem, 100cqw - 2 * var(--gutter) - 9.5rem);
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+  text-align: start;
+
+  /* readable with a pin or a bright road behind it */
+  & > span {
+    display: block;
+    margin: -0.125rem -0.5rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.5rem;
+    background: rgb(5 14 19 / 0.74);
+  }
+
+  & a {
+    padding-block: 0.375rem;
+  }
+
+  & a:hover {
+    text-decoration: underline;
+  }
+
+  @media (width >= 64rem) {
+    max-width: none;
+    font-size: 0.75rem;
   }
 }
 
@@ -1328,10 +1832,11 @@
   &::after {
     position: absolute;
     top: 32%;
-    right: calc(-0.375rem - 6px);
+    inset-inline-end: calc(-0.375rem - 6px);
     width: 0.375rem;
     height: 36%;
-    border-radius: 0 0.375rem 0.375rem 0;
+    border-start-end-radius: 0.375rem;
+    border-end-end-radius: 0.375rem;
     background: #000;
     content: "";
   }
@@ -1357,7 +1862,7 @@
 }
 
 .battery-had {
-  left: 0;
+  inset-inline-start: 0;
   background: #000;
 }
 

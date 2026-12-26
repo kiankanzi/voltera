@@ -1,5 +1,7 @@
 import type { SVGProps } from "react";
 
+import { cn } from "@/lib/utils";
+
 type IconProps = SVGProps<SVGSVGElement>;
 
 /** Line icons drawn to match the design where Lucide has no equivalent. */
@@ -20,18 +22,31 @@ function LineIcon({ children, ...props }: IconProps) {
   );
 }
 
-export function ArrowOut(props: IconProps) {
+/** Arrows point the way the text runs. */
+const directional = "rtl:-scale-x-100";
+
+export function ArrowOut({ className, ...props }: IconProps) {
   return (
-    <LineIcon viewBox="0 0 16 16" strokeWidth={1.65} {...props}>
+    <LineIcon
+      viewBox="0 0 16 16"
+      strokeWidth={1.65}
+      className={cn(directional, className)}
+      {...props}
+    >
       <path d="M1 15 14.3 1.7" />
       <path d="M4.7.9c2.9 1.6 6.3 1.8 9.8.6-1.2 3.5-1 6.9.6 9.8" />
     </LineIcon>
   );
 }
 
-export function ArrowHook(props: IconProps) {
+export function ArrowHook({ className, ...props }: IconProps) {
   return (
-    <LineIcon viewBox="0 0 18 18" strokeWidth={1.4} {...props}>
+    <LineIcon
+      viewBox="0 0 18 18"
+      strokeWidth={1.4}
+      className={cn(directional, className)}
+      {...props}
+    >
       <path d="M9.3 3.2H5.2a4.4 4.4 0 0 0 0 8.8h11.4" />
       <path d="m13.2 8.5 3.5 3.5-3.5 3.5" />
     </LineIcon>
@@ -104,28 +119,6 @@ export function BoltSolid(props: IconProps) {
   return (
     <SolidIcon {...props}>
       <path d="M14.9 2.6c.2-1.3-1.4-2-2.2-1L4.3 11.9c-.7.9-.1 2.2 1 2.2h4.3l-1 7.3c-.2 1.3 1.5 2 2.3 1l8.3-10.3c.7-.9.1-2.2-1-2.2h-4.4l1.1-7.3Z" />
-    </SolidIcon>
-  );
-}
-
-export function WrenchSolid(props: IconProps) {
-  return (
-    <SolidIcon {...props}>
-      <path
-        fillRule="evenodd"
-        d="M16.5 1.5c.8 0 1.5.1 2.2.4.5.2.6.9.2 1.2l-2.7 2.8c-.3.3-.3.7 0 1l.9.9c.3.3.7.3 1 0l2.8-2.7c.4-.4 1-.3 1.2.2a6.1 6.1 0 0 1-7.6 8.1l-1.1 1.1-3.9-3.9 1.1-1.1A6.1 6.1 0 0 1 16.5 1.5ZM8.4 11.6l4 4-5.7 5.8a2.8 2.8 0 1 1-4-4l5.7-5.8Zm-3.7 8.9a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"
-      />
-    </SolidIcon>
-  );
-}
-
-export function WarningSolid(props: IconProps) {
-  return (
-    <SolidIcon {...props}>
-      <path
-        fillRule="evenodd"
-        d="M8.9 3.8a3.6 3.6 0 0 1 6.2 0l6.4 11.2a3.6 3.6 0 0 1-3.1 5.4H5.6a3.6 3.6 0 0 1-3.1-5.4L8.9 3.8ZM12 7.5c-.6 0-1 .4-1 1v4a1 1 0 1 0 2 0v-4c0-.6-.4-1-1-1Zm0 9.9a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"
-      />
     </SolidIcon>
   );
 }

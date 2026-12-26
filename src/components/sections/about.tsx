@@ -3,11 +3,12 @@ import { Eyebrow } from "@/components/eyebrow";
 import { Photo } from "@/components/photo";
 import { PillLink } from "@/components/pill-link";
 import { Scene } from "@/components/scene";
-import { about } from "@/content/site";
+import type { Content } from "@/content/types";
 
-const words = about.text.split(" ");
+export function About({ content }: { content: Content }) {
+  const { about } = content;
+  const words = about.text.split(" ");
 
-export function About() {
   return (
     <section id="about" className="sheet full-screen">
       <div className="shell pt-24 pb-24 lg:pt-44 lg:pb-40">
@@ -70,7 +71,7 @@ export function About() {
             <ul className="space-y-14 lg:space-y-[14svh]">
               {about.points.map((point) => (
                 <Scene as="li" key={point.title} className="point">
-                  <h3 className="text-[1.625rem] leading-[1.15] font-medium tracking-[-0.03em] text-balance lg:text-[2.5rem]">
+                  <h3 className="text-[1.625rem] leading-[1.15] font-medium tracking-[-0.03em] text-balance lg:text-[2.5rem] fa:text-[1.5rem] fa:leading-[1.45] fa:lg:text-[2.125rem]">
                     {point.title}
                   </h3>
                   <p className="mt-3 max-w-[28rem] text-lg leading-7 font-light tracking-tight lg:mt-4 lg:text-xl lg:leading-7.5">

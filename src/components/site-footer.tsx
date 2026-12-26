@@ -1,20 +1,23 @@
 import type { ComponentType, SVGProps } from "react";
 
 import { Facebook, Instagram, XLogo, YouTube } from "@/components/icons";
+import { LanguageLink } from "@/components/language-link";
 import { Logo } from "@/components/logo";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { Scene } from "@/components/scene";
-import { footer, type SiteLink } from "@/content/site";
+import type { Content, SiteLink, SocialId } from "@/content/types";
 import { cn } from "@/lib/utils";
 
-const socialIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
+const socialIcons: Record<SocialId, ComponentType<SVGProps<SVGSVGElement>>> = {
   facebook: Facebook,
   instagram: Instagram,
   x: XLogo,
   youtube: YouTube,
 };
 
-export function SiteFooter() {
+export function SiteFooter({ content }: { content: Content }) {
+  const { footer, otherLanguage } = content;
+
   return (
     <footer data-surface="dark" className="bg-black text-white">
       <div className="shell pt-14 pb-7 lg:pt-24">
@@ -23,17 +26,20 @@ export function SiteFooter() {
             id="stay-connected"
             className="scroll-mt-4 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-x-5 lg:col-span-5"
           >
-            <h2 className="max-w-[8em] text-[2.25rem] leading-[1.06] font-medium tracking-[-0.035em] md:max-lg:row-span-2 lg:text-[3rem]">
+            <h2 className="max-w-[8em] text-[2.25rem] leading-[1.06] font-medium tracking-[-0.035em] fa:leading-[1.35] fa:lg:text-[2.625rem] md:max-lg:row-span-2 lg:text-[3rem]">
               {footer.newsletter.title}
             </h2>
             <div className="mt-7 max-w-md md:max-lg:mt-0 lg:mt-9">
-              <NewsletterForm />
+              <NewsletterForm text={footer.newsletter} />
             </div>
-            <ul className="mt-6 flex gap-2">
-              {footer.socials.map((social) => (
-                <SocialIcon key={social.id} {...social} />
-              ))}
-            </ul>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <ul className="flex gap-2">
+                {footer.socials.map((social) => (
+                  <SocialIcon key={social.id} {...social} />
+                ))}
+              </ul>
+              <LanguageLink language={otherLanguage} className="h-12 px-5" />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:col-span-6 lg:col-start-7">
@@ -67,14 +73,19 @@ export function SiteFooter() {
             {footer.copyright}
           </p>
           <a
-            href={`tel:${footer.phone.replace(/[^+\d]/g, "")}`}
+            href={footer.phone.href}
+            dir="ltr"
             className="-my-1 justify-self-end rounded-sm py-1 underline-offset-4 hover:underline"
           >
-            {footer.phone}
+            {footer.phone.label}
           </a>
         </div>
-        <p className="mt-6 border-t border-white/16 pt-6 text-center text-base leading-6 font-medium tracking-tight">
-          {footer.credit}
+        <p
+          lang="en"
+          dir="ltr"
+          className="mt-6 border-t border-white/16 pt-6 text-center text-base leading-6 font-medium tracking-tight"
+        >
+          Designed and Developed by Ravand
         </p>
       </div>
     </footer>
@@ -100,7 +111,7 @@ function FooterLink({ label, href }: SiteLink) {
   );
 }
 
-function SocialIcon({ id, label, href }: SiteLink & { id: string }) {
+function SocialIcon({ id, label, href }: SiteLink & { id: SocialId }) {
   const Icon = socialIcons[id];
   const style = "glass grid size-12 place-items-center rounded-full";
 

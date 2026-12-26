@@ -1,11 +1,15 @@
-import heroPhoto from "@/assets/photos/hero.jpg";
+import photoRtl from "@/assets/photos/hero-rtl.jpg";
+import photo from "@/assets/photos/hero.jpg";
 import { Photo } from "@/components/photo";
 import { PillLink } from "@/components/pill-link";
 import { Scene } from "@/components/scene";
 import { ChargingStatus } from "@/components/sections/charging-status";
-import { hero } from "@/content/site";
+import type { Content } from "@/content/types";
+import { formatNumber } from "@/lib/format";
 
-export function Hero() {
+export function Hero({ content }: { content: Content }) {
+  const { hero, dir } = content;
+
   return (
     <Scene
       id="top"
@@ -15,20 +19,25 @@ export function Hero() {
     >
       <div data-stage className="stage isolate bg-black">
         <div className="hero-view -z-10">
-          <div className="hero-camera will-change-transform">
-            <Photo
-              src={heroPhoto}
-              alt={hero.photoAlt}
-              fill
-              preload
-              fetchPriority="high"
-              sizes="(width < 48rem) 680px, (width < 68rem) 1200px, 130vw"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-1/5 bg-linear-to-b from-black"
-            />
-            <Cable />
+          {/* From right to left the whole scene is mirrored, except for the
+              lettering on the charger: its photo is turned back. */}
+          <div className="absolute inset-0 rtl:-scale-x-100">
+            <div className="hero-camera will-change-transform">
+              <Photo
+                src={dir === "rtl" ? photoRtl : photo}
+                alt={hero.photoAlt}
+                fill
+                preload
+                fetchPriority="high"
+                sizes="(width < 48rem) 680px, (width < 68rem) 1200px, 130vw"
+                className="rtl:-scale-x-100"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1/5 bg-linear-to-b from-black"
+              />
+              <Cable />
+            </div>
           </div>
           <div aria-hidden="true" className="hero-shade" />
         </div>
@@ -68,8 +77,8 @@ export function Hero() {
             </div>
           </div>
 
-          <ChargingStatus className="hero-card appear" />
-          <Journey />
+          <ChargingStatus content={content} className="hero-card appear" />
+          <Journey content={content} />
         </div>
       </div>
     </Scene>
@@ -133,21 +142,30 @@ function Cable() {
   );
 }
 
+/** Where the five stops sit on the line, 0 to 1. */
+const stops = [
+  { at: 0, align: "start" },
+  { at: 0.2333, align: "start" },
+  { at: 0.5, align: "center" },
+  { at: 0.694, align: "start" },
+  { at: 1, align: "end" },
+];
+
 /** The five stops of a trip, along a line that fills as the page scrolls. */
-function Journey() {
+function Journey({ content }: { content: Content }) {
   return (
     <div className="journey">
       <span aria-hidden="true" className="journey-line" />
       <span aria-hidden="true" className="journey-line journey-current" />
       <ol className="journey-stops">
-        {hero.journey.map((stop, index) => (
+        {stops.map((stop, index) => (
           <li
-            key={stop.label}
+            key={stop.at}
             data-align={stop.align}
             style={
               {
                 "--at": stop.at,
-                "--next": hero.journey[index + 1]?.at ?? 2,
+                "--next": stops[index + 1]?.at ?? 2,
               } as React.CSSProperties
             }
             className="journey-stop"
@@ -157,10 +175,12 @@ function Journey() {
               aria-hidden="true"
               className="journey-number text-lg leading-6 font-light tracking-tight md:text-2xl md:leading-8 xl:text-[1.875rem]"
             >
-              0{index + 1}
+              {formatNumber(index + 1, content.locale, {
+                minimumIntegerDigits: 2,
+              })}
             </span>
             <span className="journey-label text-lg leading-6 font-light tracking-snug whitespace-nowrap md:leading-7 md:max-lg:text-base xl:text-2xl xl:leading-7">
-              {stop.label}
+              {content.hero.journey[index]}
             </span>
           </li>
         ))}

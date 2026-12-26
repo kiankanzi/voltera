@@ -1,5 +1,6 @@
 import { BoltSolid } from "@/components/icons";
-import { hero } from "@/content/site";
+import type { Content } from "@/content/types";
+import { fill, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /* The dial, in the card's own 240 × 280 units. */
@@ -42,7 +43,15 @@ const hatches = HATCHES.map((length, index) => {
 });
 
 /** The glass card above the charger: a dial that fills to 61% on load. */
-export function ChargingStatus({ className }: { className?: string }) {
+export function ChargingStatus({
+  content,
+  className,
+}: {
+  content: Content;
+  className?: string;
+}) {
+  const { locale, units, hero } = content;
+
   return (
     <div
       className={cn(
@@ -55,7 +64,7 @@ export function ChargingStatus({ className }: { className?: string }) {
         viewBox="0 0 240 280"
         fill="none"
         stroke="currentColor"
-        className="absolute inset-0 size-full"
+        className="absolute inset-0 size-full rtl:-scale-x-100"
         aria-hidden="true"
       >
         <circle cx="210" cy="30" r="22" className="stroke-white/12" />
@@ -67,8 +76,6 @@ export function ChargingStatus({ className }: { className?: string }) {
           strokeLinecap="round"
           className="sweep"
         />
-        <BoltSolid x="200.5" y="20.5" width="19" height="19" stroke="none" />
-
         {dots.map(({ x, y }) => (
           <circle
             key={`${x} ${y}`}
@@ -99,11 +106,15 @@ export function ChargingStatus({ className }: { className?: string }) {
         />
       </svg>
 
-      <p className="absolute top-[7.15%] left-[6.67%] text-[0.8125rem] leading-5 font-medium tracking-tight md:text-[0.9375rem] xl:text-base">
+      <BoltSolid className="absolute end-[8.54%] top-[7.32%] w-[7.92%]" />
+
+      <p className="absolute start-[6.67%] top-[7.15%] text-[0.8125rem] leading-5 font-medium tracking-tight md:text-[0.9375rem] xl:text-base">
         {hero.status.title}
       </p>
       <p className="absolute top-[51.6%] left-1/2 -translate-1/2 text-base leading-none tracking-[-0.04em] md:text-lg">
-        <span className="sr-only">61%</span>
+        <span className="sr-only">
+          {fill(units.percent, formatNumber(61, locale))}
+        </span>
         <span aria-hidden="true" className="charge-value hero-level" />
       </p>
       <div className="absolute inset-x-[6.67%] bottom-[5%] flex items-center justify-between text-[0.6875rem] leading-5 tracking-tight whitespace-nowrap md:text-[0.8125rem] xl:text-sm">

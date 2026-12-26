@@ -1,17 +1,17 @@
 import { CheckIcon } from "lucide-react";
 
+import photoRtl from "@/assets/photos/hero-rtl.jpg";
 import photo from "@/assets/photos/hero.jpg";
 import { Eyebrow } from "@/components/eyebrow";
 import { TwoStars } from "@/components/icons";
 import { Photo } from "@/components/photo";
 import { PillLink } from "@/components/pill-link";
 import { ChargeCalculator } from "@/components/sections/charge-calculator";
-import { pricing } from "@/content/site";
+import type { Content, Plan } from "@/content/types";
 
-type Plan = (typeof pricing.plans)[number];
-
-export function Pricing() {
-  const [flexible, premium] = pricing.plans;
+export function Pricing({ content }: { content: Content }) {
+  const { pricing, dir, locale } = content;
+  const { flexible, premium } = pricing;
 
   return (
     <section id="pricing" className="sheet full-screen">
@@ -26,7 +26,7 @@ export function Pricing() {
           <article className="rounded-[2rem] bg-mist p-5 md:p-10 lg:rounded-[2.5rem]">
             <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
               <div>
-                <h3 className="text-[2rem] leading-none font-medium tracking-[-0.035em] lg:text-[2.5rem]">
+                <h3 className="text-[2rem] leading-none font-medium tracking-[-0.035em] lg:text-[2.5rem] fa:text-[1.75rem] fa:leading-[1.4] fa:lg:text-[2.125rem]">
                   {flexible.name}
                 </h3>
                 <p className="type-body mt-3 max-w-[22rem] text-black/75">
@@ -37,7 +37,13 @@ export function Pricing() {
             </div>
 
             <div className="my-8 border-y border-black/10 py-8 lg:my-10 lg:py-10">
-              <ChargeCalculator />
+              <ChargeCalculator
+                text={content.calculator}
+                units={content.units}
+                rate={pricing.rate}
+                locale={locale}
+                dir={dir}
+              />
             </div>
 
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-7">
@@ -54,16 +60,16 @@ export function Pricing() {
           >
             <div className="absolute inset-x-0 top-0 -z-10 h-[84%]">
               <Photo
-                src={photo}
+                src={dir === "rtl" ? photoRtl : photo}
                 alt=""
                 fill
                 sizes="(width < 64rem) 1080px, 1300px"
-                className="object-cover object-[90%_50%]"
+                className="object-cover object-[90%_50%] rtl:object-[10%_50%]"
               />
               <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#000b,#0003_30%,#0000_44%,#000b_70%,#000_96%)]" />
             </div>
 
-            <h3 className="flex items-center justify-between text-[2rem] leading-none font-medium tracking-[-0.035em] lg:text-[2.5rem]">
+            <h3 className="flex items-center justify-between text-[2rem] leading-none font-medium tracking-[-0.035em] lg:text-[2.5rem] fa:text-[1.75rem] fa:leading-[1.4] fa:lg:text-[2.125rem]">
               {premium.name}
               <TwoStars className="size-10 text-volt" strokeWidth={1.2} />
             </h3>

@@ -1,42 +1,33 @@
-/**
- * Albers equal-area projection, fitted to the relief map in
- * `assets/network-map.webp` (800 × 720 units). Turns a longitude and latitude
- * into a position on that image, in percent.
- */
-const WIDTH = 800;
-const HEIGHT = 720;
-const EARTH_RADIUS_KM = 6371;
-const VISIBLE_WIDTH_KM = 5350;
+import type { MapArea } from "@/content/stations/maps";
 
-const rad = (degrees: number) => (degrees * Math.PI) / 180;
+export type Position = [latitude: number, longitude: number];
 
-const parallel1 = Math.sin(rad(29.5));
-const n = (parallel1 + Math.sin(rad(45.5))) / 2;
-const c = 1 - parallel1 ** 2 + 2 * n * parallel1;
-const radiusAt = (lat: number) => Math.sqrt(c - 2 * n * Math.sin(rad(lat))) / n;
+/** A point of a map, as shares of its width and height. */
+export type Place = { x: number; y: number };
 
-const centerLon = -97.5;
-const centerRadius = radiusAt(38.6);
-const unitsPerRadian = (EARTH_RADIUS_KM / VISIBLE_WIDTH_KM) * WIDTH;
-
-export function projectToMap(lon: number, lat: number) {
-  const angle = n * rad(lon - centerLon);
-  const radius = radiusAt(lat);
-  const x = WIDTH / 2 + radius * Math.sin(angle) * unitsPerRadian;
-  const y =
-    HEIGHT * 0.485 - (centerRadius - radius * Math.cos(angle)) * unitsPerRadian;
-
-  return { x: (x / WIDTH) * 100, y: (y / HEIGHT) * 100 };
+export function placeOn(map: MapArea, [latitude, longitude]: Position): Place {
+  return {
+    x: (longitude - map.west) / (map.east - map.west),
+    y: (map.north - latitude) / (map.north - map.south),
+  };
 }
 
-const EARTH_RADIUS_MI = 3959;
+export function isOn(map: MapArea, position: Position) {
+  const { x, y } = placeOn(map, position);
+  return x > 0 && x < 1 && y > 0 && y < 1;
+}
 
-export type Position = { lon: number; lat: number };
+export function centreOf(map: MapArea): Position {
+  return [(map.north + map.south) / 2, (map.east + map.west) / 2];
+}
 
-/** Distance as the crow flies, in miles. */
-export function milesBetween(from: Position, to: Position) {
-  const across = Math.sin(rad(to.lon - from.lon) / 2) ** 2;
-  const up = Math.sin(rad(to.lat - from.lat) / 2) ** 2;
-  const a = up + Math.cos(rad(from.lat)) * Math.cos(rad(to.lat)) * across;
-  return 2 * EARTH_RADIUS_MI * Math.asin(Math.sqrt(a));
+const EARTH_RADIUS_KM = 6371;
+const rad = (degrees: number) => (degrees * Math.PI) / 180;
+
+/** Distance as the crow flies. */
+export function kmBetween(from: Position, to: Position) {
+  const up = Math.sin(rad(to[0] - from[0]) / 2) ** 2;
+  const across = Math.sin(rad(to[1] - from[1]) / 2) ** 2;
+  const a = up + Math.cos(rad(from[0])) * Math.cos(rad(to[0])) * across;
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
 }

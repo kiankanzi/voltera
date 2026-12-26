@@ -3,10 +3,8 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import { ArrowSwap } from "@/components/pill-link";
-import { footer } from "@/content/site";
+import type { Content } from "@/content/types";
 import { cn } from "@/lib/utils";
-
-const text = footer.newsletter;
 
 type Message = { kind: "error" | "info"; text: string };
 
@@ -15,7 +13,11 @@ type Message = { kind: "error" | "info"; text: string };
  * To connect it, replace the last `setMessage` with a request to your
  * email service.
  */
-export function NewsletterForm() {
+export function NewsletterForm({
+  text,
+}: {
+  text: Content["footer"]["newsletter"];
+}) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message | null>(null);
@@ -44,7 +46,7 @@ export function NewsletterForm() {
       </label>
       <div
         className={cn(
-          "glass flex h-15 items-center rounded-full pr-0.75 transition-colors has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-ring",
+          "glass flex h-15 items-center rounded-full pe-0.75 transition-colors has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-ring",
           failed && "border-[#ff8a8a]",
         )}
       >
@@ -53,13 +55,14 @@ export function NewsletterForm() {
           id={id}
           name="email"
           type="email"
+          dir="ltr"
           required
           autoComplete="email"
           placeholder={text.label}
           aria-invalid={failed}
           aria-describedby={`${id}-message`}
           onChange={() => setMessage(null)}
-          className="h-full min-w-0 grow rounded-full bg-transparent pl-4.75 text-base tracking-tight text-white outline-none placeholder:text-white/60"
+          className="h-full w-full min-w-0 rounded-full bg-transparent px-4.75 text-base tracking-tight text-white outline-none placeholder:text-white/60 rtl:text-right"
         />
         <button
           type="submit"
@@ -73,7 +76,7 @@ export function NewsletterForm() {
         id={`${id}-message`}
         role="status"
         className={cn(
-          "min-h-7 pt-2 pl-5 text-sm leading-5 tracking-[-0.01em]",
+          "min-h-7 ps-5 pt-2 text-sm leading-5 tracking-[-0.01em]",
           failed ? "text-[#ff9c9c]" : "text-white/75",
         )}
       >

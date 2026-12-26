@@ -4,6 +4,7 @@ import { MenuIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ArrowOut } from "@/components/icons";
+import { LanguageLink } from "@/components/language-link";
 import { Logo } from "@/components/logo";
 import { PillLink } from "@/components/pill-link";
 import {
@@ -13,14 +14,24 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { headerAction, nav, site } from "@/content/site";
+import type { Content, OtherLanguage } from "@/content/types";
+
+type HeaderText = Content["header"];
 
 /**
  * Open and transparent over the first screen. Further down it becomes a dark
  * bar that stays in reach, with a battery that fills as the page goes on.
  */
-export function SiteHeader() {
-  const { atTop, current } = useHeaderState();
+export function SiteHeader({
+  text,
+  otherLanguage,
+  dir,
+}: {
+  text: HeaderText;
+  otherLanguage: OtherLanguage;
+  dir: Content["dir"];
+}) {
+  const { atTop, current } = useHeaderState(text.links);
 
   return (
     <header
@@ -41,24 +52,24 @@ export function SiteHeader() {
 
         <a
           href="#top"
-          className="-my-2 justify-self-start rounded-sm py-2 max-md:group-data-[top=false]/header:pl-1.5"
-          aria-label={`${site.name}, back to top`}
+          className="-my-2 justify-self-start rounded-sm py-2 max-md:group-data-[top=false]/header:ps-1.5"
+          aria-label={text.home}
         >
           <Logo className="w-34 md:w-39" />
         </a>
 
-        <nav aria-label="Main" className="relative hidden lg:block">
+        <nav aria-label={text.navigation} className="relative hidden lg:block">
           <div
             aria-hidden="true"
             className="glass absolute inset-0 rounded-full transition-opacity duration-500 group-data-[top=false]/header:opacity-0"
           />
           <ul className="relative flex h-12 items-center gap-0.5 px-0.75">
-            {nav.map((item) => (
+            {text.links.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
                   aria-current={item.href === current ? "location" : undefined}
-                  className="group relative grid h-10 place-items-center rounded-full px-3.25 text-base tracking-snug outline-offset-0"
+                  className="group relative grid h-10 place-items-center rounded-full px-3.25 text-base tracking-snug whitespace-nowrap outline-offset-0"
                 >
                   <span
                     aria-hidden="true"
@@ -75,14 +86,15 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-3 justify-self-end">
           <PageBattery />
+          <LanguageLink language={otherLanguage} short className="size-12" />
           <a
-            href={headerAction.href}
-            className="group relative hidden h-12 items-center gap-2 rounded-full border border-white/12 bg-white/9 px-5.25 text-base font-medium tracking-tight transition-colors duration-300 group-data-[top=false]/header:-mr-3 group-data-[top=false]/header:border-white group-data-[top=false]/header:bg-white group-data-[top=false]/header:text-black hover:border-white/30 sm:flex"
+            href={text.action.href}
+            className="group relative hidden h-12 items-center gap-2 rounded-full border border-white/12 bg-white/9 px-5.25 text-base font-medium tracking-tight whitespace-nowrap transition-colors duration-300 group-data-[top=false]/header:-me-3 group-data-[top=false]/header:border-white group-data-[top=false]/header:bg-white group-data-[top=false]/header:text-black hover:border-white/30 sm:flex"
           >
-            {headerAction.label}
-            <ArrowOut className="size-3.25 transition-transform duration-300 ease-volt group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            {text.action.label}
+            <ArrowOut className="size-3.25 transition-transform duration-300 ease-volt group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:group-hover:-translate-x-0.5" />
           </a>
-          <MobileMenu />
+          <MobileMenu text={text} otherLanguage={otherLanguage} dir={dir} />
         </div>
       </div>
     </header>
@@ -113,7 +125,7 @@ function PageBattery() {
     <svg
       viewBox="0 0 34 16"
       aria-hidden="true"
-      className="w-8.5 transition-opacity duration-500 group-data-[top=true]/header:opacity-0"
+      className="w-8.5 transition-opacity duration-500 group-data-[top=true]/header:opacity-0 max-[22.5rem]:hidden rtl:-scale-x-100"
     >
       <rect
         x="0.75"
@@ -145,7 +157,15 @@ function PageBattery() {
   );
 }
 
-function MobileMenu() {
+function MobileMenu({
+  text,
+  otherLanguage,
+  dir,
+}: {
+  text: HeaderText;
+  otherLanguage: OtherLanguage;
+  dir: Content["dir"];
+}) {
   const followedLink = useRef(false);
   const follow = () => {
     followedLink.current = true;
@@ -154,13 +174,13 @@ function MobileMenu() {
   return (
     <Sheet>
       <SheetTrigger
-        aria-label="Open menu"
-        className="glass relative grid size-12 place-items-center rounded-full group-data-[top=false]/header:-mr-1.5 md:group-data-[top=false]/header:-mr-3 lg:hidden"
+        aria-label={text.openMenu}
+        className="glass relative grid size-12 place-items-center rounded-full group-data-[top=false]/header:-me-1.5 md:group-data-[top=false]/header:-me-3 lg:hidden"
       >
         <MenuIcon className="size-5" strokeWidth={1.5} />
       </SheetTrigger>
       <SheetContent
-        side="right"
+        side={dir === "rtl" ? "left" : "right"}
         data-surface="dark"
         showCloseButton={false}
         aria-describedby={undefined}
@@ -169,30 +189,30 @@ function MobileMenu() {
           if (followedLink.current) event.preventDefault();
           followedLink.current = false;
         }}
-        className="w-full max-w-none gap-0 border-0 bg-black text-white data-[side=right]:w-full data-[side=right]:border-0 data-[side=right]:sm:max-w-none"
+        className="gap-0 bg-black text-white data-[side=left]:w-full data-[side=left]:border-0 data-[side=left]:sm:max-w-none data-[side=right]:w-full data-[side=right]:border-0 data-[side=right]:sm:max-w-none"
       >
-        <SheetTitle className="sr-only">Menu</SheetTitle>
+        <SheetTitle className="sr-only">{text.menu}</SheetTitle>
         <div className="shell flex h-20 shrink-0 items-center justify-between">
           <Logo className="w-34 md:w-39" />
           <SheetClose
-            aria-label="Close menu"
+            aria-label={text.closeMenu}
             className="glass grid size-12 place-items-center rounded-full"
           >
             <XIcon className="size-5" strokeWidth={1.5} />
           </SheetClose>
         </div>
         <nav
-          aria-label="Main"
+          aria-label={text.navigation}
           className="shell flex grow flex-col overflow-y-auto pt-6 pb-8"
         >
           <ul>
-            {nav.map((item) => (
+            {text.links.map((item) => (
               <li key={item.href} className="border-b border-white/12">
                 <SheetClose asChild>
                   <a
                     href={item.href}
                     onClick={follow}
-                    className="block py-4 text-4xl font-medium tracking-tight"
+                    className="block py-4 text-4xl font-medium tracking-tight fa:text-3xl fa:leading-12"
                   >
                     {item.label}
                   </a>
@@ -200,25 +220,28 @@ function MobileMenu() {
               </li>
             ))}
           </ul>
-          <SheetClose asChild>
-            <PillLink
-              href={headerAction.href}
-              onClick={follow}
-              size="lg"
-              className="mt-auto w-full sm:w-auto sm:self-start"
-            >
-              {headerAction.label}
-            </PillLink>
-          </SheetClose>
+          <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">
+            <SheetClose asChild>
+              <PillLink
+                href={text.action.href}
+                onClick={follow}
+                size="lg"
+                className="grow sm:grow-0"
+              >
+                {text.action.label}
+              </PillLink>
+            </SheetClose>
+            <LanguageLink language={otherLanguage} className="h-16 px-6" />
+          </div>
         </nav>
       </SheetContent>
     </Sheet>
   );
 }
 
-function useHeaderState() {
+function useHeaderState(links: HeaderText["links"]) {
   const [atTop, setAtTop] = useState(true);
-  const [current, setCurrent] = useState(nav[0].href);
+  const [current, setCurrent] = useState(links[0].href);
 
   useEffect(() => {
     function update() {
@@ -227,11 +250,11 @@ function useHeaderState() {
       // The current item is the last section whose top has passed the
       // upper part of the screen.
       const line = window.innerHeight * 0.4;
-      const passed = nav.filter((item) => {
+      const passed = links.filter((item) => {
         const section = document.querySelector(item.href);
         return section && section.getBoundingClientRect().top <= line;
       });
-      setCurrent((passed.at(-1) ?? nav[0]).href);
+      setCurrent((passed.at(-1) ?? links[0]).href);
     }
 
     update();
@@ -241,7 +264,7 @@ function useHeaderState() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [links]);
 
   return { atTop, current };
 }

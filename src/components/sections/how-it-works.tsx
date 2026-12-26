@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import type { ComponentType } from "react";
 
 import drivePhoto from "@/assets/photos/drive-away.jpg";
 import findPhoto from "@/assets/photos/find-station.jpg";
@@ -12,54 +13,62 @@ import {
   PayScreen,
 } from "@/components/sections/app-screens";
 import { StepButton } from "@/components/sections/step-button";
-import { how } from "@/content/site";
+import type { Content } from "@/content/types";
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Photo, app screen and the point of the scene where each step is complete. */
-const views: {
+const steps: {
+  id: keyof Content["how"]["steps"];
   photo: StaticImageData;
   position: string;
-  screen: React.ReactNode;
+  Screen: ComponentType<{ content: Content }>;
   at: number;
 }[] = [
   {
+    id: "find",
     photo: findPhoto,
-    position: "object-[33%_50%] lg:object-[62%_50%]",
-    screen: <FindScreen />,
+    position: "object-[33%_50%] lg:object-[62%_50%] rtl:lg:object-[4%_50%]",
+    Screen: FindScreen,
     at: 0.27,
   },
   {
+    id: "charge",
     photo: plugPhoto,
-    position: "object-[40%_40%] lg:object-[100%_50%]",
-    screen: <ChargeScreen />,
+    position:
+      "object-[40%_40%] lg:object-[100%_50%] rtl:lg:transform-[scaleX(-1)]",
+    Screen: ChargeScreen,
     at: 0.62,
   },
   {
+    id: "pay",
     photo: drivePhoto,
     position: "object-[25%_50%] lg:object-[4%_50%]",
-    screen: <PayScreen />,
+    Screen: PayScreen,
     at: 0.95,
   },
 ];
 
-export function HowItWorks() {
+export function HowItWorks({ content }: { content: Content }) {
+  const { how, locale } = content;
+
   return (
     <Scene id="how-it-works" className="how sheet full-screen">
       <div data-stage className="stage bg-white">
         <div className="how-frame shell pt-24 pb-10 lg:pt-28 live:pt-22 live:pb-5 lg:live:pt-26 lg:live:pb-10">
-          <div className="lg:live:col-span-5 lg:live:pr-6">
+          <div className="lg:live:col-span-5 lg:live:pe-6">
             <Eyebrow>{how.eyebrow}</Eyebrow>
-            <h2 className="mt-2 text-[clamp(2rem,min(1.5rem+2.2vw,7.6svh),3.5rem)] leading-[1.04] font-medium tracking-[-0.034em] text-balance lg:mt-3">
+            <h2 className="mt-2 text-[clamp(2rem,min(1.5rem+2.2vw,7.6svh),3.5rem)] leading-[1.04] font-medium tracking-[-0.034em] fa:text-[clamp(1.875rem,min(1.4rem+1.8vw,6.6svh),3.125rem)] fa:leading-[1.3] text-balance lg:mt-3">
               {how.title}
             </h2>
           </div>
 
           <ol className="how-steps">
-            {how.steps.map((step, index) => {
-              const view = views[index];
+            {steps.map(({ id, photo, position, Screen, at }, index) => {
+              const step = how.steps[id];
               return (
                 <li
-                  key={step.title}
+                  key={id}
                   className={cn("how-step", `how-step-${index + 1}`)}
                 >
                   <div
@@ -68,12 +77,12 @@ export function HowItWorks() {
                       index === 0 && "lg:live:self-end",
                     )}
                   >
-                    <StepRing number={index + 1} />
+                    <StepRing number={formatNumber(index + 1, locale)} />
                     <div className="how-title">
-                      <h3 className="text-[1.5rem] leading-[1.15] font-medium tracking-[-0.03em] lg:text-[clamp(1.5rem,4.4svh,2.5rem)] lg:leading-[1.1]">
-                        <StepButton at={view.at}>{step.title}</StepButton>
+                      <h3 className="text-[1.5rem] leading-[1.15] font-medium tracking-[-0.03em] fa:leading-[1.4] lg:text-[clamp(1.5rem,4.4svh,2.5rem)] lg:leading-[1.1]">
+                        <StepButton at={at}>{step.title}</StepButton>
                       </h3>
-                      <p className="type-body mt-1.5 max-w-[24rem] text-black/80 lg:mt-2 lg:text-lg lg:leading-6.5">
+                      <p className="type-body mt-1.5 max-w-[24rem] text-black/80 lg:mt-2 lg:text-lg lg:leading-6.5 fa:lg:mt-1 fa:lg:text-[clamp(1rem,2.5svh,1.125rem)] fa:lg:leading-[1.6]">
                         {step.text}
                       </p>
                     </div>
@@ -81,14 +90,14 @@ export function HowItWorks() {
 
                   <div className="how-view">
                     <Photo
-                      src={view.photo}
+                      src={photo}
                       alt={step.photoAlt}
                       fill
                       sizes="(width < 30rem) 640px, (width < 64rem) 150vw, (width < 90rem) 75vw, 1080px"
-                      className={cn("how-photo object-cover", view.position)}
+                      className={cn("how-photo object-cover", position)}
                     />
                     <div className="phone overflow-clip" aria-hidden="true">
-                      {view.screen}
+                      <Screen content={content} />
                     </div>
                   </div>
                 </li>
@@ -102,7 +111,7 @@ export function HowItWorks() {
 }
 
 /** The step's number, in a ring that closes as the step completes. */
-function StepRing({ number }: { number: number }) {
+function StepRing({ number }: { number: string }) {
   return (
     <span
       aria-hidden="true"

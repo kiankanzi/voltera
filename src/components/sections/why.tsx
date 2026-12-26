@@ -8,20 +8,19 @@ import { Eyebrow } from "@/components/eyebrow";
 import { BatteryBolt, Leaves, TwoStars } from "@/components/icons";
 import { Photo } from "@/components/photo";
 import { Scene } from "@/components/scene";
-import { why } from "@/content/site";
+import type { Content, ReasonId } from "@/content/types";
 import { cn } from "@/lib/utils";
 
-const icons: Record<
-  (typeof why.reasons)[number]["id"],
-  ComponentType<SVGProps<SVGSVGElement>>
-> = {
+const icons: Record<ReasonId, ComponentType<SVGProps<SVGSVGElement>>> = {
   time: BatteryBolt,
   smart: TwoStars,
   dependable: ShieldCheckIcon,
   footprint: Leaves,
 };
 
-export function Why() {
+export function Why({ content }: { content: Content }) {
+  const { why } = content;
+
   return (
     <Scene
       id="why"
@@ -34,7 +33,7 @@ export function Why() {
           <div className="why-camera will-change-transform">
             <Photo
               src={photo}
-              alt="A charging plug in the side of a car, next to four charge lights"
+              alt={why.photoAlt}
               fill
               sizes="(width < 48rem) 1280px, (width < 64rem) 2000px, 151vw"
             />
@@ -42,13 +41,13 @@ export function Why() {
           </div>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(to_bottom,#000d,#0000_42%,#0000_58%,#000e_82%)] md:bg-[linear-gradient(to_top,#000d,#0006_24%,#0000_46%),linear-gradient(to_right,#000d,#0009_30%,#0000_62%)]"
+            className="absolute inset-0 bg-[linear-gradient(to_bottom,#000d,#0000_42%,#0000_58%,#000e_82%)] md:bg-[linear-gradient(to_top,#000d,#0006_24%,#0000_46%),linear-gradient(calc(90deg*var(--flip)),#000d,#0009_30%,#0000_62%)]"
           />
         </div>
 
         <div className="shell flex min-h-160 flex-col pt-24 pb-7 md:min-h-[max(100svh,44rem)] md:pt-[clamp(6rem,14svh,9rem)] md:pb-[clamp(1.5rem,5svh,3.5rem)] live:h-svh live:min-h-0">
           <Eyebrow>{why.eyebrow}</Eyebrow>
-          <h2 className="mt-3 text-[clamp(2.5rem,min(1.3rem+5vw,20svh-4.2rem),6rem)] leading-[0.98] font-[450] tracking-[-0.038em]">
+          <h2 className="mt-3 text-[clamp(2.5rem,min(1.3rem+5vw,20svh-4.2rem),6rem)] leading-[0.98] font-[450] tracking-[-0.038em] fa:text-[clamp(2.25rem,min(1.2rem+4.3vw,17svh-3.4rem),5.25rem)] fa:leading-[1.25]">
             {why.title[0]}
             <br />
             {why.title[1]}

@@ -3,9 +3,11 @@ import { Eyebrow } from "@/components/eyebrow";
 import { Photo } from "@/components/photo";
 import { PillLink } from "@/components/pill-link";
 import { Scene } from "@/components/scene";
-import { closing } from "@/content/site";
+import type { Content } from "@/content/types";
 
-export function Closing() {
+export function Closing({ content }: { content: Content }) {
+  const { closing } = content;
+
   return (
     <Scene
       data-surface="dark"
@@ -24,7 +26,7 @@ export function Closing() {
 
       <div className="shell flex min-h-svh flex-col justify-end pt-60 pb-14 md:min-h-[max(100svh,46rem)] lg:pb-20">
         <Eyebrow>{closing.eyebrow}</Eyebrow>
-        <h2 className="mt-3 text-[clamp(2.875rem,1rem+7.2vw,8rem)] leading-[0.94] font-[450] tracking-[-0.045em] text-balance">
+        <h2 className="mt-3 text-[clamp(2.875rem,1rem+7.2vw,8rem)] leading-[0.94] font-[450] tracking-[-0.045em] text-balance fa:text-[clamp(2.5rem,0.9rem+6vw,6.75rem)] fa:leading-[1.25]">
           {closing.title[0]} <br className="max-md:hidden" />
           {closing.title[1]}
         </h2>

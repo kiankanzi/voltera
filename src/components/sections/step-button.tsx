@@ -25,7 +25,7 @@ export function StepButton({
       onKeyUp={(event) => {
         if (tabbedHere(event) && isLive()) seek(at);
       }}
-      className="cursor-pointer rounded-sm text-left outline-offset-4"
+      className="cursor-pointer rounded-sm text-start outline-offset-4"
     >
       {children}
     </button>

@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import { useScene } from "@/components/scene";
+import type { Locale } from "@/content/types";
+import { numberFormat } from "@/lib/format";
 
 /** A number that runs from one value to another over part of a pinned scene. */
 export function LiveNumber({
@@ -11,6 +13,7 @@ export function LiveNumber({
   start,
   end,
   digits = 0,
+  locale,
 }: {
   from: number;
   to: number;
@@ -18,22 +21,31 @@ export function LiveNumber({
   start: number;
   end: number;
   digits?: number;
+  locale: Locale;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const { listen } = useScene();
+  const { format } = useMemo(
+    () =>
+      numberFormat(locale, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      }),
+    [locale, digits],
+  );
 
   useEffect(
     () =>
       listen(({ pin }) => {
         const share = Math.min(1, Math.max(0, (pin - start) / (end - start)));
-        ref.current!.textContent = (from + (to - from) * share).toFixed(digits);
+        ref.current!.textContent = format(from + (to - from) * share);
       }),
-    [listen, from, to, start, end, digits],
+    [listen, format, from, to, start, end],
   );
 
   return (
     <span ref={ref} className="tabular-nums">
-      {from.toFixed(digits)}
+      {format(from)}
     </span>
   );
 }

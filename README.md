@@ -1,8 +1,10 @@
 # voltera
 
-![Voltera: Charge Smarter. Drive Further.](src/app/opengraph-image.jpg)
+![Voltera: Charge Smarter. Drive Further.](src/app/en/opengraph-image.jpg)
 
 Landing page for Voltera, a fictional EV-charging brand, for desktop, tablet and phone. The look comes from a [design concept by Ikbal Mahmud (@uiuxikbal)](https://www.instagram.com/p/DhIU-UAIGUA/). The page turns it into one charging session: as you scroll, power runs from the charger through the cable into the car, and the battery in the header fills up.
+
+The page is in Persian at `/`, read from right to left, and in English at `/en`.
 
 Built with Next.js 16, React 19, Tailwind CSS 4, [shadcn/ui](https://ui.shadcn.com) (sheet and button) and [Radix UI](https://www.radix-ui.com) (slider).
 
@@ -10,7 +12,7 @@ Built with Next.js 16, React 19, Tailwind CSS 4, [shadcn/ui](https://ui.shadcn.c
 
 - **Follow the charge.** The camera travels along the cable to the plug, the car's charge lights come on one after another, and a phone goes through finding a station, charging and paying.
 - **Open a service** by resting the mouse on its panel, or with a click, a tap or the keyboard.
-- **Find a station.** Search, filter or sort by distance, and the map travels to the station they pick. Their location stays in the browser.
+- **Find a station.** 104 real charging stations in Tehran, Mashhad, Isfahan, Karaj and Shiraz, with addresses. Visitors open a city and the map flies in, or they search all five, show only the fast ones or sort by distance. Their location stays in the browser.
 - **Work out a stop.** Pick a battery size and a charger, drag the battery, and read the cost, energy and time.
 
 Visitors who prefer reduced motion, have JavaScript switched off or use a very low window get the same content as an ordinary page that scrolls normally.
@@ -38,26 +40,28 @@ Then open http://localhost:3000.
 
 | To change | Go to |
 | --- | --- |
-| Any text, price, link or map station | `src/content/site.ts` |
+| Any text, price or link | `src/content/fa.ts` (Persian) and `src/content/en.ts` (English) |
+| A charging station | The file of its city in `src/content/stations/` |
 | A section | `src/components/sections/` |
 | Colours and type sizes | `src/app/globals.css` |
 | What moves with the scroll | `src/app/scenes.css`, driven by `src/components/scene.tsx` |
 | How the calculator estimates a charge | `src/lib/charge.ts` |
-| Photos | `src/assets/photos/` |
+| Photos and maps | `src/assets/photos/` and `src/assets/maps/` |
 
-Map stations are placed from their longitude and latitude, so adding one to `site.ts` is enough.
+Both languages share every component, and TypeScript reports a text that one of them lacks. A station needs only one entry: the list, the search and the pin on the map all come from it. The pin is placed by latitude and longitude, so it has to lie inside the area of its city in `src/content/stations/maps.ts`.
 
 ## Before it goes live
 
-- **Placeholder content.** The prices, phone number and location are examples from the design. The stations with their free chargers, power and opening hours, and the charge shown on the phone, are made up.
+- **Placeholder content.** The prices in dollars, the phone number and the New York address are examples from the design. The charge shown on the phone is made up.
+- **The stations belong to other networks,** such as MAPNA, not to Voltera, and the page says so. They were compiled in December 2026 from data that was last checked in February 2026, and the list is not complete. Check it again before you rely on it.
 - **The calculator is a rough estimate.** It assumes that 80% of a charger's rated power reaches the car and that charging slows down above 80%. Check it against your own chargers and prices.
 - **Newsletter.** The form checks the address but does not send it anywhere, and tells the visitor so. Connect it in `src/components/newsletter-form.tsx`.
-- **Links without a page.** Links with `href: null` in `site.ts` show as plain text or a plain icon until you give them an address.
+- **Links without a page.** Links with `href: null` in `fa.ts` and `en.ts` show as plain text or a plain icon until you give them an address.
 - **Your domain.** Set `NEXT_PUBLIC_SITE_URL` (for example `https://example.com`) so social previews use the right address. On Vercel the project's production domain is used if you leave it out.
 
 ## Credits
 
-**Design concept:** [Ikbal Mahmud](https://www.instagram.com/p/DhIU-UAIGUA/). The logo, the look, the order of the sections and most of the copy follow their published concept. The scroll-driven flow, the station finder and the calculator were added here.
+**Design concept:** [Ikbal Mahmud](https://www.instagram.com/p/DhIU-UAIGUA/). The logo, the look, the order of the sections and most of the copy follow their published concept. The scroll-driven flow, the station finder, the calculator and the Persian version were added here.
 
 **Photos:** from Unsplash, under the [Unsplash License](https://unsplash.com/license). They are cropped and colour-graded. The makers' logos on the chargers are replaced with the Voltera mark, and the phone shows a drawn app screen.
 
@@ -75,8 +79,10 @@ Map stations are placed from their longitude and latitude, so adding one to `sit
 | Pay & Drive Away | [why kei](https://unsplash.com/photos/man-driving-a-car-wearing-wrist-watch-8e2gal_GIE8) |
 | Ready to Power Your Next Journey? | [JUICE](https://unsplash.com/photos/an-electric-car-plugged-in-to-a-charging-station-sSbjA5NUn64) |
 
-**Font:** [Overused Grotesk](https://github.com/RandomMaerks/Overused-Grotesk) by Bao Nguyen, SIL Open Font License 1.1. The copy here keeps only the Latin characters and is rescaled to match the design. The licence is in `src/app/fonts/OFL.txt`.
+**Stations:** positions, plugs and most addresses come from [Open Charge Map](https://openchargemap.org) and its contributors ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The addresses were compared with other lists, reworded and translated. Stations that it does not have come from announcements by the operators and the cities.
 
-**Map:** drawn from [Natural Earth](https://www.naturalearthdata.com) data (public domain).
+**Maps:** streets, highways and names from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors (ODbL). Borders and coasts from [Natural Earth](https://www.naturalearthdata.com) (public domain). Terrain from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/): SRTM and GMTED2010 courtesy of the U.S. Geological Survey, ETOPO1 courtesy of NOAA. The page has to keep its line under the map that names OpenStreetMap and Open Charge Map.
+
+**Fonts:** [Estedad](https://github.com/aminabedi68/Estedad) by Amin Abedi for Persian and [Overused Grotesk](https://github.com/RandomMaerks/Overused-Grotesk) by Bao Nguyen for English, both under the SIL Open Font License 1.1. The copies here keep only the characters that the page needs, and Overused Grotesk is rescaled to match the design. The licences are in `src/app/fonts/`.
 
 **Icons:** [Lucide](https://lucide.dev) (ISC) and [Simple Icons](https://simpleicons.org) (CC0).

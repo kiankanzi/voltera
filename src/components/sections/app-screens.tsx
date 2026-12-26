@@ -9,7 +9,7 @@ import {
 import { BoltSolid } from "@/components/icons";
 import { LiveNumber } from "@/components/live-number";
 import { Logo } from "@/components/logo";
-import { demo } from "@/content/site";
+import type { Content } from "@/content/types";
 
 /*
  * The app as the three steps see it. Sizes are in em, so the screens scale
@@ -17,15 +17,17 @@ import { demo } from "@/content/site";
  * assistive technology; every number in them is an example.
  */
 
-function StatusBar() {
+type ScreenProps = { content: Content };
+
+function StatusBar({ clock }: { clock: string }) {
   return (
     <div className="relative z-10 flex h-[2.9em] items-center justify-between px-[1.7em]">
-      <span className="text-[0.82em] font-medium tracking-tight">9:41</span>
+      <span className="text-[0.82em] font-medium tracking-tight">{clock}</span>
       <span className="absolute top-[0.7em] left-1/2 h-[1.55em] w-[5.6em] -translate-x-1/2 rounded-full bg-black" />
       <span className="flex items-center gap-[0.25em] [&>svg]:size-[0.95em]">
-        <SignalIcon strokeWidth={2.6} />
+        <SignalIcon strokeWidth={2.6} className="rtl:-scale-x-100" />
         <WifiIcon strokeWidth={2.4} />
-        <BatteryFullIcon strokeWidth={1.8} />
+        <BatteryFullIcon strokeWidth={1.8} className="rtl:-scale-x-100" />
       </span>
     </div>
   );
@@ -48,7 +50,7 @@ const streets = [
   "M-20 136 320 78M-20 306 320 240M-20 396 320 324M-20 222 320 158M80 -20 128 640M162 -20 214 640M250 -20 304 640M0 -20 44 640",
 ];
 
-export function FindScreen() {
+export function FindScreen({ content: { demo } }: ScreenProps) {
   return (
     <div className="relative h-full bg-[#eef1f1]">
       <svg
@@ -88,7 +90,7 @@ export function FindScreen() {
         <MapPin x={199} y={126} chosen />
       </svg>
 
-      <StatusBar />
+      <StatusBar clock={demo.clock} />
       <div className="relative mx-[1.1em] mt-[0.3em] flex h-[2.9em] items-center gap-[0.6em] rounded-[1.1em] bg-white px-[1em] shadow-[0_0.4em_1.4em_rgb(0_0_0/0.1)]">
         <SearchIcon className="size-[1.1em]" strokeWidth={2} />
         <span className="text-[0.9em] tracking-tight text-black/60">
@@ -166,10 +168,12 @@ const power = [38, 52, 47, 64, 58, 72, 66, 84];
 /** The stretch of the scene in which the battery fills. */
 const fill = { start: 0.36, end: 0.66 };
 
-export function ChargeScreen() {
+export function ChargeScreen({
+  content: { demo, units, locale },
+}: ScreenProps) {
   return (
     <div className="flex h-full flex-col bg-white">
-      <StatusBar />
+      <StatusBar clock={demo.clock} />
       <div className="flex items-center justify-between px-[1.3em] pt-[0.5em]">
         <Logo className="w-[6em]" />
         <span className="flex items-center gap-[0.4em] rounded-full bg-[#e3f9ea] px-[0.8em] py-[0.35em] text-[0.8em] font-medium tracking-tight">
@@ -193,7 +197,9 @@ export function ChargeScreen() {
         </svg>
         <span className="absolute inset-0 grid place-content-center text-center">
           <span className="text-[3.5em] leading-none font-medium tracking-[-0.05em]">
-            <LiveNumber from={61} to={100} {...fill} />%
+            <InUnit unit={units.percent}>
+              <LiveNumber from={61} to={100} locale={locale} {...fill} />
+            </InUnit>
           </span>
           <span className="mt-[0.35em] text-[0.85em] tracking-tight text-black/60">
             {demo.level}
@@ -202,11 +208,17 @@ export function ChargeScreen() {
       </div>
 
       <div className="mx-[1.1em] mt-[1.6em] grid grid-cols-2 gap-[0.6em]">
-        <Stat label={demo.timeLeft} unit="min">
-          <LiveNumber from={24} to={0} {...fill} />
+        <Stat label={demo.timeLeft} unit={units.minutes}>
+          <LiveNumber from={24} to={0} locale={locale} {...fill} />
         </Stat>
-        <Stat label={demo.added} unit="kWh">
-          <LiveNumber from={31.2} to={54.6} digits={1} {...fill} />
+        <Stat label={demo.added} unit={units.kwh}>
+          <LiveNumber
+            from={31.2}
+            to={54.6}
+            digits={1}
+            locale={locale}
+            {...fill}
+          />
         </Stat>
       </div>
 
@@ -230,6 +242,26 @@ export function ChargeScreen() {
   );
 }
 
+/** A changing number in the place that a unit such as `{} kWh` leaves for it. */
+function InUnit({
+  unit,
+  className,
+  children,
+}: {
+  unit: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const [before, after] = unit.split("{}");
+  return (
+    <>
+      {before}
+      {children}
+      <span className={className}>{after}</span>
+    </>
+  );
+}
+
 function Stat({
   label,
   unit,
@@ -243,7 +275,9 @@ function Stat({
     <div className="rounded-[1.2em] bg-mist px-[1em] py-[0.85em] tracking-tight">
       <p className="text-[0.8em] text-black/60">{label}</p>
       <p className="mt-[0.1em] text-[1.35em] font-medium">
-        {children} {unit}
+        <InUnit unit={unit} className="fa:block fa:text-[0.68em]">
+          {children}
+        </InUnit>
       </p>
     </div>
   );
@@ -251,10 +285,10 @@ function Stat({
 
 /* ---------------------------------------------------------------- pay */
 
-export function PayScreen() {
+export function PayScreen({ content: { demo } }: ScreenProps) {
   return (
     <div className="paid flex h-full flex-col bg-white">
-      <StatusBar />
+      <StatusBar clock={demo.clock} />
       <div className="flex grow flex-col items-center px-[1.1em] pt-[2.4em]">
         <span className="grid size-[5.2em] place-items-center rounded-full bg-volt">
           <CheckIcon className="size-[2.5em]" strokeWidth={2.4} />
