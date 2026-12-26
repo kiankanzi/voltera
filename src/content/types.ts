@@ -33,8 +33,6 @@ export type Content = {
     minutes: string;
     hoursAndMinutes: string;
     percent: string;
-    /** An amount in the currency of the prices. */
-    money: string;
   };
 
   header: {
@@ -113,7 +111,8 @@ export type Content = {
     timeLeft: string;
     added: string;
     full: string;
-    total: string;
+    /** The energy of the whole charge, in kWh. */
+    energy: number;
     receipt: [label: string, value: string][];
     actions: { find: string; charge: string; pay: string; paid: string };
   };
@@ -171,11 +170,9 @@ export type Content = {
     note: string;
   };
 
-  pricing: {
+  plans: {
     eyebrow: string;
     title: Lines;
-    /** Per kWh, in the currency of `units.money`. Used by the calculator. */
-    rate: number;
     flexible: Plan;
     premium: Plan;
   };
@@ -186,9 +183,8 @@ export type Content = {
     chargers: { label: string; kw: number }[];
     from: string;
     to: string;
-    cost: string;
-    energy: string;
     time: string;
+    energy: string;
     note: string;
   };
 
@@ -234,8 +230,6 @@ export type SocialId = "facebook" | "instagram" | "x" | "youtube";
 export type Plan = {
   name: string;
   text: string;
-  price: string;
-  unit: string;
   features: string[];
   action: Link;
 };

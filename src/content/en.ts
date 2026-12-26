@@ -20,7 +20,6 @@ export const en: Content = {
     minutes: "{} min",
     hoursAndMinutes: "{} h {} min",
     percent: "{}%",
-    money: "${}",
   },
 
   header: {
@@ -35,7 +34,7 @@ export const en: Content = {
       { label: "About", href: "#about" },
       { label: "Solutions", href: "#services" },
       { label: "Our Network", href: "#network" },
-      { label: "Pricing", href: "#pricing" },
+      { label: "Plans", href: "#plans" },
     ],
     action: { label: "Find a Charger", href: "#network" },
   },
@@ -187,22 +186,22 @@ export const en: Content = {
     search: "Find a station",
     station: "Voltera Riverside",
     distance: "4 min away",
-    facts: ["6 free", "150 kW", "$0.35/kWh"],
+    facts: ["6 free", "150 kW", "Open 24/7"],
     charging: "Charging",
     level: "Battery level",
     timeLeft: "Time left",
     added: "Added",
     full: "Fully charged",
-    total: "$19.11",
+    energy: 54.6,
     receipt: [
-      ["Energy", "54.6 kWh"],
-      ["Price", "$0.35/kWh"],
+      ["Time", "45 min"],
+      ["Charger", "150 kW"],
       ["Station", "Voltera Riverside"],
     ],
     actions: {
       find: "Start route",
       charge: "Stop charging",
-      pay: "Pay $19.11",
+      pay: "Pay now",
       paid: "Paid",
     },
   },
@@ -266,15 +265,12 @@ export const en: Content = {
     note: "These stations are run by other networks. Check their status in the network’s own app before you go.",
   },
 
-  pricing: {
-    eyebrow: "Flexible charging",
-    title: ["Simple Pricing. Flexible", "Charging for Every Driver."],
-    rate: 0.35,
+  plans: {
+    eyebrow: "Charging plans",
+    title: ["Flexible Charging", "for Every Driver."],
     flexible: {
       name: "Flexible",
       text: "A reliable charging experience, with access designed around your schedule.",
-      price: "$0.35",
-      unit: "/kWh",
       features: [
         "No monthly subscription",
         "Pay for what you use",
@@ -285,8 +281,6 @@ export const en: Content = {
     premium: {
       name: "Premium",
       text: "Priority access and deeper insights for drivers who charge often.",
-      price: "$19",
-      unit: "/month",
       features: [
         "Exclusive charging benefits",
         "Priority station access",
@@ -305,9 +299,8 @@ export const en: Content = {
     ],
     from: "Battery now",
     to: "Charge to",
-    cost: "Cost",
-    energy: "Energy",
     time: "Time",
+    energy: "Energy",
     note: "An estimate. Charging slows down above 80%, and every car is different.",
   },
 
@@ -317,7 +310,7 @@ export const en: Content = {
     text: "Join the electric revolution with smarter, faster, and more convenient charging solutions. Your next journey starts with a single charge.",
     photoAlt: "A compact grey car charging from a Voltera post beside a hedge",
     primary: { label: "Find Your Charger", href: "#network" },
-    secondary: { label: "Get Started Today", href: "#pricing" },
+    secondary: { label: "Get Started Today", href: "#plans" },
   },
 
   footer: {
@@ -328,7 +321,7 @@ export const en: Content = {
           { label: "Our Services", href: "#services" },
           { label: "Charging Network", href: "#network" },
           { label: "Home Charging", href: "#home-charging" },
-          { label: "Pricing", href: "#pricing" },
+          { label: "Plans", href: "#plans" },
           { label: "Locations", href: "#network" },
         ],
       },

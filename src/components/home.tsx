@@ -3,7 +3,7 @@ import { Closing } from "@/components/sections/closing";
 import { Hero } from "@/components/sections/hero";
 import { HowItWorks } from "@/components/sections/how-it-works";
 import { Network } from "@/components/sections/network";
-import { Pricing } from "@/components/sections/pricing";
+import { Plans } from "@/components/sections/plans";
 import { Services } from "@/components/sections/services";
 import { Why } from "@/components/sections/why";
 import { SiteFooter } from "@/components/site-footer";
@@ -35,7 +35,7 @@ export function Home({ content }: { content: Content }) {
         <Why content={content} />
         <HowItWorks content={content} />
         <Network content={content} />
-        <Pricing content={content} />
+        <Plans content={content} />
         <Closing content={content} />
       </main>
       <SiteFooter content={content} />

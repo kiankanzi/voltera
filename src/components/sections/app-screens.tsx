@@ -10,6 +10,7 @@ import { BoltSolid } from "@/components/icons";
 import { LiveNumber } from "@/components/live-number";
 import { Logo } from "@/components/logo";
 import type { Content } from "@/content/types";
+import { formatNumber } from "@/lib/format";
 
 /*
  * The app as the three steps see it. Sizes are in em, so the screens scale
@@ -214,7 +215,7 @@ export function ChargeScreen({
         <Stat label={demo.added} unit={units.kwh}>
           <LiveNumber
             from={31.2}
-            to={54.6}
+            to={demo.energy}
             digits={1}
             locale={locale}
             {...fill}
@@ -242,7 +243,7 @@ export function ChargeScreen({
   );
 }
 
-/** A changing number in the place that a unit such as `{} kWh` leaves for it. */
+/** A number in the place that a unit such as `{} kWh` leaves for it. */
 function InUnit({
   unit,
   className,
@@ -285,7 +286,7 @@ function Stat({
 
 /* ---------------------------------------------------------------- pay */
 
-export function PayScreen({ content: { demo } }: ScreenProps) {
+export function PayScreen({ content: { demo, units, locale } }: ScreenProps) {
   return (
     <div className="paid flex h-full flex-col bg-white">
       <StatusBar clock={demo.clock} />
@@ -297,7 +298,12 @@ export function PayScreen({ content: { demo } }: ScreenProps) {
           {demo.full}
         </p>
         <p className="mt-[0.55em] text-[3.6em] leading-none font-medium tracking-[-0.05em] tabular-nums">
-          {demo.total}
+          <InUnit
+            unit={units.kwh}
+            className="text-[0.42em] tracking-tight fa:mt-[0.6em] fa:block fa:text-center fa:text-[0.3em]"
+          >
+            {formatNumber(demo.energy, locale)}
+          </InUnit>
         </p>
 
         <dl className="mt-[2.2em] w-full rounded-[1.4em] bg-mist px-[1.1em]">

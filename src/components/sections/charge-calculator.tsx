@@ -1,7 +1,7 @@
 "use client";
 
 import { Slider } from "radix-ui";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import type { Content } from "@/content/types";
 import { estimateCharge } from "@/lib/charge";
@@ -9,20 +9,15 @@ import { fill, formatNumber } from "@/lib/format";
 
 const BATTERIES_KWH = [40, 60, 80, 100];
 
-const cents = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-
-/** What a stop costs: pick a car and a charger, then drag the battery. */
+/** How long a stop takes: pick a car and a charger, then drag the battery. */
 export function ChargeCalculator({
   text,
   units,
-  rate,
   locale,
   dir,
 }: {
   text: Content["calculator"];
   units: Content["units"];
-  /** Per kWh. */
-  rate: number;
   locale: Content["locale"];
   dir: Content["dir"];
 }) {
@@ -34,16 +29,12 @@ export function ChargeCalculator({
     formatNumber(value, locale, options);
   const percent = (value: number) => fill(units.percent, number(value));
 
-  function time(minutes: number) {
-    const rounded = Math.round(minutes);
-    if (rounded < 60) return fill(units.minutes, number(rounded));
-    const hours = Math.floor(rounded / 60);
-    return fill(units.hoursAndMinutes, number(hours), number(rounded % 60));
-  }
+  const time = Math.round(minutes);
+  const hours = Math.floor(time / 60);
 
   return (
     <div>
-      <div className="grid gap-x-10 gap-y-5 md:grid-cols-[1.35fr_1fr]">
+      <div className="grid gap-x-10 gap-y-5 md:max-lg:grid-cols-2 xl:grid-cols-2">
         <Choice
           name="battery"
           label={text.battery}
@@ -95,14 +86,20 @@ export function ChargeCalculator({
         ))}
       </Slider.Root>
 
-      <output className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-[1.35fr_0.5fr_0.5fr] md:items-end lg:mt-9">
-        <Result label={text.cost} large>
-          {fill(units.money, number(kwh * rate, cents))}
+      <output className="mt-7 grid gap-x-10 gap-y-5 md:items-end md:max-lg:grid-cols-2 lg:mt-9 xl:grid-cols-2">
+        <Result label={text.time} large>
+          {hours > 0 ? (
+            <Figures
+              text={units.hoursAndMinutes}
+              values={[number(hours), number(time % 60)]}
+            />
+          ) : (
+            <Figures text={units.minutes} values={[number(time)]} />
+          )}
         </Result>
         <Result label={text.energy}>
           {fill(units.kwh, number(kwh, { maximumFractionDigits: 1 }))}
         </Result>
-        <Result label={text.time}>{time(minutes)}</Result>
       </output>
       <p className="mt-4 text-[0.9375rem] leading-5.5 tracking-tight text-black/70">
         {text.note}
@@ -133,7 +130,7 @@ function Choice({
         {options.map((option) => (
           <label
             key={option.value}
-            className="grid h-11 grow cursor-pointer place-items-center rounded-full px-3 text-base font-medium tracking-tight whitespace-nowrap max-[23rem]:px-1 fa:max-[23rem]:text-[0.875rem] tabular-nums transition-colors duration-200 has-checked:bg-black has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-black"
+            className="grid h-11 grow cursor-pointer place-items-center rounded-full px-3 text-base font-medium tracking-tight whitespace-nowrap max-[23rem]:px-1 fa:px-2.5 fa:max-[23rem]:px-1 fa:max-[23rem]:text-[0.875rem] tabular-nums transition-colors duration-200 has-checked:bg-black has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-black"
           >
             <input
               type="radio"
@@ -181,8 +178,8 @@ function Result({
     <span
       className={
         large
-          ? "max-md:col-span-2"
-          : "fa:max-md:col-span-2 fa:max-md:flex fa:max-md:items-baseline fa:max-md:justify-between"
+          ? undefined
+          : "flex items-baseline justify-between md:max-lg:block xl:block"
       }
     >
       <span className="block text-[0.9375rem] leading-5 tracking-tight text-black/70">
@@ -191,7 +188,7 @@ function Result({
       <span
         className={
           large
-            ? "mt-1 block text-[4rem] leading-none font-medium tracking-[-0.045em] tabular-nums md:text-[5.5rem]"
+            ? "mt-1 block text-[4rem] leading-none font-medium tracking-[-0.045em] whitespace-nowrap tabular-nums md:text-[4.375rem] lg:text-[5rem] fa:max-[23rem]:text-[3.5rem]"
             : "mt-1 block text-[1.75rem] leading-9 font-medium tracking-[-0.035em] whitespace-nowrap tabular-nums fa:text-[1.375rem]"
         }
       >
@@ -199,4 +196,18 @@ function Result({
       </span>
     </span>
   );
+}
+
+/** A text such as `{} h {} min`, with large numbers and small units. */
+function Figures({ text, values }: { text: string; values: string[] }) {
+  return text.split("{}").map((unit, index) => (
+    <Fragment key={index}>
+      {unit && (
+        <span className="ms-[0.12em] text-[0.34em] tracking-[-0.03em]">
+          {unit}
+        </span>
+      )}
+      {values[index]}
+    </Fragment>
+  ));
 }

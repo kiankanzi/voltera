@@ -13,7 +13,7 @@ Built with Next.js 16, React 19, Tailwind CSS 4, [shadcn/ui](https://ui.shadcn.c
 - **Follow the charge.** The camera travels along the cable to the plug, the car's charge lights come on one after another, and a phone goes through finding a station, charging and paying.
 - **Open a service** by resting the mouse on its panel, or with a click, a tap or the keyboard.
 - **Find a station.** 104 real charging stations in Tehran, Mashhad, Isfahan, Karaj and Shiraz, with addresses. Visitors open a city and the map flies in, or they search all five, show only the fast ones or sort by distance. Their location stays in the browser.
-- **Work out a stop.** Pick a battery size and a charger, drag the battery, and read the cost, energy and time.
+- **Work out a stop.** Pick a battery size and a charger, drag the battery, and read the time and energy.
 
 Visitors who prefer reduced motion, have JavaScript switched off or use a very low window get the same content as an ordinary page that scrolls normally.
 
@@ -40,7 +40,7 @@ Then open http://localhost:3000.
 
 | To change | Go to |
 | --- | --- |
-| Any text, price or link | `src/content/fa.ts` (Persian) and `src/content/en.ts` (English) |
+| Any text or link | `src/content/fa.ts` (Persian) and `src/content/en.ts` (English) |
 | A charging station | The file of its city in `src/content/stations/` |
 | A section | `src/components/sections/` |
 | Colours and type sizes | `src/app/globals.css` |
@@ -52,9 +52,10 @@ Both languages share every component, and TypeScript reports a text that one of 
 
 ## Before it goes live
 
-- **Placeholder content.** The prices in dollars, the phone number and the New York address are examples from the design. The charge shown on the phone is made up.
+- **No prices.** The page deliberately shows none, neither in the plans nor on the phone.
+- **Placeholder content.** The phone number and the New York address are examples from the design. The charge shown on the phone is made up.
 - **The stations belong to other networks,** such as MAPNA, not to Voltera, and the page says so. They were compiled in December 2026 from data that was last checked in February 2026, and the list is not complete. Check it again before you rely on it.
-- **The calculator is a rough estimate.** It assumes that 80% of a charger's rated power reaches the car and that charging slows down above 80%. Check it against your own chargers and prices.
+- **The calculator is a rough estimate.** It assumes that 80% of a charger's rated power reaches the car and that charging slows down above 80%. Check it against your own chargers.
 - **Newsletter.** The form checks the address but does not send it anywhere, and tells the visitor so. Connect it in `src/components/newsletter-form.tsx`.
 - **Links without a page.** Links with `href: null` in `fa.ts` and `en.ts` show as plain text or a plain icon until you give them an address.
 - **Your domain.** Set `NEXT_PUBLIC_SITE_URL` (for example `https://example.com`) so social previews use the right address. On Vercel the project's production domain is used if you leave it out.
