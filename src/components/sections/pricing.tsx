@@ -1,104 +1,124 @@
-import { BadgeCheckIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 
+import photo from "@/assets/photos/hero.jpg";
 import { Eyebrow } from "@/components/eyebrow";
-import { ArrowStraight, Bolt, TwoStars } from "@/components/icons";
+import { TwoStars } from "@/components/icons";
+import { Photo } from "@/components/photo";
+import { PillLink } from "@/components/pill-link";
+import { ChargeCalculator } from "@/components/sections/charge-calculator";
 import { pricing } from "@/content/site";
-import { cn } from "@/lib/utils";
 
 type Plan = (typeof pricing.plans)[number];
 
 export function Pricing() {
+  const [flexible, premium] = pricing.plans;
+
   return (
-    <section id="pricing" className="shell pt-20 pb-20 lg:pt-30 lg:pb-30">
-      <div className="text-center">
+    <section id="pricing" className="sheet full-screen">
+      <div className="shell pt-24 pb-24 lg:pt-40 lg:pb-40">
         <Eyebrow>{pricing.eyebrow}</Eyebrow>
-        <h2 className="type-h2 mt-3 leading-[1.104] text-balance">
+        <h2 className="type-section mt-3">
           {pricing.title[0]} <br className="max-md:hidden" />
           {pricing.title[1]}
         </h2>
-      </div>
 
-      <div className="mx-auto mt-10 grid max-w-[68.5rem] gap-5 md:grid-cols-2 lg:mt-15.5">
-        {pricing.plans.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} />
-        ))}
+        <div className="mt-10 grid gap-4 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_23.5rem]">
+          <article className="rounded-[2rem] bg-mist p-5 md:p-10 lg:rounded-[2.5rem]">
+            <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
+              <div>
+                <h3 className="text-[2rem] leading-none font-medium tracking-[-0.035em] lg:text-[2.5rem]">
+                  {flexible.name}
+                </h3>
+                <p className="type-body mt-3 max-w-[22rem] text-black/75">
+                  {flexible.text}
+                </p>
+              </div>
+              <Price plan={flexible} />
+            </div>
+
+            <div className="my-8 border-y border-black/10 py-8 lg:my-10 lg:py-10">
+              <ChargeCalculator />
+            </div>
+
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-7">
+              <Features plan={flexible} />
+              <PillLink href={flexible.action.href} tone="black">
+                {flexible.action.label}
+              </PillLink>
+            </div>
+          </article>
+
+          <article
+            data-surface="dark"
+            className="relative isolate flex min-h-160 flex-col overflow-clip rounded-[2rem] bg-black p-5 text-white md:p-10 lg:rounded-[2.5rem] lg:p-8"
+          >
+            <div className="absolute inset-x-0 top-0 -z-10 h-[84%]">
+              <Photo
+                src={photo}
+                alt=""
+                fill
+                sizes="(width < 64rem) 1080px, 1300px"
+                className="object-cover object-[90%_50%]"
+              />
+              <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#000b,#0003_30%,#0000_44%,#000b_70%,#000_96%)]" />
+            </div>
+
+            <h3 className="flex items-center justify-between text-[2rem] leading-none font-medium tracking-[-0.035em] lg:text-[2.5rem]">
+              {premium.name}
+              <TwoStars className="size-10 text-volt" strokeWidth={1.2} />
+            </h3>
+            <p className="type-body mt-3 max-w-[22rem] text-white/80">
+              {premium.text}
+            </p>
+
+            <div className="mt-auto mb-8 pt-72">
+              <Price plan={premium} large />
+            </div>
+            <div className="border-t border-white/16 pt-7">
+              <Features plan={premium} />
+            </div>
+            <PillLink href={premium.action.href} className="mt-9 w-full">
+              {premium.action.label}
+            </PillLink>
+          </article>
+        </div>
       </div>
     </section>
   );
 }
 
-function PlanCard({ plan }: { plan: Plan }) {
-  const premium = plan.id === "premium";
-  const Icon = premium ? TwoStars : Bolt;
-
+function Price({ plan, large = false }: { plan: Plan; large?: boolean }) {
   return (
-    <article
-      data-surface={premium ? "dark" : undefined}
-      className={cn(
-        "flex flex-col rounded-3xl p-6",
-        premium ? "bg-black text-white" : "bg-mist",
-      )}
-    >
-      <Icon aria-hidden="true" className="size-12" strokeWidth={1.2} />
-
-      <h3 className="type-title mt-7">{plan.name}</h3>
-      <p
-        className={cn(
-          "type-body mt-1.5 max-w-[24rem] text-pretty",
-          premium ? "text-white/70" : "text-black/75",
-        )}
+    <p className="flex items-baseline gap-1 tracking-tight">
+      <span
+        className={
+          large
+            ? "text-[6.5rem] leading-[0.85] font-medium tracking-[-0.055em]"
+            : "text-[3.5rem] leading-none font-medium tracking-[-0.045em]"
+        }
       >
-        {plan.text}
-      </p>
+        {plan.price}
+      </span>
+      <span className="text-xl font-light">{plan.unit}</span>
+    </p>
+  );
+}
 
-      <p className="mt-6 flex items-baseline">
-        <span className="text-[3.5rem] leading-16 font-[500] tracking-normal">
-          {plan.price}
-        </span>
-        <span
-          className={cn(
-            "text-lg font-light tracking-tight",
-            premium ? "text-white/80" : "text-black/75",
-          )}
-        >
-          {plan.unit}
-        </span>
-      </p>
-
-      <ul
-        className={cn(
-          "mt-6.75 mb-10.5 space-y-4 border-t pt-7.5 text-lg leading-7 font-light tracking-[-0.028em] lg:text-[1.1875rem] lg:leading-7",
-          premium
-            ? "border-white/10 text-white/85"
-            : "border-black/6 text-black/85",
-        )}
-      >
-        {plan.features.map((feature) => (
-          <li key={feature} className="flex items-center gap-2">
-            <BadgeCheckIcon
+function Features({ plan }: { plan: Plan }) {
+  return (
+    <ul className="space-y-2.5 text-lg leading-6.5 tracking-tight">
+      {plan.features.map((feature) => (
+        <li key={feature} className="flex items-center gap-3">
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-volt text-black">
+            <CheckIcon
               aria-hidden="true"
-              strokeWidth={premium ? 2 : 1.3}
-              className={cn(
-                "size-5.5 shrink-0",
-                premium &&
-                  "text-white *:first:fill-current *:last:stroke-black",
-              )}
+              className="size-3.5"
+              strokeWidth={2.4}
             />
-            {feature}
-          </li>
-        ))}
-      </ul>
-
-      <a
-        href={plan.action.href}
-        className={cn(
-          "group mt-auto flex h-16 items-center justify-center gap-2.5 rounded-full bg-white text-lg font-medium tracking-tight text-black md:text-xl",
-          !premium && "shadow-[0_8px_16px_rgb(0_0_0/0.06)]",
-        )}
-      >
-        {plan.action.label}
-        <ArrowStraight className="size-3.5 transition-transform duration-300 ease-volt group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-      </a>
-    </article>
+          </span>
+          {feature}
+        </li>
+      ))}
+    </ul>
   );
 }

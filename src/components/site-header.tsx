@@ -14,41 +14,40 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { headerAction, nav, site } from "@/content/site";
-import { cn } from "@/lib/utils";
 
 /**
- * Transparent over the hero. Further down it slides away while scrolling down
- * and returns as a dark bar when scrolling up.
+ * Open and transparent over the first screen. Further down it becomes a dark
+ * bar that stays in reach, with a battery that fills as the page goes on.
  */
 export function SiteHeader() {
-  const { place, current } = useHeaderState();
+  const { atTop, current } = useHeaderState();
 
   return (
     <header
       data-surface="dark"
-      data-place={place}
-      className={cn(
-        "fixed inset-x-0 top-0 z-40 text-white transition-[translate,background-color] duration-500 ease-volt focus-within:translate-none",
-        place !== "top" && "bg-black/85 backdrop-blur-xl",
-        place === "hidden" && "-translate-y-full",
-      )}
+      data-top={atTop}
+      className="group/header fixed inset-x-0 top-0 z-40 text-white"
     >
-      <div
-        className={cn(
-          "shell grid grid-cols-[1fr_auto] items-center transition-[height] duration-500 ease-volt lg:grid-cols-[1fr_auto_1fr]",
-          place === "top" ? "h-20 md:h-24" : "h-16 md:h-18",
-        )}
-      >
+      <div className="shell relative grid h-20 grid-cols-[1fr_auto] items-center transition-[height] duration-500 ease-volt group-data-[top=false]/header:h-22 lg:grid-cols-[1fr_auto_1fr] lg:group-data-[top=true]/header:h-24">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-2 inset-y-3 -z-10 rounded-full border border-white/10 bg-[#0b1115]/88 backdrop-blur-xl transition-[opacity,scale] duration-500 ease-volt group-data-[top=true]/header:scale-x-105 group-data-[top=true]/header:opacity-0 md:inset-x-[calc(var(--gutter)-1.25rem)]"
+        />
+
         <a
           href="#top"
-          className="-my-2 justify-self-start rounded-sm py-2"
+          className="-my-2 justify-self-start rounded-sm py-2 max-md:group-data-[top=false]/header:pl-1.5"
           aria-label={`${site.name}, back to top`}
         >
           <Logo className="w-34 md:w-39" />
         </a>
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="glass flex h-12 items-center gap-0.5 rounded-full px-0.75">
+        <nav aria-label="Main" className="relative hidden lg:block">
+          <div
+            aria-hidden="true"
+            className="glass absolute inset-0 rounded-full transition-opacity duration-500 group-data-[top=false]/header:opacity-0"
+          />
+          <ul className="relative flex h-12 items-center gap-0.5 px-0.75">
             {nav.map((item) => (
               <li key={item.href}>
                 <a
@@ -69,10 +68,11 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2 justify-self-end">
+        <div className="flex items-center gap-3 justify-self-end">
+          <PageBattery />
           <a
             href={headerAction.href}
-            className="group glass hidden h-12 items-center gap-2 rounded-full px-5.25 text-base font-medium tracking-tight transition-colors duration-300 hover:border-white/25 sm:flex"
+            className="group relative hidden h-12 items-center gap-2 rounded-full border border-white/12 bg-white/9 px-5.25 text-base font-medium tracking-tight transition-colors duration-300 group-data-[top=false]/header:-mr-3 group-data-[top=false]/header:border-white group-data-[top=false]/header:bg-white group-data-[top=false]/header:text-black hover:border-white/30 sm:flex"
           >
             {headerAction.label}
             <ArrowOut className="size-3.25 transition-transform duration-300 ease-volt group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -81,6 +81,62 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
+  );
+}
+
+/** The page as one charge: 61% at the top, as in the hero, full at the end. */
+function PageBattery() {
+  const level = useRef<SVGRectElement>(null);
+
+  useEffect(() => {
+    function update() {
+      const length = document.documentElement.scrollHeight - window.innerHeight;
+      const read = length > 0 ? Math.min(1, window.scrollY / length) : 0;
+      level.current!.style.scale = `${0.61 + 0.39 * read} 1`;
+    }
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return (
+    <svg
+      viewBox="0 0 34 16"
+      aria-hidden="true"
+      className="w-8.5 transition-opacity duration-500 group-data-[top=true]/header:opacity-0"
+    >
+      <rect
+        x="0.75"
+        y="0.75"
+        width="29.5"
+        height="14.5"
+        rx="4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.55"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M32 5.5c1.1.4 1.7 1.4 1.7 2.5s-.6 2.1-1.7 2.5Z"
+        fill="currentColor"
+        fillOpacity="0.55"
+      />
+      <rect
+        ref={level}
+        x="3"
+        y="3"
+        width="25"
+        height="10"
+        rx="2.5"
+        className="origin-left fill-volt [transform-box:fill-box]"
+        style={{ scale: "0.61 1" }}
+      />
+    </svg>
   );
 }
 
@@ -94,7 +150,7 @@ function MobileMenu() {
     <Sheet>
       <SheetTrigger
         aria-label="Open menu"
-        className="glass grid size-12 place-items-center rounded-full lg:hidden"
+        className="glass relative grid size-12 place-items-center rounded-full group-data-[top=false]/header:-mr-1.5 md:group-data-[top=false]/header:-mr-3 lg:hidden"
       >
         <MenuIcon className="size-5" strokeWidth={1.5} />
       </SheetTrigger>
@@ -111,7 +167,7 @@ function MobileMenu() {
         className="w-full max-w-none gap-0 border-0 bg-black text-white data-[side=right]:w-full data-[side=right]:border-0 data-[side=right]:sm:max-w-none"
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
-        <div className="shell flex h-20 shrink-0 items-center justify-between md:h-24">
+        <div className="shell flex h-20 shrink-0 items-center justify-between">
           <Logo className="w-34 md:w-39" />
           <SheetClose
             aria-label="Close menu"
@@ -131,7 +187,7 @@ function MobileMenu() {
                   <a
                     href={item.href}
                     onClick={follow}
-                    className="block py-4 text-3xl font-medium tracking-tight"
+                    className="block py-4 text-4xl font-medium tracking-tight"
                   >
                     {item.label}
                   </a>
@@ -155,20 +211,13 @@ function MobileMenu() {
   );
 }
 
-type Place = "top" | "bar" | "hidden";
-
 function useHeaderState() {
-  const [place, setPlace] = useState<Place>("top");
+  const [atTop, setAtTop] = useState(true);
   const [current, setCurrent] = useState(nav[0].href);
 
   useEffect(() => {
-    let last = window.scrollY;
-
     function update() {
-      const y = window.scrollY;
-      if (y < 80) setPlace("top");
-      else if (Math.abs(y - last) > 4) setPlace(y > last ? "hidden" : "bar");
-      last = y;
+      setAtTop(window.scrollY < 40);
 
       // The current item is the last section whose top has passed the
       // upper part of the screen.
@@ -189,5 +238,5 @@ function useHeaderState() {
     };
   }, []);
 
-  return { place, current };
+  return { atTop, current };
 }

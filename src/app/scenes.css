@@ -1,0 +1,1428 @@
+/* The scroll-driven scenes. `<Scene>` sets --enter, --pin and --leave, each
+   from 0 to 1; everything below is a function of those three. */
+
+@property --enter {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --pin {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --leave {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* The pinned part of a scene. It is as tall as the screen without the
+   browser's toolbars; what has to stay readable goes in an `h-svh` box. */
+@utility stage {
+  position: relative;
+
+  @variant live {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: clip;
+  }
+}
+
+/* A white section that slides over the pinned scene before it. */
+@utility sheet {
+  position: relative;
+  z-index: 1;
+  margin-top: -2rem;
+  border-radius: 2rem 2rem 0 0;
+  background: #fff;
+  overflow: clip;
+
+  @media (width >= 48rem) {
+    margin-top: -3rem;
+    border-radius: 3rem 3rem 0 0;
+  }
+
+  @variant live {
+    margin-top: -100lvh;
+  }
+}
+
+/* The scene before a sheet. Without the pinned scenes the sheet only overlaps
+   its end, which needs that much room. */
+@utility under-sheet {
+  padding-bottom: 2rem;
+  background: #000;
+
+  @media (width >= 48rem) {
+    padding-bottom: 3rem;
+  }
+
+  @variant live {
+    padding-bottom: 0;
+    background: none;
+  }
+}
+
+/* ---------------------------------------------------------------- hero
+   The camera follows the current: from the charger, along the cable, into the
+   car. Then the battery level climbs. */
+
+.hero {
+  /* the camera's way from the charger to the plug, eased at both ends */
+  --travelled: clamp(0, (var(--pin) - 0.03) / 0.5, 1);
+  --move: calc(
+    var(--travelled) * var(--travelled) * (3 - 2 * var(--travelled))
+  );
+
+  @variant live {
+    /* one screen, the pinned stretch, one screen under the next section */
+    height: calc(200lvh + 130svh);
+  }
+}
+
+.hero-view {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  container-type: size;
+}
+
+/* The photo is laid out at its final size and starts scaled down, so it stays
+   sharp when the camera is close. Positions are shares of the 3200 × 2635
+   photo: the charger is centred at 77.5% / 47%, the plug at 40.3% / 71.3%. */
+.hero-camera {
+  --zoom: 1.2;
+  --width: 152cqh;
+  --height: calc(var(--width) * 0.82344);
+  --from-x: clamp(100cqw - var(--width), 27cqw - 0.775 * var(--width), 0px);
+  /* Next to the card, above the five stops that a phone lists without motion. */
+  --from-y: calc(100cqh - 19.375rem - 0.47 * var(--height));
+  --to-x: clamp(
+    100cqw - var(--zoom) * var(--width),
+    52cqw - 0.403 * var(--zoom) * var(--width),
+    0px
+  );
+  --to-y: clamp(
+    100cqh - var(--zoom) * var(--height),
+    50cqh - 0.713 * var(--zoom) * var(--height),
+    0px
+  );
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--width) * var(--zoom));
+  aspect-ratio: 3200 / 2635;
+  transform-origin: 0 0;
+  translate: calc(var(--from-x) + (var(--to-x) - var(--from-x)) * var(--move))
+    calc(var(--from-y) + (var(--to-y) - var(--from-y)) * var(--move));
+  scale: calc(1 / var(--zoom) + (1 - 1 / var(--zoom)) * var(--move));
+
+  @variant live {
+    --from-y: calc(66cqh - 0.47 * var(--height));
+  }
+
+  @media (width >= 48rem) {
+    --zoom: 1.5;
+    --width: max(100cqw, 121.44cqh);
+    --from-x: clamp(100cqw - var(--width), 70cqw - 0.775 * var(--width), 0px);
+    --from-y: min(0px, 74cqh - 0.558 * var(--height));
+  }
+}
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 22%),
+    linear-gradient(
+      to top,
+      rgb(0 0 0 / 0.92),
+      rgb(0 0 0 / 0.72) 13%,
+      rgb(0 0 0 / 0.34) 24%,
+      transparent 40%
+    );
+}
+
+/* Light in the cable: 0 to 1 along each half. */
+.cable-down {
+  --lit: clamp(0, var(--pin) / 0.26, 1);
+}
+
+.cable-up {
+  --lit: clamp(0, (var(--pin) - 0.2) / 0.3, 1);
+}
+
+.cable-down path,
+.cable-up path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--lit));
+}
+
+/* A round line cap would show as a dot before the light starts. */
+.cable-down,
+.cable-up {
+  opacity: min(1, var(--lit) * 40);
+}
+
+.hero-plug-glow {
+  opacity: clamp(0, (var(--pin) - 0.46) / 0.08, 1);
+}
+
+.hero-copy {
+  @variant live {
+    --gone: clamp(0, (var(--pin) - 0.02) / 0.2, 1);
+    opacity: calc(1 - var(--gone));
+    translate: 0 calc(var(--gone) * -4rem);
+
+    &:focus-within {
+      opacity: 1;
+    }
+  }
+}
+
+.hero-frame {
+  --gap: 1.5rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-block: 5.5rem var(--gap);
+
+  @variant live {
+    height: 100svh;
+  }
+
+  /* Leaves some room between the button and the card on most phones, whose
+     browser takes a good part of the screen. */
+  @media (width < 48rem) and (height < 44rem) {
+    --gap: 1rem;
+  }
+
+  @media (width >= 48rem) {
+    min-height: min(100svh, 56rem);
+    padding-block: clamp(6rem, 18svh, 10.95rem) clamp(1.5rem, 4.5svh, 3rem);
+  }
+}
+
+/* The card sits right above the charger, wherever the photo puts it. */
+.hero-card {
+  --card: 10rem;
+  flex: none;
+  width: var(--card);
+  margin-block: 2rem var(--gap);
+  align-self: flex-end;
+
+  /* On phones it makes room for the plug and moves up to where the headline was. */
+  @variant live {
+    margin-top: auto;
+    translate: 0 calc(var(--move) * -44svh);
+  }
+
+  /* On a low phone screen there is only room for it once the headline is gone. */
+  @media (width < 48rem) and (height < 40rem) {
+    @variant live {
+      position: absolute;
+      top: 6rem;
+      right: var(--gutter);
+      margin: 0;
+      opacity: var(--move);
+      translate: none;
+    }
+  }
+
+  @media (width >= 48rem) {
+    --card: clamp(10rem, min(max(12.5rem, 16.667vw), 26svh), 15rem);
+    --photo: max(82.344vw, 100svh);
+    position: absolute;
+    top: max(
+      5.5rem,
+      min(0.383 * var(--photo), 74svh - 0.175 * var(--photo)) - 1.1667 *
+        var(--card) - 0.75rem
+    );
+    right: var(--gutter);
+    margin: 0;
+    translate: none;
+  }
+}
+
+.hero-level {
+  /* 61% as in the design, then it climbs once the car is plugged in. */
+  --charge: calc(61 + 11 * clamp(0, (var(--pin) - 0.52) / 0.48, 1));
+}
+
+/* The five stops of a trip. */
+.journey {
+  position: relative;
+
+  @media (width >= 48rem) {
+    margin-top: auto;
+  }
+}
+
+.journey-stops {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.journey-line {
+  position: absolute;
+  inset: 0.875rem auto 0.875rem 0.3125rem;
+  width: 1px;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.journey-current {
+  display: none;
+}
+
+.journey-stop {
+  display: grid;
+  grid-template-columns: 0.6875rem 2rem 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.journey-dot {
+  width: 0.6875rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+}
+
+@media (width >= 48rem) {
+  .journey,
+  .journey-stops {
+    display: block;
+    height: 5.8125rem;
+  }
+
+  .journey-line {
+    inset: 3rem 0.25rem auto;
+    width: auto;
+    height: 1px;
+  }
+
+  .journey-stop {
+    position: absolute;
+    top: 0;
+    left: calc(var(--at) * 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    &[data-align="start"] {
+      align-items: flex-start;
+    }
+
+    &[data-align="center"] {
+      translate: -50%;
+    }
+
+    &[data-align="end"] {
+      align-items: flex-end;
+      translate: -100%;
+    }
+  }
+
+  .journey-dot {
+    order: 1;
+    width: 0.75rem;
+    margin-block: 0.625rem;
+  }
+
+  .journey-label {
+    order: 2;
+  }
+}
+
+@variant live {
+  .journey-line {
+    background: rgb(255 255 255 / 0.28);
+  }
+
+  .journey-current {
+    display: block;
+    transform-origin: left;
+    background: var(--color-volt);
+    scale: var(--pin) 1;
+  }
+
+  .journey-stop {
+    /* 1 once the current has reached the stop */
+    --on: clamp(0, (var(--pin) - var(--at)) * 24 + 1, 1);
+  }
+
+  .journey-number,
+  .journey-label {
+    opacity: calc(0.62 + 0.38 * var(--on));
+  }
+
+  .journey-dot {
+    background: color-mix(
+      in srgb,
+      var(--color-volt) calc(var(--on) * 100%),
+      #9a9fa2
+    );
+    box-shadow: 0 0 0 calc(var(--on) * 0.3125rem) rgb(74 222 128 / 0.22);
+  }
+}
+
+/* Phones: one line, and only the stop the current has reached is named. */
+@media (width < 48rem) {
+  @variant live {
+    .journey,
+    .journey-stops {
+      display: block;
+      height: 3.5rem;
+    }
+
+    .journey-line {
+      inset: 0.3125rem 0 auto;
+      width: auto;
+      height: 1px;
+    }
+
+    .journey-stop {
+      display: contents;
+    }
+
+    .journey-dot {
+      position: absolute;
+      top: 0;
+      left: calc(var(--at) * (100% - 0.6875rem));
+    }
+
+    .journey-number,
+    .journey-label {
+      position: absolute;
+      top: 1.625rem;
+      opacity: calc(
+        clamp(0, (var(--pin) - var(--at)) * 50 + 1, 1) *
+          clamp(0, (var(--next) - var(--pin)) * 50 - 1, 1)
+      );
+    }
+
+    .journey-number {
+      left: 0;
+    }
+
+    .journey-label {
+      left: 2.25rem;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- about
+   The sentence lights up as it is read, then the current runs down the list. */
+
+.reading-word {
+  @variant live {
+    /* From 0.42 on, large black text on white has enough contrast. */
+    --read: clamp(0, (var(--enter) - 0.22) / 0.42, 1);
+    opacity: calc(
+      0.42 + 0.58 *
+        clamp(0, (var(--read) * (var(--words) + 5) - var(--i)) / 5, 1)
+    );
+  }
+}
+
+.about-photo img {
+  @variant live {
+    scale: 1.14;
+    translate: 0 calc((var(--enter) + var(--leave) - 1) * -6%);
+  }
+}
+
+.points {
+  position: relative;
+  padding-left: 2.25rem;
+
+  @media (width >= 64rem) {
+    padding-left: 4rem;
+  }
+}
+
+.points-line {
+  position: absolute;
+  inset: 0.9rem auto 0 0.3125rem;
+  width: 2px;
+  translate: -50%;
+  background: rgb(0 0 0 / 0.1);
+}
+
+.points-current {
+  transform-origin: top;
+  background: var(--color-volt);
+
+  @variant live {
+    scale: 1 calc(clamp(0, (var(--enter) - 0.45) * 1.1 + var(--leave), 1));
+  }
+}
+
+.point {
+  --on: 1;
+
+  position: relative;
+
+  @variant live {
+    --on: clamp(0, (var(--enter) - 0.36) / 0.1, 1);
+  }
+
+  &::before {
+    position: absolute;
+    top: 0.55rem;
+    left: -2.25rem;
+    width: 0.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: color-mix(
+      in srgb,
+      var(--color-volt) calc(var(--on) * 100%),
+      #cfd3d5
+    );
+    box-shadow: 0 0 0 calc(var(--on) * 0.375rem) rgb(74 222 128 / 0.25);
+    content: "";
+
+    @media (width >= 64rem) {
+      top: 0.95rem;
+      left: -4rem;
+    }
+  }
+
+  & > h3 {
+    opacity: calc(0.42 + 0.58 * var(--on));
+  }
+
+  & > p {
+    opacity: calc(0.6 + 0.4 * var(--on));
+  }
+}
+
+/* ---------------------------------------------------------------- dark scenes
+   They come in as a rounded card and open to the full width of the screen. */
+
+.opens {
+  @variant live {
+    --closed: calc(1 - var(--enter));
+    clip-path: inset(
+      0 calc(var(--closed) * 7vw) 0 round calc(var(--closed) * 4rem)
+    );
+  }
+}
+
+/* ---------------------------------------------------------------- services
+   Four photos in one frame. The open one is wide, the others wait as strips.
+   Panels only move and clip, so opening one never reflows the page. */
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+}
+
+.panel {
+  position: relative;
+  height: 32rem;
+  border-radius: 1.75rem;
+  overflow: clip;
+}
+
+/* As high as the text on it, whatever the height of the photo. */
+.panel-shade {
+  --text: 17rem;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.85),
+    rgb(0 0 0 / 0.6) var(--text),
+    transparent calc(var(--text) + 10rem)
+  );
+
+  @media (width >= 64rem) {
+    --text: 20rem;
+  }
+
+  @media (width >= 80rem) {
+    --text: 12.5rem;
+  }
+}
+
+.panel-label,
+.panel-dim {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  .panels {
+    --strip: 4.75rem;
+    --open: 25rem;
+    --gap: 0.5rem;
+    --radius: 1.25rem;
+    --step: calc(var(--strip) + var(--gap));
+    --rest: calc(var(--open) - var(--strip));
+
+    position: relative;
+    display: block;
+    height: calc(var(--open) + 3 * var(--step));
+    overflow: clip;
+    container-type: inline-size;
+  }
+
+  .panel {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--open);
+    border-radius: 0;
+    translate: 0 calc(var(--i) * var(--step) + var(--after) * var(--rest));
+    clip-path: inset(
+      0 0 calc((1 - var(--is-open)) * var(--rest)) 0 round var(--radius)
+    );
+  }
+
+  .panel-photo {
+    /* Closed, the strip looks at the subject of the photo. */
+    translate: 0
+      calc(
+        (1 - var(--is-open)) * (var(--strip) / 2 - var(--focus-y) * var(--open))
+      );
+  }
+
+  .panel-label {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    height: var(--strip);
+    align-items: center;
+    opacity: calc(1 - var(--is-open));
+  }
+
+  .panel-dim {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: rgb(0 0 0 / 0.5);
+    opacity: calc(1 - var(--is-open));
+  }
+
+  /* The button covers what can be seen of the panel. */
+  .panel:not([data-open="true"]) .panel-button {
+    bottom: auto;
+    height: var(--strip);
+  }
+
+  .panel-body {
+    opacity: var(--is-open);
+    translate: 0 calc((1 - var(--is-open)) * 1rem);
+  }
+
+  .panel:not([data-open="true"]) .panel-body {
+    visibility: hidden;
+  }
+
+  @media (width >= 64rem) {
+    .panels {
+      --strip: 8.25rem;
+      --gap: 0.75rem;
+      --radius: 1.75rem;
+      --open: calc(100cqw - 3 * (var(--strip) + var(--gap)));
+
+      height: clamp(30rem, 72svh, 42rem);
+    }
+
+    .panels > .panel {
+      inset: 0 auto 0 0;
+      width: var(--open);
+      height: auto;
+      translate: calc(var(--i) * var(--step) + var(--after) * var(--rest));
+      clip-path: inset(
+        0 calc((1 - var(--is-open)) * var(--rest)) 0 0 round var(--radius)
+      );
+    }
+
+    .panels .panel-photo {
+      translate: calc(
+        (1 - var(--is-open)) * (var(--strip) / 2 - var(--focus-x) * var(--open))
+      );
+    }
+
+    .panels .panel-dim {
+      background: linear-gradient(to top, rgb(0 0 0 / 0.7), transparent 45%);
+    }
+
+    .panel:not([data-open="true"]) .panel-button {
+      right: auto;
+      bottom: 0;
+      width: var(--strip);
+      height: auto;
+    }
+
+    .panels .panel-label {
+      inset: auto auto 0 0;
+      width: var(--strip);
+      height: auto;
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .panel,
+    .panel-photo {
+      transition:
+        translate 0.7s var(--ease-volt),
+        clip-path 0.7s var(--ease-volt);
+    }
+
+    .panel-label,
+    .panel-dim {
+      transition: opacity 0.25s;
+    }
+
+    .panel-body {
+      transition:
+        opacity 0.4s,
+        translate 0.7s var(--ease-volt),
+        visibility 0.4s;
+    }
+
+    .panel[data-open="true"] .panel-label {
+      transition-duration: 0.15s;
+    }
+
+    .panel[data-open="true"] .panel-body {
+      transition-delay: 0.18s;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- why
+   The car's own four charge lights count the four reasons. */
+
+.why {
+  @variant live {
+    height: calc(200lvh + 190svh);
+  }
+}
+
+.why-view {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  container-type: size;
+}
+
+/* The lights sit at 69.3% / 40% of the 2600 × 1733 photo. As in the hero, the
+   photo is laid out at its closest and starts scaled down. */
+.why-camera {
+  --zoom: 1.3;
+  --width: max(100cqw, 200cqh);
+  --height: calc(var(--width) * 0.66654);
+  --at-x: 55cqw;
+  --at-y: 38cqh;
+  --scale: calc(1 / var(--zoom) + (1 - 1 / var(--zoom)) * var(--pin));
+
+  position: absolute;
+  top: calc(var(--at-y) - 0.4 * var(--zoom) * var(--height));
+  left: calc(var(--at-x) - 0.693 * var(--zoom) * var(--width));
+  width: calc(var(--width) * var(--zoom));
+  aspect-ratio: 2600 / 1733;
+  transform-origin: 69.3% 40%;
+  scale: var(--scale);
+
+  @variant live {
+    --at-y: 52cqh;
+
+    @media (width < 48rem) {
+      /* halfway between the text and the reasons */
+      --at-y: calc(50svh + 3.8rem);
+    }
+  }
+
+  @media (width >= 64rem) {
+    --zoom: 1.35;
+    --width: max(112cqw, 160cqh);
+    --at-x: 70cqw;
+    --at-y: 42cqh;
+  }
+}
+
+.why-light-1,
+.why-light-2,
+.why-light-3,
+.why-light-4 {
+  --on: 1;
+}
+
+@variant live {
+  .why-light-1 {
+    --on: clamp(0, (var(--pin) - 0.03) * 22, 1);
+  }
+
+  .why-light-2 {
+    --on: clamp(0, (var(--pin) - 0.27) * 22, 1);
+  }
+
+  .why-light-3 {
+    --on: clamp(0, (var(--pin) - 0.51) * 22, 1);
+  }
+
+  .why-light-4 {
+    --on: clamp(0, (var(--pin) - 0.75) * 22, 1);
+  }
+}
+
+.why-bar {
+  opacity: var(--on);
+}
+
+.why-glow {
+  mix-blend-mode: plus-lighter;
+
+  @variant live {
+    opacity: calc(
+      0.25 * clamp(0, (var(--pin) - 0.03) * 22, 1) + 0.25 *
+        clamp(0, (var(--pin) - 0.27) * 22, 1) + 0.25 *
+        clamp(0, (var(--pin) - 0.51) * 22, 1) + 0.25 *
+        clamp(0, (var(--pin) - 0.75) * 22, 1)
+    );
+  }
+}
+
+.why-current {
+  transform-origin: left;
+
+  @variant live {
+    scale: var(--pin) 1;
+  }
+}
+
+.reason-icon {
+  border-color: color-mix(
+    in srgb,
+    var(--color-volt) calc(var(--on) * 70%),
+    rgb(255 255 255 / 0.12)
+  );
+  color: color-mix(in srgb, var(--color-volt) calc(var(--on) * 100%), #fff);
+}
+
+.reason-text {
+  opacity: calc(0.6 + 0.4 * var(--on));
+}
+
+/* Phones: one reason at a time. */
+@media (width < 48rem) {
+  .reasons {
+    @variant live {
+      display: grid;
+    }
+  }
+
+  .reason {
+    @variant live {
+      grid-area: 1 / 1;
+      border: 0;
+      /* leaves as the next one lights up */
+      opacity: calc(var(--on) * (1 - var(--off, 0)));
+    }
+  }
+
+  .why-light-1 {
+    @variant live {
+      --on: 1;
+      --off: clamp(0, (var(--pin) - 0.24) * 40, 1);
+    }
+  }
+
+  .why-light-2 {
+    @variant live {
+      --off: clamp(0, (var(--pin) - 0.48) * 40, 1);
+    }
+  }
+
+  .why-light-3 {
+    @variant live {
+      --off: clamp(0, (var(--pin) - 0.72) * 40, 1);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- how it works
+   Three steps on one stage. Each step brings its own photo and app screen. */
+
+.how {
+  /* how far each step has come, 0 to 1 */
+  --step-1: 1;
+  --step-2: 0;
+  --step-3: 1;
+
+  @variant live {
+    --step-1: clamp(0, var(--pin) / 0.3, 1);
+    --step-2: clamp(0, (var(--pin) - 0.36) / 0.3, 1);
+    --step-3: clamp(0, (var(--pin) - 0.74) / 0.18, 1);
+
+    height: calc(100lvh + 230svh);
+  }
+}
+
+.how-frame {
+  display: grid;
+  gap: 2.5rem 1.25rem;
+
+  @variant live {
+    height: 100svh;
+
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto 1fr auto auto;
+      row-gap: 1.5rem;
+    }
+
+    @media (width < 64rem) {
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      row-gap: 1.25rem;
+    }
+  }
+}
+
+.how-steps {
+  display: grid;
+  gap: 3.5rem 1.25rem;
+
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @variant live {
+    display: contents;
+  }
+}
+
+.how-step {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+
+  @variant live {
+    display: contents;
+  }
+}
+
+.how-text {
+  @variant live {
+    @media (width >= 64rem) {
+      grid-column: 1 / span 5;
+    }
+
+    @media (width < 64rem) {
+      grid-area: 3 / 1;
+      opacity: calc(var(--on) * (1 - var(--off)));
+    }
+  }
+}
+
+.how-view {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 2rem;
+  overflow: clip;
+  background: #1b2023;
+  container-type: size;
+
+  @variant live {
+    aspect-ratio: auto;
+    grid-area: 2 / 1;
+    opacity: var(--on);
+
+    @media (width >= 64rem) {
+      grid-area: 1 / 6 / -1 / -1;
+      border-radius: 2.5rem;
+    }
+  }
+}
+
+.how-photo {
+  @variant live {
+    scale: calc(1.12 - 0.12 * var(--on));
+  }
+}
+
+/* A step fades in on top of the one before, which stays underneath. */
+.how-step-1 {
+  --on: 1;
+  --off: clamp(0, (var(--pin) - 0.31) * 40, 1);
+  --done: var(--step-1);
+}
+
+.how-step-2 {
+  --on: clamp(0, (var(--pin) - 0.34) * 40, 1);
+  --off: clamp(0, (var(--pin) - 0.69) * 40, 1);
+  --done: var(--step-2);
+}
+
+.how-step-3 {
+  --on: clamp(0, (var(--pin) - 0.72) * 40, 1);
+  --off: 0;
+  --done: var(--step-3);
+}
+
+.how-ring {
+  @variant live {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: calc(1 - var(--done));
+    opacity: min(1, var(--done) * 40);
+  }
+}
+
+/* Large screens show all three; the ones that wait stay readable. */
+.how-title {
+  --current: calc(var(--on) * (1 - 0.75 * var(--off)));
+
+  & > h3,
+  & > p {
+    @variant live {
+      @media (width >= 64rem) {
+        opacity: calc(var(--faint) + (1 - var(--faint)) * var(--current));
+      }
+    }
+  }
+
+  & > h3 {
+    --faint: 0.42;
+  }
+
+  & > p {
+    --faint: 0.7;
+  }
+}
+
+/* The app, drawn in em: the phone is 38.75em tall whatever its real size. */
+.phone {
+  --tall: 88cqh;
+
+  position: absolute;
+  right: 8%;
+  bottom: 6cqh;
+  width: 18.9em;
+  height: 38.75em;
+  border-radius: 2.9em;
+  background: #fff;
+  color: #000;
+  font-size: calc(var(--tall) / 38.75);
+  box-shadow:
+    0 0 0 0.1em #3a4246,
+    0 0 0 0.62em #0a0d0f,
+    0 0 0 0.68em #51595d,
+    0 2.5em 5em rgb(0 0 0 / 0.45);
+
+  @media (width < 64rem) {
+    --tall: min(132cqh, 118cqw);
+
+    right: 50%;
+    bottom: auto;
+    top: 8cqh;
+    translate: 50%;
+  }
+}
+
+.route {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--step-1));
+
+  @variant live {
+    opacity: min(1, var(--step-1) * 40);
+  }
+}
+
+.level-ring {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(0.39 - 0.39 * var(--step-2));
+}
+
+/* The payment goes through as the last step completes. */
+.paid {
+  --paid: clamp(0, (var(--step-3) - 0.45) * 8, 1);
+}
+
+.paid-after {
+  clip-path: inset(0 calc((1 - var(--paid)) * 100%) 0 0 round 1.2em);
+}
+
+/* ---------------------------------------------------------------- network
+   The section can be taller than the screen. It stops with its lower edge at
+   the bottom of the screen, stays for a moment, and then the next section
+   slides over it. */
+
+.network {
+  @variant live {
+    &::before {
+      display: block;
+      height: 120lvh;
+      content: "";
+    }
+  }
+}
+
+.network-view {
+  /* width of the column with the search and the list */
+  --finder: 28rem;
+
+  position: relative;
+
+  @variant live {
+    position: sticky;
+    bottom: 0;
+    min-height: 100lvh;
+  }
+}
+
+@property --look-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+
+@property --look-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+
+@property --zoom {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.map-view {
+  position: relative;
+  height: min(94vw, 34rem);
+  margin-inline: calc(var(--gutter) * -1);
+  overflow: clip;
+  container-type: size;
+
+  @media (width >= 64rem) {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+  }
+}
+
+/* On large screens the map fills the section; everything else is a column on
+   top of it, no wider than it needs to be, so the map can be used. */
+.finder > :not(.map-view) {
+  @media (width >= 64rem) {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+  }
+}
+
+/* The camera looks at --look-x / --look-y, a point of the map as a share of its
+   width and height, and holds it at the middle of the free area. */
+.map {
+  --near: 2.7;
+  --width: 106cqw;
+  --middle-x: 50cqw;
+  --middle-y: 50cqh;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--width);
+  aspect-ratio: 10 / 9;
+  transform-origin: 0 0;
+  translate: calc(var(--middle-x) - var(--look-x) * var(--width) * var(--zoom))
+    calc(var(--middle-y) - var(--look-y) * 0.9 * var(--width) * var(--zoom));
+  scale: var(--zoom);
+
+  @media (width >= 64rem) {
+    --near: 2.1;
+    --panel: calc(
+      max(0px, (100cqw - 90rem) / 2) + var(--gutter) + var(--finder)
+    );
+    --width: calc((100cqw - var(--panel)) * 1.1);
+    --middle-x: calc((100cqw + var(--panel)) / 2 + 2rem);
+    --middle-y: calc(50cqh + 1.5rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      --look-x 1.1s cubic-bezier(0.5, 0, 0.15, 1),
+      --look-y 1.1s cubic-bezier(0.5, 0, 0.15, 1),
+      --zoom 1.1s cubic-bezier(0.5, 0, 0.15, 1);
+  }
+}
+
+.map-drift {
+  position: absolute;
+  inset: 0;
+
+  @variant live {
+    transform-origin: 60% 50%;
+    scale: calc(1.14 - 0.14 * var(--enter));
+  }
+}
+
+.map-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--color-night), transparent 12%),
+    linear-gradient(to top, var(--color-night), transparent 12%);
+  pointer-events: none;
+
+  @media (width >= 64rem) {
+    --panel: calc(
+      max(0px, (100cqw - 90rem) / 2) + var(--gutter) + var(--finder)
+    );
+
+    background:
+      linear-gradient(
+        to right,
+        var(--color-night) calc(var(--panel) - 3rem),
+        rgb(5 14 19 / 0.82) calc(var(--panel) + 1rem),
+        transparent calc(var(--panel) + 5.5rem)
+      ),
+      linear-gradient(to bottom, rgb(5 14 19 / 0.8), transparent 7rem);
+  }
+}
+
+.map-route {
+  fill: none;
+  stroke: var(--color-volt);
+  stroke-width: calc(0.2 / var(--zoom));
+  stroke-opacity: 0.75;
+  stroke-dasharray: 1 1;
+
+  @variant live {
+    stroke-dashoffset: calc(1 - clamp(0, (var(--enter) - 0.42) / 0.5, 1));
+  }
+}
+
+.station {
+  --size: 2.375rem;
+  --on: 1;
+  --look: 1;
+
+  position: absolute;
+  display: grid;
+  width: var(--size);
+  aspect-ratio: 1;
+  cursor: pointer;
+  place-items: center;
+  translate: -50% -50%;
+  scale: calc(var(--on) * var(--look) / var(--zoom));
+
+  @media (width >= 64rem) {
+    --size: 3.75rem;
+  }
+
+  @variant live {
+    --on: clamp(0.001, (var(--enter) - 0.4 - var(--i) * 0.035) * 9, 1);
+  }
+
+  &[data-match="false"] {
+    --look: 0.55;
+  }
+
+  &[data-chosen="true"] {
+    --look: 1.3;
+    z-index: 2;
+  }
+
+  &:hover {
+    z-index: 3;
+  }
+}
+
+.station-halo,
+.station-core {
+  grid-area: 1 / 1;
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.station-halo {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--status) 45%, transparent);
+  background: radial-gradient(
+    closest-side,
+    transparent 50%,
+    color-mix(in srgb, var(--status) 34%, transparent)
+  );
+}
+
+.station-core {
+  width: 56%;
+  background: #0c1520;
+  color: var(--status);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status) 55%, #0c1520);
+
+  & > svg {
+    width: 56%;
+    height: auto;
+  }
+
+  .station[data-chosen="true"] & {
+    background: var(--status);
+    color: #000;
+  }
+}
+
+.station-label {
+  position: absolute;
+  bottom: calc(100% + 0.375rem);
+  display: flex;
+  align-items: center;
+  border-radius: 99rem;
+  background: #fff;
+  padding: 0.3125rem 0.75rem;
+  color: #000;
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25rem;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+
+  .station:hover &,
+  .station[data-chosen="true"] & {
+    opacity: 1;
+  }
+}
+
+.station,
+.station-label {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 0.25s;
+  }
+}
+
+/* ---------------------------------------------------------------- pricing
+   The slider is a battery: what is in it, and what a stop adds. */
+
+.battery {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 5.5rem;
+  border: 2px solid #000;
+  border-radius: 1.5rem;
+  padding: 0.375rem;
+  touch-action: pan-y;
+  user-select: none;
+
+  @media (width >= 48rem) {
+    height: 7rem;
+    border-radius: 2rem;
+    padding: 0.5rem;
+  }
+
+  &::after {
+    position: absolute;
+    top: 32%;
+    right: calc(-0.375rem - 6px);
+    width: 0.375rem;
+    height: 36%;
+    border-radius: 0 0.375rem 0.375rem 0;
+    background: #000;
+    content: "";
+  }
+}
+
+.battery-inside {
+  position: relative;
+  flex-grow: 1;
+  align-self: stretch;
+  border-radius: 0.9375rem;
+  overflow: clip;
+  background: #fff;
+
+  @media (width >= 48rem) {
+    border-radius: 1.375rem;
+  }
+}
+
+.battery-had,
+.battery-added {
+  position: absolute;
+  inset-block: 0;
+}
+
+.battery-had {
+  left: 0;
+  background: #000;
+}
+
+.battery-added {
+  background: var(--color-volt);
+}
+
+.battery-handle {
+  position: relative;
+  display: block;
+  width: 0.875rem;
+  height: 3rem;
+  border: 2px solid #000;
+  border-radius: 99rem;
+  background: #fff;
+  cursor: ew-resize;
+
+  @media (width >= 48rem) {
+    height: 3.75rem;
+  }
+
+  &::before {
+    position: absolute;
+    inset: -1rem;
+    content: "";
+  }
+}
+
+/* ---------------------------------------------------------------- closing */
+
+.closing-photo,
+.closing-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 64%;
+
+  @media (width >= 48rem) {
+    height: 100%;
+  }
+}
+
+.closing-photo {
+  @variant live {
+    transform-origin: 50% 40%;
+    scale: calc(1.16 - 0.16 * var(--enter));
+  }
+}
+
+.closing-shade {
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.35),
+    transparent 22%,
+    transparent 44%,
+    rgb(0 0 0 / 0.6) 72%,
+    #000 97%
+  );
+}
+
+/* The page's last charge: the name fills up as the page reaches its end. */
+.wordmark-charge {
+  color: var(--color-volt);
+
+  @variant live {
+    clip-path: inset(0 calc((1 - var(--enter)) * 100%) 0 0);
+  }
+}

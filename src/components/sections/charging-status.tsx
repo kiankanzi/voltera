@@ -99,14 +99,14 @@ export function ChargingStatus({ className }: { className?: string }) {
         />
       </svg>
 
-      <p className="absolute top-[7.15%] left-[6.67%] text-[0.9375rem] leading-5 font-medium tracking-tight xl:text-base">
+      <p className="absolute top-[7.15%] left-[6.67%] text-[0.8125rem] leading-5 font-medium tracking-tight md:text-[0.9375rem] xl:text-base">
         {hero.status.title}
       </p>
-      <p className="absolute top-[51.6%] left-1/2 -translate-1/2 text-lg leading-none tracking-[-0.04em]">
+      <p className="absolute top-[51.6%] left-1/2 -translate-1/2 text-base leading-none tracking-[-0.04em] md:text-lg">
         <span className="sr-only">61%</span>
-        <span aria-hidden="true" className="charge-value" />
+        <span aria-hidden="true" className="charge-value hero-level" />
       </p>
-      <div className="absolute inset-x-[6.67%] bottom-[5%] flex items-center justify-between text-[0.8125rem] leading-5 tracking-tight xl:text-sm">
+      <div className="absolute inset-x-[6.67%] bottom-[5%] flex items-center justify-between text-[0.6875rem] leading-5 tracking-tight whitespace-nowrap md:text-[0.8125rem] xl:text-sm">
         <p>{hero.status.level}</p>
         <p className="flex items-center gap-1.25">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-volt" />

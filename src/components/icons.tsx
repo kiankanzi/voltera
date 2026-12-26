@@ -29,14 +29,6 @@ export function ArrowOut(props: IconProps) {
   );
 }
 
-export function ArrowStraight(props: IconProps) {
-  return (
-    <LineIcon viewBox="0 0 16 16" strokeWidth={1.7} {...props}>
-      <path d="M1.5 14.5 14 2M4 2h10v10" />
-    </LineIcon>
-  );
-}
-
 export function ArrowHook(props: IconProps) {
   return (
     <LineIcon viewBox="0 0 18 18" strokeWidth={1.4} {...props}>

@@ -28,14 +28,18 @@ export const hero = {
   action: { label: "Find a Charging Station", href: "#network" },
   photoAlt:
     "A white electric car plugged in to a Voltera charger beside a dark glass building",
-  status: { title: "Charging Status", level: "Battery Level", state: "Charging" },
-  /** `at` is the stop's position along the line, in percent. */
+  status: {
+    title: "Charging Status",
+    level: "Battery Level",
+    state: "Charging",
+  },
+  /** `at` is the stop's position along the line, from 0 to 1. */
   journey: [
     { label: "Find a Station", at: 0, align: "start" },
-    { label: "Choose a Charger", at: 23.33, align: "start" },
-    { label: "Plug In", at: 50, align: "center" },
-    { label: "Track Charging", at: 69.4, align: "start" },
-    { label: "Drive away", at: 100, align: "end" },
+    { label: "Choose a Charger", at: 0.2333, align: "start" },
+    { label: "Plug In", at: 0.5, align: "center" },
+    { label: "Track Charging", at: 0.694, align: "start" },
+    { label: "Drive away", at: 1, align: "end" },
   ],
 } as const;
 
@@ -53,7 +57,7 @@ export const about = {
     },
     {
       title: "A growing charging network",
-      text: "We’re making electric mobility easier with accessible charging, thoughtful technology, and a better experience at every stop.",
+      text: "More places to plug in where you already stop: at work, at the store and along the highway.",
     },
     {
       title: "Thoughtful energy solutions",
@@ -84,7 +88,8 @@ export const services = {
       tag: "Charge at Home",
       text: "Enjoy convenient overnight charging with smart home charging solutions.",
       href: "#how-it-works",
-      photoAlt: "A white car charging from a Voltera post outside a grey building",
+      photoAlt:
+        "A white car charging from a Voltera post outside a grey building",
     },
     {
       id: "public",
@@ -100,7 +105,8 @@ export const services = {
       tag: "Charge Smarter",
       text: "Locate stations, monitor charging, and manage payments in one place.",
       href: "#how-it-works",
-      photoAlt: "A phone showing a charge at 61 percent in the Voltera app, held next to a white car",
+      photoAlt:
+        "A phone showing a charge at 61 percent in the Voltera app, held next to a white car",
     },
   ],
 } as const;
@@ -155,18 +161,203 @@ export const how = {
   ],
 };
 
+/** The app on the phone in "How it works". Example data for one charge. */
+export const demo = {
+  search: "Find a station",
+  station: "Voltera Riverside",
+  distance: "4 min away",
+  facts: ["6 free", "150 kW", "$0.35/kWh"],
+  charging: "Charging",
+  level: "Battery level",
+  timeLeft: "Time left",
+  added: "Added",
+  full: "Fully charged",
+  total: "$19.11",
+  receipt: [
+    ["Energy", "54.6 kWh"],
+    ["Price", "$0.35/kWh"],
+    ["Station", "Voltera Riverside"],
+  ],
+  actions: {
+    find: "Start route",
+    charge: "Stop charging",
+    pay: "Pay $19.11",
+    paid: "Paid",
+  },
+} as const;
+
 export type StationStatus = "available" | "maintenance" | "offline";
+
+export type Station = {
+  city: string;
+  region: string;
+  lon: number;
+  lat: number;
+  status: StationStatus;
+  /** Chargers nobody is using, out of all chargers. */
+  free: number;
+  total: number;
+  /** The strongest charger, in kW. */
+  power: number;
+  /** `null` is open around the clock. */
+  hours: string | null;
+};
+
+/** Placeholder stations. The map places them from their coordinates. */
+const stations: Station[] = [
+  {
+    city: "Seattle",
+    region: "WA",
+    lon: -122.33,
+    lat: 47.61,
+    status: "available",
+    free: 4,
+    total: 6,
+    power: 150,
+    hours: null,
+  },
+  {
+    city: "San Francisco",
+    region: "CA",
+    lon: -122.42,
+    lat: 37.77,
+    status: "available",
+    free: 3,
+    total: 8,
+    power: 150,
+    hours: null,
+  },
+  {
+    city: "New York",
+    region: "NY",
+    lon: -74.01,
+    lat: 40.71,
+    status: "available",
+    free: 2,
+    total: 10,
+    power: 150,
+    hours: null,
+  },
+  {
+    city: "Chicago",
+    region: "IL",
+    lon: -87.63,
+    lat: 41.88,
+    status: "maintenance",
+    free: 0,
+    total: 6,
+    power: 150,
+    hours: null,
+  },
+  {
+    city: "Houston",
+    region: "TX",
+    lon: -95.37,
+    lat: 29.76,
+    status: "offline",
+    free: 0,
+    total: 4,
+    power: 50,
+    hours: null,
+  },
+  {
+    city: "Los Angeles",
+    region: "CA",
+    lon: -118.24,
+    lat: 34.05,
+    status: "available",
+    free: 7,
+    total: 12,
+    power: 150,
+    hours: null,
+  },
+  {
+    city: "Denver",
+    region: "CO",
+    lon: -104.99,
+    lat: 39.74,
+    status: "available",
+    free: 2,
+    total: 4,
+    power: 50,
+    hours: "6 am to 11 pm",
+  },
+  {
+    city: "Dallas",
+    region: "TX",
+    lon: -96.8,
+    lat: 32.78,
+    status: "available",
+    free: 5,
+    total: 8,
+    power: 150,
+    hours: null,
+  },
+  {
+    city: "Atlanta",
+    region: "GA",
+    lon: -84.39,
+    lat: 33.75,
+    status: "available",
+    free: 4,
+    total: 6,
+    power: 150,
+    hours: null,
+  },
+  {
+    city: "Miami",
+    region: "FL",
+    lon: -80.19,
+    lat: 25.76,
+    status: "available",
+    free: 1,
+    total: 4,
+    power: 50,
+    hours: "7 am to 10 pm",
+  },
+  {
+    city: "Minneapolis",
+    region: "MN",
+    lon: -93.27,
+    lat: 44.98,
+    status: "available",
+    free: 3,
+    total: 4,
+    power: 50,
+    hours: "6 am to 11 pm",
+  },
+  {
+    city: "Toronto",
+    region: "ON",
+    lon: -79.38,
+    lat: 43.65,
+    status: "available",
+    free: 6,
+    total: 8,
+    power: 150,
+    hours: null,
+  },
+];
 
 export const network = {
   eyebrow: "Our network",
   title: ["Power is Always", "Within Reach"],
-  points: [
-    "Nearby stations",
-    "Available chargers",
-    "Fast charging",
-    "Open when you need it",
+  filters: [
+    { id: "nearby", label: "Nearby stations" },
+    { id: "available", label: "Available chargers" },
+    { id: "fast", label: "Fast charging" },
+    { id: "anytime", label: "Open when you need it" },
   ],
-  action: { label: "Explore The Network", href: "#network-map" },
+  search: "Search for a city",
+  listLabel: "Stations",
+  showAll: "Show all",
+  nearestFirst: "Nearest first",
+  locating: "Asking your browser for your location",
+  notLocated:
+    "Your browser didn’t share your location. Search for a city instead.",
+  noResults: "No station matches that yet.",
+  reset: "Start over",
+  wholeMap: "Show the whole map",
   mapLabel: "Network Preview",
   mapAlt: "Dark relief map of North America",
   statusLabels: {
@@ -174,28 +365,28 @@ export const network = {
     maintenance: "Under maintenance",
     offline: "Out of service",
   } satisfies Record<StationStatus, string>,
-  /** Placeholder stations. The map places them from their coordinates. */
-  stations: [
-    { city: "Seattle", lon: -122.33, lat: 47.61, status: "available" },
-    { city: "Chicago", lon: -87.63, lat: 41.88, status: "maintenance" },
-    { city: "New York", lon: -74.01, lat: 40.71, status: "available" },
-    { city: "San Francisco", lon: -122.42, lat: 37.77, status: "available" },
-    { city: "Houston", lon: -95.37, lat: 29.76, status: "offline" },
-  ] satisfies {
-    city: string;
-    lon: number;
-    lat: number;
-    status: StationStatus;
-  }[],
-  highlights: [
-    { id: "nearby", lead: "Nearby", label: "Stations" },
-    { id: "ready", lead: "Ready", label: "Chargers" },
-    { id: "fast", lead: "Fast", label: "Charging" },
-    { id: "anytime", lead: "Anytime", label: "Access" },
+  details: {
+    chargers: "Free chargers",
+    power: "Power",
+    hours: "Hours",
+    price: "Price",
+    alwaysOpen: "Open 24 hours",
+  },
+  price: "$0.35/kWh",
+  stations,
+  /** Lines on the map, from stop to stop. */
+  routes: [
+    ["Seattle", "San Francisco", "Los Angeles", "Dallas", "Houston"],
+    ["Seattle", "Minneapolis", "Chicago", "Toronto", "New York"],
+    ["San Francisco", "Denver", "Chicago"],
+    ["Denver", "Dallas", "Atlanta"],
+    ["New York", "Atlanta", "Miami"],
   ],
 } as const;
 
 export const pricing = {
+  /** Per kWh, in dollars. The calculator uses it too. */
+  rate: 0.35,
   eyebrow: "Flexible charging",
   title: ["Simple Pricing. Flexible", "Charging for Every Driver."],
   plans: [
@@ -228,6 +419,23 @@ export const pricing = {
   ],
 } as const;
 
+export const calculator = {
+  battery: { label: "Battery size", unit: "kWh", options: [40, 60, 80, 100] },
+  charger: {
+    label: "Charger",
+    options: [
+      { label: "Public", kw: 50 },
+      { label: "Fast", kw: 150 },
+    ],
+  },
+  from: "Battery now",
+  to: "Charge to",
+  cost: "Cost",
+  energy: "Energy",
+  time: "Time",
+  note: "An estimate. Charging slows down above 80%, and every car is different.",
+} as const;
+
 export const closing = {
   eyebrow: "The future is electric",
   title: ["Ready to Power Your", "Next Journey?"],
@@ -246,7 +454,7 @@ export const footer = {
         { label: "Charging Network", href: "#network" },
         { label: "Home Charging", href: "#home-charging" },
         { label: "Pricing", href: "#pricing" },
-        { label: "Locations", href: "#network-map" },
+        { label: "Locations", href: "#network" },
       ],
     },
     {
@@ -287,4 +495,5 @@ export const footer = {
   location: "New York, USA",
   copyright: "© 2026 Voltera. All Rights Reserved",
   phone: "+1 (123) 456-7890",
+  credit: "Designed and Developed by Ravand",
 };

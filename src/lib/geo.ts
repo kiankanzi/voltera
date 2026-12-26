@@ -28,3 +28,15 @@ export function projectToMap(lon: number, lat: number) {
 
   return { x: (x / WIDTH) * 100, y: (y / HEIGHT) * 100 };
 }
+
+const EARTH_RADIUS_MI = 3959;
+
+export type Position = { lon: number; lat: number };
+
+/** Distance as the crow flies, in miles. */
+export function milesBetween(from: Position, to: Position) {
+  const across = Math.sin(rad(to.lon - from.lon) / 2) ** 2;
+  const up = Math.sin(rad(to.lat - from.lat) / 2) ** 2;
+  const a = up + Math.cos(rad(from.lat)) * Math.cos(rad(to.lat)) * across;
+  return 2 * EARTH_RADIUS_MI * Math.asin(Math.sqrt(a));
+}

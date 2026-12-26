@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./scenes.css";
+
+/* The page as a moving scene: parts stay pinned while the scroll position
+   drives them. With reduced motion, without JavaScript or in a very low window
+   the same content is a normal page. */
+@custom-variant live {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and ((height >= 35rem) or ((width < 48rem) and (height >= 30rem))) {
+    @slot;
+  }
+}
 
 /* ---------------------------------------------------------------- tokens */
 
@@ -61,6 +71,13 @@
   --border: #ebebeb;
   --input: #ebebeb;
   --ring: #000;
+
+  --header: 5.5rem;
+
+  --live: 0;
+  @variant live {
+    --live: 1;
+  }
 }
 
 /* Sections on black or on a photo: focus rings turn white. */
@@ -74,14 +91,17 @@
   }
 
   html {
-    @apply bg-background font-sans font-normal text-foreground antialiased;
+    @apply font-sans font-normal text-foreground antialiased;
+    /* Seen only when a browser lets the page be pulled past its dark ends. */
+    background: #000;
     font-feature-settings: "ss03"; /* round dots */
-    scroll-padding-top: 1.5rem;
+    /* What is scrolled to, or focused, stays clear of the header. */
+    scroll-padding-top: var(--header);
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply overflow-x-clip;
+    @apply overflow-x-clip bg-background;
   }
 
   :focus-visible {
@@ -113,6 +133,11 @@
   padding-inline: var(--gutter);
 }
 
+/* For sections that have their own room for the header at the top. */
+@utility full-screen {
+  scroll-margin-top: calc(var(--header) * -1);
+}
+
 /* ---------------------------------------------------------------- type */
 
 @utility type-display {
@@ -126,18 +151,19 @@
   }
 }
 
-@utility type-h2 {
-  font-size: clamp(2.125rem, 1.65rem + 2vw, 3rem);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.2083;
-  letter-spacing: -0.022em;
+/* Headlines of the sections, from quiet to loud. */
+@utility type-section {
+  font-size: clamp(2.375rem, 1.5rem + 3.4vw, 4.5rem);
+  font-weight: 450;
+  line-height: 1.02;
+  letter-spacing: -0.032em;
 }
 
-@utility type-title {
-  font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.2857;
-  letter-spacing: -0.026em;
+@utility type-statement {
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.625rem);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 @utility type-lead {
@@ -162,106 +188,12 @@
   backdrop-filter: blur(16px);
 }
 
-/* ---------------------------------------------------------------- photo shading */
-
-@utility shade-hero {
-  background:
-    linear-gradient(
-      to bottom,
-      rgb(0 0 0 / 0.26),
-      rgb(0 0 0 / 0.12) 8%,
-      transparent 15%
-    ),
-    linear-gradient(
-      to bottom,
-      transparent 71%,
-      rgb(0 0 0 / 0.06) 76%,
-      rgb(0 0 0 / 0.26) 81%,
-      rgb(0 0 0 / 0.58) 86%,
-      rgb(0 0 0 / 0.8) 91%,
-      rgb(0 0 0 / 0.9) 96%,
-      rgb(0 0 0 / 0.95) 100%
-    );
-}
-
-@utility shade-why {
-  background: linear-gradient(
-    to bottom,
-    #000,
-    rgb(0 0 0 / 0.4) 18%,
-    transparent 34%,
-    transparent 56%,
-    #000
-  );
-
-  @media (width >= 64rem) {
-    background:
-      linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 45%),
-      linear-gradient(
-        to right,
-        rgb(0 0 0 / 0.8),
-        rgb(0 0 0 / 0.45) 32%,
-        transparent 62%
-      );
-  }
-}
-
-@utility shade-closing {
-  background: linear-gradient(
-    to bottom,
-    transparent 40%,
-    rgb(0 0 0 / 0.55) 74%,
-    #000
-  );
-
-  @media (width >= 64rem) {
-    background: linear-gradient(
-      to bottom,
-      transparent 50%,
-      rgb(0 0 0 / 0.14) 64%,
-      rgb(0 0 0 / 0.5) 76%,
-      rgb(0 0 0 / 0.86) 88%,
-      #000 97%
-    );
-  }
-}
-
-/* ---------------------------------------------------------------- map stations */
-
-.station-marker {
-  display: grid;
-  cursor: pointer;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--status) 45%, transparent);
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    transparent 58%,
-    color-mix(in srgb, var(--status) 38%, transparent)
-  );
-}
-
-.station-marker-core {
-  display: grid;
-  width: 55%;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
-  border-radius: 42%;
-  background: radial-gradient(
-    closest-side,
-    #0c1520 52%,
-    color-mix(in srgb, var(--status) 42%, #0c1520) 115%
-  );
-}
-
-/* ---------------------------------------------------------------- motion
-   One idea throughout: lines draw in like current reaching the next stop.
-   Everything is visible without JavaScript and without motion. */
+/* ---------------------------------------------------------------- first screen
+   Plays once on load. What moves with the scroll is in scenes.css. */
 
 @property --charge {
   syntax: "<integer>";
-  inherits: false;
+  inherits: true;
   initial-value: 61;
 }
 
@@ -280,68 +212,17 @@
   }
 
   .hatch {
-    animation: hatch 0.7s var(--ease-volt) calc(700ms + var(--i) * 45ms)
+    animation: draw 0.7s var(--ease-volt) calc(700ms + var(--i) * 45ms)
       backwards;
   }
 
   .sweep {
-    animation: sweep 1.2s var(--ease-volt) 600ms backwards;
+    animation: draw 1.2s var(--ease-volt) 600ms backwards;
   }
 
   .charge-value {
     animation: charge 1.4s cubic-bezier(0.33, 1, 0.68, 1) 600ms backwards;
   }
-
-  .journey-line {
-    animation: draw-x 1.8s cubic-bezier(0.65, 0, 0.35, 1) 500ms backwards;
-  }
-
-  .journey-line-y {
-    animation: draw-y 1.8s cubic-bezier(0.65, 0, 0.35, 1) 500ms backwards;
-  }
-
-  .journey-dot {
-    animation: pop 0.5s var(--ease-volt) calc(550ms + var(--i) * 360ms)
-      backwards;
-  }
-
-  @media (scripting: enabled) {
-    .draw-x,
-    .draw-y {
-      transition: scale 1.2s var(--ease-volt) calc(var(--i, 0) * 110ms);
-    }
-
-    .pop {
-      transition:
-        scale 0.6s var(--ease-volt) calc(250ms + var(--i, 0) * 110ms),
-        opacity 0.4s var(--ease-volt) calc(250ms + var(--i, 0) * 110ms);
-    }
-
-    [data-seen="false"] {
-      .draw-x {
-        scale: 0 1;
-      }
-
-      .draw-y {
-        scale: 1 0;
-      }
-
-      .pop {
-        scale: 0.6;
-        opacity: 0;
-      }
-    }
-  }
-}
-
-.draw-x,
-.journey-line {
-  transform-origin: left;
-}
-
-.draw-y,
-.journey-line-y {
-  transform-origin: top;
 }
 
 @keyframes rise {
@@ -353,17 +234,10 @@
 @keyframes appear {
   from {
     opacity: 0;
-    translate: 0 12px;
   }
 }
 
-@keyframes hatch {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-@keyframes sweep {
+@keyframes draw {
   from {
     stroke-dashoffset: 1;
   }
@@ -372,23 +246,5 @@
 @keyframes charge {
   from {
     --charge: 0;
-  }
-}
-
-@keyframes draw-x {
-  from {
-    scale: 0 1;
-  }
-}
-
-@keyframes draw-y {
-  from {
-    scale: 1 0;
-  }
-}
-
-@keyframes pop {
-  from {
-    scale: 0;
   }
 }

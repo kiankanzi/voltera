@@ -1,76 +1,136 @@
-import Image, { type StaticImageData } from "next/image";
+import type { StaticImageData } from "next/image";
 
 import drivePhoto from "@/assets/photos/drive-away.jpg";
 import findPhoto from "@/assets/photos/find-station.jpg";
 import plugPhoto from "@/assets/photos/plug-in.jpg";
 import { Eyebrow } from "@/components/eyebrow";
+import { Photo } from "@/components/photo";
+import { Scene } from "@/components/scene";
+import {
+  FindScreen,
+  ChargeScreen,
+  PayScreen,
+} from "@/components/sections/app-screens";
+import { StepButton } from "@/components/sections/step-button";
 import { how } from "@/content/site";
+import { cn } from "@/lib/utils";
 
-type Step = (typeof how.steps)[number];
+/** Photo, app screen and the point of the scene where each step is complete. */
+const views: {
+  photo: StaticImageData;
+  position: string;
+  screen: React.ReactNode;
+  at: number;
+}[] = [
+  {
+    photo: findPhoto,
+    position: "object-[33%_50%] lg:object-[62%_50%]",
+    screen: <FindScreen />,
+    at: 0.27,
+  },
+  {
+    photo: plugPhoto,
+    position: "object-[40%_40%] lg:object-[100%_50%]",
+    screen: <ChargeScreen />,
+    at: 0.62,
+  },
+  {
+    photo: drivePhoto,
+    position: "object-[25%_50%] lg:object-[4%_50%]",
+    screen: <PayScreen />,
+    at: 0.95,
+  },
+];
 
 export function HowItWorks() {
-  const [find, plug, drive] = how.steps;
-
   return (
-    <section id="how-it-works" className="shell pt-20 pb-20 lg:pt-30 lg:pb-30">
-      <div className="text-center">
-        <Eyebrow>{how.eyebrow}</Eyebrow>
-        <h2 className="type-h2 mt-3 text-balance">{how.title}</h2>
-      </div>
+    <Scene id="how-it-works" className="how sheet full-screen">
+      <div data-stage className="stage bg-white">
+        <div className="how-frame shell pt-24 pb-10 lg:pt-28 live:pt-22 live:pb-5 lg:live:pt-26 lg:live:pb-10">
+          <div className="lg:live:col-span-5 lg:live:pr-6">
+            <Eyebrow>{how.eyebrow}</Eyebrow>
+            <h2 className="mt-2 text-[clamp(2rem,min(1.5rem+2.2vw,7.6svh),3.5rem)] leading-[1.04] font-medium tracking-[-0.034em] text-balance lg:mt-3">
+              {how.title}
+            </h2>
+          </div>
 
-      <ol className="mt-10 grid items-center gap-5 lg:mt-15.5 lg:grid-cols-[371fr_538fr_371fr]">
-        <OvalStep number={1} step={find} photo={findPhoto} />
-        <li
-          data-surface="dark"
-          className="relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-3xl p-6 text-white sm:max-lg:aspect-8/5 lg:aspect-538/548 xl:p-8"
-        >
-          <Image
-            src={plugPhoto}
-            alt={plug.photoAlt}
-            fill
-            placeholder="blur"
-            sizes="(width < 64rem) 92vw, 538px"
-            className="-z-10 object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-linear-to-t from-black/90 via-black/45 to-transparent"
-          />
-          <h3 className="type-title">{`02 - ${plug.title}`}</h3>
-          <p className="type-body mt-3 max-w-[19rem] leading-[1.3125] text-white/85">
-            {plug.text}
-          </p>
-        </li>
-        <OvalStep number={3} step={drive} photo={drivePhoto} />
-      </ol>
-    </section>
+          <ol className="how-steps">
+            {how.steps.map((step, index) => {
+              const view = views[index];
+              return (
+                <li
+                  key={step.title}
+                  className={cn("how-step", `how-step-${index + 1}`)}
+                >
+                  <div
+                    className={cn(
+                      "how-text flex gap-4 lg:gap-5",
+                      index === 0 && "lg:live:self-end",
+                    )}
+                  >
+                    <StepRing number={index + 1} />
+                    <div className="how-title">
+                      <h3 className="text-[1.5rem] leading-[1.15] font-medium tracking-[-0.03em] lg:text-[clamp(1.5rem,4.4svh,2.5rem)] lg:leading-[1.1]">
+                        <StepButton at={view.at}>{step.title}</StepButton>
+                      </h3>
+                      <p className="type-body mt-1.5 max-w-[24rem] text-black/80 lg:mt-2 lg:text-lg lg:leading-6.5">
+                        {step.text}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="how-view">
+                    <Photo
+                      src={view.photo}
+                      alt={step.photoAlt}
+                      fill
+                      sizes="(width < 30rem) 640px, (width < 64rem) 150vw, (width < 90rem) 75vw, 1080px"
+                      className={cn("how-photo object-cover", view.position)}
+                    />
+                    <div className="phone overflow-clip" aria-hidden="true">
+                      {view.screen}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+    </Scene>
   );
 }
 
-function OvalStep({
-  number,
-  step,
-  photo,
-}: {
-  number: number;
-  step: Step;
-  photo: StaticImageData;
-}) {
+/** The step's number, in a ring that closes as the step completes. */
+function StepRing({ number }: { number: number }) {
   return (
-    <li className="grid gap-x-8 gap-y-7 rounded-3xl bg-mist p-6 lg:max-xl:p-5 sm:max-lg:grid-cols-[1fr_46%] sm:max-lg:grid-rows-[auto_1fr]">
-      <h3 className="type-title lg:max-xl:text-[1.375rem]">
-        {`0${number} - ${step.title}`}
-      </h3>
-      <Image
-        src={photo}
-        alt={step.photoAlt}
-        placeholder="blur"
-        sizes="(width < 40rem) 80vw, (width < 64rem) 42vw, 323px"
-        className="aspect-323/232 w-full rounded-[50%] object-cover sm:max-lg:col-start-2 sm:max-lg:row-span-2 sm:max-lg:row-start-1"
-      />
-      <p className="type-body max-w-[18rem] leading-[1.3125] text-black/75 sm:max-lg:self-end lg:mt-1.5">
-        {step.text}
-      </p>
-    </li>
+    <span
+      aria-hidden="true"
+      className="relative grid size-12 shrink-0 place-items-center text-lg font-medium tracking-tight tabular-nums lg:size-16 lg:text-xl"
+    >
+      <svg
+        viewBox="0 0 64 64"
+        fill="none"
+        className="absolute inset-0 -rotate-90"
+      >
+        <circle
+          cx="32"
+          cy="32"
+          r="30"
+          strokeWidth="3"
+          className="stroke-black/10"
+        />
+        <circle
+          cx="32"
+          cy="32"
+          r="30"
+          strokeWidth="3"
+          strokeLinecap="round"
+          pathLength="1"
+          className="how-ring stroke-volt"
+        />
+      </svg>
+      {number}
+    </span>
   );
 }

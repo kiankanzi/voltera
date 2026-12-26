@@ -2,9 +2,18 @@
 
 ![Voltera: Charge Smarter. Drive Further.](src/app/opengraph-image.jpg)
 
-Landing page for Voltera, a fictional EV-charging brand. It rebuilds a [design concept by Ikbal Mahmud (@uiuxikbal)](https://www.instagram.com/p/DhIU-UAIGUA/) as a responsive page for desktop, tablet and phone.
+Landing page for Voltera, a fictional EV-charging brand, for desktop, tablet and phone. The look comes from a [design concept by Ikbal Mahmud (@uiuxikbal)](https://www.instagram.com/p/DhIU-UAIGUA/). The page turns it into one charging session: as you scroll, power runs from the charger through the cable into the car, and the battery in the header fills up.
 
-Built with Next.js 16, React 19, Tailwind CSS 4 and [shadcn/ui](https://ui.shadcn.com) (accordion, sheet and button).
+Built with Next.js 16, React 19, Tailwind CSS 4, [shadcn/ui](https://ui.shadcn.com) (sheet and button) and [Radix UI](https://www.radix-ui.com) (slider).
+
+## What visitors can do
+
+- **Follow the charge.** The camera travels along the cable to the plug, the car's charge lights come on one after another, and a phone goes through finding a station, charging and paying.
+- **Open a service** by resting the mouse on its panel, or with a click, a tap or the keyboard.
+- **Find a station.** Search, filter or sort by distance, and the map travels to the station they pick. Their location stays in the browser.
+- **Work out a stop.** Pick a battery size and a charger, drag the battery, and read the cost, energy and time.
+
+Visitors who prefer reduced motion, have JavaScript switched off or use a very low window get the same content as an ordinary page that scrolls normally.
 
 ## Run it
 
@@ -31,21 +40,24 @@ Then open http://localhost:3000.
 | --- | --- |
 | Any text, price, link or map station | `src/content/site.ts` |
 | A section | `src/components/sections/` |
-| Colours, type sizes, motion | `src/app/globals.css` |
+| Colours and type sizes | `src/app/globals.css` |
+| What moves with the scroll | `src/app/scenes.css`, driven by `src/components/scene.tsx` |
+| How the calculator estimates a charge | `src/lib/charge.ts` |
 | Photos | `src/assets/photos/` |
 
 Map stations are placed from their longitude and latitude, so adding one to `site.ts` is enough.
 
 ## Before it goes live
 
-- **Placeholder content.** The prices, map stations, phone number and location are examples from the design.
+- **Placeholder content.** The prices, phone number and location are examples from the design. The stations with their free chargers, power and opening hours, and the charge shown on the phone, are made up.
+- **The calculator is a rough estimate.** It assumes that 80% of a charger's rated power reaches the car and that charging slows down above 80%. Check it against your own chargers and prices.
 - **Newsletter.** The form checks the address but does not send it anywhere, and tells the visitor so. Connect it in `src/components/newsletter-form.tsx`.
 - **Links without a page.** Links with `href: null` in `site.ts` show as plain text or a plain icon until you give them an address.
 - **Your domain.** Set `NEXT_PUBLIC_SITE_URL` (for example `https://example.com`) so social previews use the right address. On Vercel the project's production domain is used if you leave it out.
 
 ## Credits
 
-**Design:** [Ikbal Mahmud](https://www.instagram.com/p/DhIU-UAIGUA/). The layout, copy and logo follow their published concept.
+**Design concept:** [Ikbal Mahmud](https://www.instagram.com/p/DhIU-UAIGUA/). The logo, the look, the order of the sections and most of the copy follow their published concept. The scroll-driven flow, the station finder and the calculator were added here.
 
 **Photos:** from Unsplash, under the [Unsplash License](https://unsplash.com/license). They are cropped and colour-graded. The makers' logos on the chargers are replaced with the Voltera mark, and the phone shows a drawn app screen.
 

@@ -1,83 +1,86 @@
-import Image from "next/image";
-
 import photo from "@/assets/photos/about.jpg";
 import { Eyebrow } from "@/components/eyebrow";
+import { Photo } from "@/components/photo";
 import { PillLink } from "@/components/pill-link";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Scene } from "@/components/scene";
 import { about } from "@/content/site";
 
-const columns = "lg:grid-cols-[426fr_214fr_680fr]";
+const words = about.text.split(" ");
 
 export function About() {
   return (
-    <section id="about" className="shell pt-20 pb-14 lg:pt-30.5 lg:pb-21.25">
-      <div className={`grid gap-y-4 ${columns}`}>
-        <Eyebrow>{about.eyebrow}</Eyebrow>
-        <h2 className="type-h2 lg:col-span-2">
-          {about.title[0]} <br className="max-sm:hidden" />
-          {about.title[1]}
-        </h2>
-      </div>
+    <section id="about" className="sheet full-screen">
+      <div className="shell pt-24 pb-24 lg:pt-44 lg:pb-40">
+        <div className="grid gap-x-5 gap-y-4 lg:grid-cols-12">
+          <Eyebrow className="lg:col-span-3 lg:pt-4">{about.eyebrow}</Eyebrow>
+          <h2 className="type-section lg:col-span-9">
+            {about.title[0]} <br className="max-sm:hidden" />
+            {about.title[1]}
+          </h2>
 
-      <div
-        className={`mt-10 grid gap-x-8 gap-y-10 md:grid-cols-[2fr_3fr] lg:mt-16 lg:gap-0 ${columns}`}
-      >
-        <figure className="lg:row-span-2">
-          <Image
-            src={photo}
-            alt={about.photoAlt}
-            placeholder="blur"
-            sizes="(width < 48rem) 92vw, (width < 90rem) 36vw, 426px"
-            className="aspect-426/460 w-full rounded-[1.25rem] object-cover"
-          />
-          <figcaption className="mt-4.5 text-lg leading-7 font-light tracking-tight md:text-base lg:text-xl">
-            {about.caption}
-          </figcaption>
-        </figure>
-
-        <div className="flex flex-col items-start gap-7 lg:col-start-3 xl:flex-row xl:justify-between">
-          <p className="type-body max-w-[22.25rem] text-black/80">
-            {about.text}
-          </p>
-          <PillLink href={about.action.href} tone="black">
-            {about.action.label}
-          </PillLink>
+          <Scene
+            as="div"
+            className="mt-8 lg:col-span-8 lg:col-start-4 lg:mt-14"
+          >
+            <p
+              className="type-statement"
+              style={{ "--words": words.length } as React.CSSProperties}
+            >
+              {words.map((word, index) => (
+                <span
+                  key={index}
+                  className="reading-word"
+                  style={{ "--i": index } as React.CSSProperties}
+                >
+                  {word}{" "}
+                </span>
+              ))}
+            </p>
+            <PillLink
+              href={about.action.href}
+              tone="black"
+              className="mt-8 lg:mt-12"
+            >
+              {about.action.label}
+            </PillLink>
+          </Scene>
         </div>
 
-        <Accordion
-          type="single"
-          collapsible
-          defaultValue="1"
-          className="md:col-span-2 lg:col-span-1 lg:col-start-3 lg:mt-27"
+        <Scene
+          as="div"
+          className="mt-20 grid gap-x-5 gap-y-14 md:grid-cols-12 lg:mt-40"
         >
-          {about.points.map((point, index) => (
-            <AccordionItem
-              key={point.title}
-              value={String(index)}
-              className="pb-2 lg:pb-3"
-            >
-              <AccordionTrigger className="grid grid-cols-[3.25rem_1fr] pt-6 pb-4 font-light text-black/55 transition-colors duration-300 hover:text-black data-open:text-black md:grid-cols-[7.75rem_1fr] lg:pt-7.75 lg:pb-4.75">
-                <span
-                  aria-hidden="true"
-                  className="text-lg leading-8 tracking-tight md:text-2xl md:leading-10"
-                >
-                  [0{index + 1}]
-                </span>
-                <span className="text-[1.375rem] leading-8 tracking-[-0.03em] md:text-[2rem] md:leading-10">
-                  {point.title}
-                </span>
-              </AccordionTrigger>
-              <AccordionContent className="type-body max-w-[39.5rem] pb-4 pl-13 text-black/80 md:pl-31 lg:pb-4.75">
-                {point.text}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+          <figure className="about-photo self-start md:sticky md:top-28 md:col-span-5">
+            <div className="aspect-4/3 overflow-clip rounded-3xl md:aspect-auto md:h-[min(40rem,100svh-13rem)]">
+              <Photo
+                src={photo}
+                alt={about.photoAlt}
+                sizes="(width < 48rem) 100vw, (width < 64rem) 80vw, 44vw"
+                className="size-full object-cover"
+              />
+            </div>
+            <figcaption className="type-body mt-4 text-black/70">
+              {about.caption}
+            </figcaption>
+          </figure>
+
+          <div className="points md:col-span-6 md:col-start-7 lg:py-[12svh]">
+            <span aria-hidden="true" className="points-line" />
+            <span aria-hidden="true" className="points-line points-current" />
+            <ul className="space-y-14 lg:space-y-[14svh]">
+              {about.points.map((point) => (
+                <Scene as="li" key={point.title} className="point">
+                  <h3 className="text-[1.625rem] leading-[1.15] font-medium tracking-[-0.03em] text-balance lg:text-[2.5rem]">
+                    {point.title}
+                  </h3>
+                  <p className="mt-3 max-w-[28rem] text-lg leading-7 font-light tracking-tight lg:mt-4 lg:text-xl lg:leading-7.5">
+                    {point.text}
+                  </p>
+                </Scene>
+              ))}
+            </ul>
+          </div>
+        </Scene>
       </div>
     </section>
   );
