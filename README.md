@@ -10,8 +10,8 @@ Built with Next.js 16, React 19, Tailwind CSS 4, [shadcn/ui](https://ui.shadcn.c
 
 ## What visitors can do
 
-- **Find a station.** 153 charging stations in 37 Iranian cities and along the freeways, sorted into ten areas. Visitors open an area and the map flies in, search for a city, street or station, or show only fast chargers, one kind of plug or what is nearby. Every station shows how certain it is, when it was last checked and who lists it, and opens in Balad or Google Maps. A visitor's location stays in the browser.
-- **Plan a trip** from Tehran to Isfahan, Shiraz, Yazd, Mashhad, Rasht, Ramsar, Babolsar or Tabriz with one of seven electric cars sold in Iran. The page draws the heights of the road, says where to charge and for how long, and says so when a stretch without a working station is too long for the car.
+- **Find a station.** 178 charging stations in 46 Iranian cities and along the freeways, sorted into ten areas. Visitors open an area and the map flies in, search for a city, street or station, or show only fast chargers, one kind of plug or what is nearby. Every station shows how certain it is, when it was last checked and who lists it, and opens in Balad or Google Maps. A visitor's location stays in the browser.
+- **Plan a trip** from Tehran to Isfahan, Shiraz, Yazd, Mashhad, Rasht, Ramsar, Babolsar or Tabriz with one of seven electric cars sold in Iran. The page draws the heights of the road, says where to charge and for how long, and says so when a stretch without a working fast charger is too long for the car.
 - **Work out a stop.** Pick a car and a charger, drag the battery, and read the time, the energy and how far it goes on the freeway.
 - **Read how to pay** at a station, and the numbers for road conditions and emergencies.
 
@@ -54,23 +54,23 @@ Both languages share every component, and TypeScript reports a text that one of 
 
 ## How certain the stations are
 
-Nobody visited the stations for this list. It compares [Open Charge Map](https://openchargemap.org) with announcements by the operators and cities and with drivers' lists, and shows the result on every station:
+Nobody visited the stations for this list. It compares [Open Charge Map](https://openchargemap.org) with announcements by the operators and cities, news reports, drivers' lists and the list of a car maker (MVM), and shows the result on every station:
 
 | Mark | Meaning | Stations |
 | --- | --- | --- |
-| Confirmed | At least two sources list it, and none knows of a problem | 77 |
-| Reported | Only one source lists it | 73 |
+| Confirmed | At least two sources list it, and none knows of a problem | 118 |
+| Reported | Only one source lists it | 57 |
 | Partly working | A source says that some of its chargers are out of order | 2 |
 | Fault reported | A source says that it does not work | 1 |
-| Not open yet, out of service | On the map, but not counted in the 153 | 3 |
+| Not open yet, out of service | On the map, but not counted in the 178 | 2 |
 
-`statusOf` in `src/lib/stations.ts` works the mark out from the sources of a station and its `condition`. Trips only count on stations that are confirmed or reported.
+`statusOf` in `src/lib/stations.ts` works the mark out from the sources of a station and its `condition`. Trips only stop at stations that are confirmed or reported and are known to have a direct-current charger. Where nobody published its power, they reckon with 30 kW and say so.
 
 ## Before it goes live
 
 - **No prices.** The page deliberately shows none.
 - **Placeholder content.** The phone number in the footer is marked as a sample. The four social icons have no link yet: set their `href` in `fa.ts` and `en.ts`. The charge on the phone screens is an example.
-- **The stations belong to other networks,** such as MAPNA, not to Voltera, and the page says so. The list was compiled in December 2026, most of it from data that was last checked in February 2026, and it is not complete. No station was known to us in Kashan, Bandar Abbas, Hamadan, Kermanshah, Urmia or Sari, for example. Check it again before you rely on it.
+- **The stations belong to other networks,** such as MAPNA, not to Voltera, and the page says so. The list was compiled in December 2026, most of it from data that was last checked in February 2026, and it is not complete. No open station was known to us in Hamadan, Urmia, Ardabil or Ilam, for example. For 16 stations, 13 of them known only from the list of MVM, neither the kind of plug nor the power is known, and 17 are placed only roughly. Check the list again before you rely on it.
 - **Trips and charging times are rough estimates.** They assume 65% of the range that the maker states, more for climbs, 80% of a charger's rated power, and slower charging above 80%. Wind, heat, speed and load are left out.
 - **The figures of the cars** come from Iranian sellers and car magazines, listed below. They were read in search results, because most of these pages could not be opened during the work. Compare them with the importer's data sheets.
 - **Links to Balad** follow the pattern of its shared links, but could not be tried from the machine where this was built.
@@ -96,7 +96,7 @@ Nobody visited the stations for this list. It compares [Open Charge Map](https:/
 | Pay and drive away | The road near Firuzkuh | [abolfazl babaei](https://unsplash.com/photos/a-car-drives-on-a-road-towards-distant-mountains-sLXbbTYteNE) | Unsplash |
 | Closing | Khaju Bridge, Isfahan | [Behnam Usefi](https://unsplash.com/photos/a-large-building-with-many-lights-HAo2esbjuVY) | Unsplash |
 
-**Stations:** positions, plugs and most addresses come from [Open Charge Map](https://openchargemap.org) and its contributors ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The addresses were compared with other lists, reworded and translated. Stations that it does not have come from announcements by the operators and the cities and from drivers' lists. Each station names its sources in its file.
+**Stations:** positions, plugs and most addresses come from [Open Charge Map](https://openchargemap.org) and its contributors ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The addresses were compared with other lists, reworded and translated. Stations that it does not have come from announcements by the operators and the cities, news reports, drivers' lists and the list of MVM. Each station names its sources in its file.
 
 **Maps and roads:** streets, freeways and names from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors. The lines in `highways.ts` and the distances in `trips.ts` are derived from it and are available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Borders and coasts from [Natural Earth](https://www.naturalearthdata.com) (public domain). Terrain and the heights of the roads from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/): SRTM and GMTED2010 courtesy of the U.S. Geological Survey, ETOPO1 courtesy of NOAA. The page has to keep its line under the map that names OpenStreetMap and Open Charge Map.
 

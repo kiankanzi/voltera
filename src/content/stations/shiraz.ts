@@ -91,7 +91,7 @@ export const shiraz: Station[] = [
       ["ccs2", 30, 1],
     ],
     openChargeMap: 478482,
-    sources: [],
+    sources: ["mvm"],
     checked: "2026-02-23",
   },
   {

@@ -53,6 +53,44 @@ export const qom: Station[] = [
     checked: "2026-02-18",
   },
   {
+    id: "qom-alavi-park",
+    name: { fa: "بوستان علوی", en: "Alavi Park" },
+    town: { fa: "قم", en: "Qom" },
+    address: {
+      fa: "قم، ورودی شهر، بوستان علوی، کنار جایگاه سی‌ان‌جی شهرداری",
+      en: "Alavi Park, beside the municipal CNG station at the city entrance, Qom",
+    },
+    at: [34.586676, 50.8139],
+    approximate: true,
+    operator: null,
+    plugs: [
+      ["gbt-dc", 60, null],
+      ["ccs2", 60, null],
+    ],
+    hours: "always",
+    sources: ["imna-1022117", "khabaronline-2309473", "yjc-9154330"],
+    checked: "2026-12-01",
+  },
+  {
+    id: "qom-72-tan-square",
+    name: { fa: "میدان ۷۲ تن", en: "72 Tan Square" },
+    town: { fa: "قم", en: "Qom" },
+    address: {
+      fa: "قم، ورودی شهر، میدان ۷۲ تن",
+      en: "72 Tan Square, at the city entrance, Qom",
+    },
+    at: [34.675977, 50.89194],
+    approximate: true,
+    operator: null,
+    plugs: [
+      ["gbt-dc", 60, null],
+      ["ccs2", 60, null],
+    ],
+    hours: "always",
+    sources: ["imna-1022117", "khabaronline-2309473", "yjc-9154330"],
+    checked: "2026-12-01",
+  },
+  {
     id: "qom-iran-emdad-ghadir",
     name: { fa: "امدادخودرو ایران، غدیر", en: "Emdad Khodro Iran, Ghadir" },
     town: { fa: "پرند", en: "Parand" },
@@ -67,7 +105,7 @@ export const qom: Station[] = [
       ["ccs2", 30, 1],
     ],
     openChargeMap: 478201,
-    sources: [],
+    sources: ["mvm"],
     checked: "2026-02-18",
   },
   {
@@ -110,5 +148,22 @@ export const qom: Station[] = [
     openChargeMap: 478232,
     sources: ["evtech", "becharkh", "padideh"],
     checked: "2026-02-23",
+  },
+  {
+    id: "qom-ronak",
+    name: { fa: "مجتمع روناک", en: "Ronak service area" },
+    address: {
+      fa: "کیلومتر ۵ آزادراه امیرکبیر (کاشان–قم)، نزدیک راوند، مجتمع خدماتی رفاهی روناک",
+      en: "Ronak service area, km 5 Amir Kabir Freeway (Kashan–Qom), near Ravand",
+    },
+    at: [34.00013, 51.332284],
+    approximate: true,
+    operator: null,
+    plugs: [["dc", null, 4]],
+    sources: ["javan-1356489", "weplug"],
+    note: {
+      fa: "نخستین جایگاه شارژ سریع منطقه کاشان، با چهار دستگاه.",
+      en: "The first fast-charging station of the Kashan area, with four units.",
+    },
   },
 ];

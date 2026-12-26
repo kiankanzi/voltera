@@ -24,15 +24,14 @@ export type TripView = Omit<Trip, "name" | "road" | "towns"> & {
 export type StationOnTheWay = {
   id: string;
   name: string;
-  kw: number;
+  /** `null` where it was not published. */
+  kw: number | null;
+  /** The power that a plan reckons with, `null` if it does not stop there. */
+  tripKw: number | null;
   status: Status;
 };
 
 type CarView = Omit<Car, "name"> & { name: string };
-
-/** Can one count on it? Then a plan may stop there. */
-const isUsable = ({ status }: StationOnTheWay) =>
-  status === "confirmed" || status === "reported";
 
 /**
  * Where to and in which car: the headline is the form. Below it is the answer,
@@ -86,17 +85,26 @@ export function TripPlanner({
   const trip = trips.find(({ id }) => id === tripId)!;
   const car = cars.find(({ id }) => id === carId)!;
   const plan = useMemo(
-    () =>
-      planTrip(
-        trip,
-        car,
-        stations.filter(isUsable).map(({ id, kw }) => ({ station: id, kw })),
-      ),
+    () => planTrip(trip, car, stations),
     [trip, car, stations],
   );
 
   const say = sayIn({ text, units, locale });
   const stationOf = (id: string) => stations.find((one) => one.id === id)!;
+  const stops = plan.stops.map((stop) => {
+    const { name, kw, tripKw, status } = stationOf(stop.station);
+    const remarks: string[] = [];
+    if (!plan.gap && !kw && tripKw) {
+      remarks.push(fill(text.assumed, say.kw(tripKw)));
+    }
+    if (status === "reported") remarks.push(text.reported);
+    return {
+      id: stop.station,
+      name,
+      charging: plan.gap ? null : say.stop(stop),
+      remarks,
+    };
+  });
   const skipped = trip.stops
     .filter(
       ({ station }) => !plan.stops.some((stop) => stop.station === station),
@@ -169,30 +177,32 @@ export function TripPlanner({
       />
 
       <ol className="trips-stops">
-        {plan.stops.map((stop, index) => {
-          const { name, status } = stationOf(stop.station);
-          return (
-            <li key={stop.station} className="flex items-start gap-3">
-              <span
-                aria-hidden="true"
-                className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-volt text-sm font-medium text-black"
-              >
-                {formatNumber(index + 1, locale)}
+        {stops.map(({ id, name, charging, remarks }, index) => (
+          <li key={id} className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-volt text-sm font-medium text-black"
+            >
+              {formatNumber(index + 1, locale)}
+            </span>
+            <span className="text-base leading-6 tracking-tight">
+              <span className="font-medium">{name}</span>
+              <span className="block text-[0.9375rem] text-white/80">
+                {[charging, ...remarks].filter(Boolean).join(". ")}
               </span>
-              <span className="text-base leading-6 tracking-tight">
-                <span className="font-medium">{name}</span>
-                <span className="block text-[0.9375rem] text-white/80">
-                  {say.stop(stop)}
-                  {status === "reported" && `. ${text.reported}`}
-                </span>
-              </span>
-            </li>
-          );
-        })}
+            </span>
+          </li>
+        ))}
       </ol>
 
       <div className="trips-notes text-[0.8125rem] leading-5 tracking-tight text-white/80">
         <p className="max-w-[44rem]">
+          {/* On large screens the chart has no room for them. */}
+          <span aria-hidden="true" className="max-lg:hidden">
+            {stops.flatMap(({ name, remarks }) =>
+              remarks.map((remark) => `${name}: ${remark}. `),
+            )}
+          </span>
           {skipped.length > 0 && (
             <>
               {text.skipped}: {skipped.join(comma[locale])}.{" "}
@@ -232,6 +242,7 @@ function sayIn({
   return {
     level,
     time,
+    kw: (value: number) => fill(units.kw, number(value)),
     km: (value: number) => fill(units.km, number(Math.round(value))),
     aboutKm: (value: number) =>
       fill(units.km, number(Math.max(5, Math.round(value / 5) * 5))),

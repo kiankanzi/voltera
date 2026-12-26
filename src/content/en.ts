@@ -14,13 +14,14 @@ export const en: Content = {
   otherLanguage: { locale: "fa", label: "فارسی", short: "فا", href: "/" },
 
   units: {
-    kw: "{} kW",
-    kwh: "{} kWh",
-    km: "{} km",
-    metres: "{} m",
-    minutes: "{} min",
-    hours: "{} h",
-    hoursAndMinutes: "{} h {} min",
+    kw: "{}\u00a0kW",
+    kwUnknown: "Power not published",
+    kwh: "{}\u00a0kWh",
+    km: "{}\u00a0km",
+    metres: "{}\u00a0m",
+    minutes: "{}\u00a0min",
+    hours: "{}\u00a0h",
+    hoursAndMinutes: "{}\u00a0h {}\u00a0min",
     percent: "{}%",
   },
 
@@ -65,7 +66,7 @@ export const en: Content = {
     points: {
       stations: {
         title: "{} stations in {} cities",
-        text: "From Tehran and Mashhad to Bukan, Lamerd and Birjand, and along the freeways from Tehran to Qom, Qom to Kashan and Qom to Garmsar.",
+        text: "From Tehran and Mashhad to Kish, Zahedan and Bukan, and along the freeways from Tehran to Qom, Qom to Kashan and Zanjan to Tabriz.",
       },
       certainty: {
         title: "You know how certain each one is",
@@ -130,10 +131,10 @@ export const en: Content = {
       "You get there with {} and about {} of charging, with about {} left in the battery.",
     stops: { one: "one stop", other: "{} stops" },
     impossible: "Not in the {} yet.",
-    gap: "Between {} and {} we know of no working station, and that is {}.",
-    runsOut: "The battery would run out about {} before the end of it.",
-    nearlyEmpty: "The battery would be nearly empty at the end of it.",
-    noStation: "{} without a working station",
+    gap: "Between {} and {} we know of no working fast charger, and that is {}.",
+    runsOut: "The battery would run out about {} before the end.",
+    nearlyEmpty: "The battery would be nearly empty at the end.",
+    noStation: "{} without a working fast charger",
     road: "{}, {}. Highest point about {} above the sea.",
     chart:
       "Height of the road from Tehran to {}, with the charging stations on the way",
@@ -142,6 +143,7 @@ export const en: Content = {
     atKm: "km {}",
     skipped: "Other stations on this road",
     reported: "Only one source lists this station",
+    assumed: "Its power is not published, so the time is worked out for {}",
     note: "Our estimate, at motorway speed and with a full battery at the start. Speed, wind, heat and load change it.",
   },
 

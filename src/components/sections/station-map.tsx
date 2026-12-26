@@ -281,8 +281,14 @@ function AreaMap({
         </div>
       )}
 
-      {area.landmarks.map(({ name, place }) => (
-        <span key={name} className="landmark on-map" style={at(place) as Style}>
+      {area.landmarks.map(({ name, place, side, leaveOut }) => (
+        <span
+          key={name}
+          data-side={side}
+          data-leave-out={leaveOut}
+          className="landmark on-map"
+          style={at(place) as Style}
+        >
           {name}
         </span>
       ))}
@@ -298,6 +304,7 @@ function AreaMap({
           data-match={matches.includes(station)}
           data-hinted={station.id === hinted}
           data-approximate={station.approximate}
+          data-high={station.place.y < 0.42}
           onClick={() => onChoose(station)}
           className="station on-map"
           style={{ ...at(station.place), "--i": index } as Style}

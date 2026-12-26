@@ -12,14 +12,17 @@ export const motorwayKm = (car: Pick<Car, "km">, percent: number) =>
 /** What a metre of climbing takes, and what a metre downhill gives back. */
 const KWH_PER_METRE_UP = 0.006;
 const KWH_PER_METRE_DOWN = 0.0033;
-/** What a leg should leave in the battery, in %, or at least if it must be. */
-const RESERVE = 10;
+/** What a leg has to leave in the battery, in %. */
 const LEAST = 5;
-/** A stop charges enough to arrive at the next one with this much, in %. */
+/** A stop charges enough to arrive at the next one with this much, if it can. */
 const COMFORTABLE = 15;
+/** Stops charge up to a multiple of this, in %. */
+const STEP = 5;
+/** What a stop takes besides charging, in minutes. */
+const STOP_MINUTES = 15;
 
-/** A station on the way that can be used, and its power in kW. */
-type Usable = { station: string; kw: number };
+/** A station and the power in kW to plan with, `null` for no stop there. */
+type Powered = { id: string; tripKw: number | null };
 
 export type Stop = {
   station: string;
@@ -47,21 +50,36 @@ export type Plan =
   | { stops: Stop[]; arrive: null; gap: Gap };
 
 type Point = { km: number; up: number; down: number };
-type StationOnTheWay = Point & Usable;
+type StationOnTheWay = Point & { station: string; kw: number };
+
+type Way = {
+  /** The start or the last stop, and the battery level in % on leaving it. */
+  from: Point;
+  level: number;
+  stops: Stop[];
+  /** Its time in minutes, and some more for arriving with little left. */
+  price: number;
+};
+
+const best = <Priced extends { price: number }>(ways: Priced[]) =>
+  ways.reduce<Priced | null>(
+    (one, other) => (one && one.price <= other.price ? one : other),
+    null,
+  );
 
 /**
- * The fewest charging stops that a car needs for a trip, or the first stretch
- * that it cannot do. An estimate: wind, heat, speed and load change it.
+ * The charging stops that get a car to the end of a trip soonest, or the first
+ * stretch that it cannot do. An estimate: wind, heat, speed and load change it.
  */
 export function planTrip(
   trip: Pick<Trip, "km" | "up" | "down" | "stops">,
   car: Pick<Car, "kwh" | "km">,
-  usable: Usable[],
+  powered: Powered[],
 ): Plan {
   const start: Point = { km: 0, up: 0, down: 0 };
   const stations = trip.stops.flatMap((stop): StationOnTheWay[] => {
-    const found = usable.find(({ station }) => station === stop.station);
-    return found ? [{ ...stop, kw: found.kw }] : [];
+    const kw = powered.find(({ id }) => id === stop.station)?.tripKw;
+    return kw ? [{ ...stop, kw }] : [];
   });
 
   const kwhPerKm = car.kwh / (car.km * MOTORWAY_SHARE);
@@ -72,20 +90,6 @@ export function planTrip(
       (to.down - from.down) * KWH_PER_METRE_DOWN) /
       car.kwh) *
     100;
-
-  /** Charges at some of the stations, as much as the next leg takes. */
-  function drive(chosen: StationOnTheWay[], end: Point) {
-    const points = [start, ...chosen, end];
-    let level = 100;
-    const stops = chosen.map((stop, index): Stop => {
-      const arrive = level - needs(points[index], stop);
-      const goal = needs(stop, points[index + 2]) + COMFORTABLE;
-      const leave = Math.max(arrive, Math.min(100, Math.ceil(goal / 5) * 5));
-      level = leave;
-      return stopAt(stop, arrive, leave);
-    });
-    return { stops, arrive: level - needs(points.at(-2)!, end) };
-  }
 
   function stopAt(
     { station, km, kw }: StationOnTheWay,
@@ -101,33 +105,41 @@ export function planTrip(
     return { station, km, arrive, leave, minutes };
   }
 
-  /** The best way to a point, by few and then by short stops, if there is one. */
-  function wayTo(end: Point) {
-    const before = stations.filter(({ km }) => km < end.km);
-    // There are five stations at most on a trip, so all choices are few.
-    const choices = Array.from({ length: 2 ** before.length }, (_, choice) =>
-      before.filter((_, index) => choice & (1 << index)),
-    );
+  // The best way to leave each station with each battery level, as far as the
+  // road has been driven.
+  const ways: Way[] = [{ from: start, level: 100, stops: [], price: 0 }];
 
-    for (const reserve of [RESERVE, LEAST]) {
-      const [best] = choices
-        .filter((chosen) =>
-          [...chosen, end].every(
-            (to, index) =>
-              needs(chosen[index - 1] ?? start, to) <= 100 - reserve,
-          ),
-        )
-        .map((chosen) => drive(chosen, end))
-        .sort(
-          (a, b) =>
-            a.stops.length - b.stops.length || minutesOf(a) - minutesOf(b),
-        );
-      if (best) return best;
+  /** Those that have charged enough to get to a point. */
+  const arriveAt = (to: Point) =>
+    ways.flatMap(({ from, level, stops, price }) => {
+      const arrive = level - needs(from, to);
+      const missing = Math.max(0, COMFORTABLE - arrive);
+      if (arrive < LEAST || (missing > 0 && level < 100)) return [];
+      return [{ stops, arrive, price: price + missing ** 2 }];
+    });
+
+  for (const station of stations) {
+    const arrivals = arriveAt(station);
+    for (let level = STEP; level <= 100; level += STEP) {
+      const way = best(
+        arrivals
+          .filter(({ arrive }) => arrive < level)
+          .map(({ stops, arrive, price }): Way => {
+            const stop = stopAt(station, arrive, level);
+            return {
+              from: station,
+              level,
+              stops: [...stops, stop],
+              price: price + STOP_MINUTES + stop.minutes,
+            };
+          }),
+      );
+      if (way) ways.push(way);
     }
   }
 
-  const best = wayTo(trip);
-  if (best) return { ...best, gap: null };
+  const whole = best(arriveAt(trip));
+  if (whole) return { stops: whole.stops, arrive: whole.arrive, gap: null };
 
   // The first point that is out of reach, and the last one before it.
   const points: (Point & { station?: string })[] = [start, ...stations, trip];
@@ -135,21 +147,17 @@ export function planTrip(
     (to, index) => index > 0 && needs(points[index - 1], to) > 100 - LEAST,
   );
   const [from, to] = [points[missed - 1], points[missed]];
-  const gap: Gap = {
-    from: from.station ?? null,
-    to: to.station ?? null,
-    start: from.km,
-    km: to.km - from.km,
-    needs: needs(from, to),
-  };
-
-  const last = stations.find(({ station }) => station === from.station);
-  const way = last && wayTo(last);
-  if (!way) return { stops: [], arrive: null, gap };
+  const { stops } = ways.find((way) => way.from === from && way.level === 100)!;
   return {
-    stops: [...way.stops, stopAt(last, way.arrive, 100)],
+    stops,
     arrive: null,
-    gap,
+    gap: {
+      from: from.station ?? null,
+      to: to.station ?? null,
+      start: from.km,
+      km: to.km - from.km,
+      needs: needs(from, to),
+    },
   };
 }
 

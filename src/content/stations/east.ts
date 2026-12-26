@@ -156,7 +156,25 @@ export const east: Station[] = [
       ["ccs2", 30, 1],
     ],
     openChargeMap: 478171,
-    sources: [],
+    sources: ["mvm"],
     checked: "2026-02-18",
+  },
+  {
+    id: "east-moallem-square-gorgan",
+    name: { fa: "میدان معلم", en: "Moallem Square" },
+    town: { fa: "گرگان", en: "Gorgan" },
+    address: {
+      fa: "گرگان، میدان معلم، کنار جایگاه سوخت ۱۷ شهریور",
+      en: "Beside the 17 Shahrivar petrol station, Moallem Square, Gorgan",
+    },
+    at: [36.84536, 54.458371],
+    operator: null,
+    plugs: [["dc", null, null]],
+    sources: ["irib-5979983", "borna-2421373"],
+    checked: "2026-11-29",
+    note: {
+      fa: "نخستین ایستگاه شارژ سریع گلستان؛ ۸ آذر ۱۴۰۵ باز شد.",
+      en: "The first fast-charging station in Golestan, opened on 29 November 2026.",
+    },
   },
 ];

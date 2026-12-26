@@ -59,8 +59,8 @@ export const karaj: Station[] = [
     sources: ["evtech", "caramid", "khaneye-karaj"],
     checked: "2026-02-18",
     note: {
-      fa: "بیرون از شهر، در شهرستان ساوجبلاغ.",
-      en: "Outside the city, in Savojbolagh County.",
+      fa: "بیرون از شهر، کنار آزادراه کرج–قزوین، در شهرستان ساوجبلاغ.",
+      en: "Outside the city, beside the Karaj–Qazvin Freeway in Savojbolagh County.",
     },
   },
   {
@@ -97,7 +97,7 @@ export const karaj: Station[] = [
       ["ccs2", 30, 1],
     ],
     openChargeMap: 478231,
-    sources: [],
+    sources: ["mvm"],
     checked: "2026-02-17",
   },
   {
@@ -115,7 +115,7 @@ export const karaj: Station[] = [
       ["gbt-ac", 7, 1],
     ],
     openChargeMap: 478469,
-    sources: [],
+    sources: ["weplug"],
     checked: "2026-02-19",
   },
 ];

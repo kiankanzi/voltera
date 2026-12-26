@@ -31,6 +31,8 @@ export type Content = {
 
   units: {
     kw: string;
+    /** In its place where no source gives the power. */
+    kwUnknown: string;
     kwh: string;
     km: string;
     metres: string;
@@ -132,6 +134,8 @@ export type Content = {
     atKm: string;
     skipped: string;
     reported: string;
+    /** the power that the time is worked out for */
+    assumed: string;
     note: string;
   };
 

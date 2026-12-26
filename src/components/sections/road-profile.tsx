@@ -35,8 +35,12 @@ const heightAt = (metres: number) =>
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-/** The room that the label of a stop takes, as a share of the way. */
-const LABEL_SHARE = 0.23;
+/**
+ * About the room that the label of a stop takes, as a share of the way, on the
+ * smallest screens that show it: their road is 940 pixels long.
+ */
+const shareOf = (lines: string[]) =>
+  (Math.max(...lines.map(({ length }) => length)) * 7.2 + 20) / 940;
 
 /** What the name of a town needs up to the next one and up to both ends. */
 const TOWN_ROOM = {
@@ -128,17 +132,24 @@ export function RoadProfile({
     [listen],
   );
 
+  const { gap } = plan;
   const places = stations.map((station) => ({
     ...station,
     at: station.km / trip.km,
     stop: plan.stops.findIndex((stop) => stop.station === station.id),
   }));
-  const stops = places.filter(({ stop }) => stop >= 0);
+  // Where the car cannot get there, how long it charges says nothing.
+  const stops = places
+    .filter(({ stop }) => stop >= 0)
+    .map(({ id, name, at, stop }) => ({
+      id,
+      at,
+      lines: gap ? [name] : [name, stopText(plan.stops[stop])],
+    }));
   const sides = sidesOf(stops);
   const onPhones = namedTowns(trip, TOWN_ROOM.phone);
   const onDesktops = namedTowns(trip, TOWN_ROOM.desktop);
   const peak = trip.highest;
-  const { gap } = plan;
 
   return (
     <div
@@ -174,7 +185,10 @@ export function RoadProfile({
             <Drawing steps={steps} className="profile-gap">
               <path d={`M${line}`} />
             </Drawing>
-            <span className="profile-gap-label">
+            <span
+              className="profile-gap-label"
+              data-late={gap.start + gap.km / 2 > trip.km / 2}
+            >
               {fill(
                 text.noStation,
                 fill(units.km, formatNumber(Math.round(gap.km), locale)),
@@ -214,7 +228,7 @@ export function RoadProfile({
           </span>
         ))}
 
-        {stops.map(({ id, name, at, stop }, index) => (
+        {stops.map(({ id, at, lines: [name, charging] }, index) => (
           <div
             key={id}
             className="profile-stop"
@@ -222,7 +236,7 @@ export function RoadProfile({
             style={markStyle(at, roadAt(at))}
           >
             <span className="font-medium">{name}</span>
-            <span className="text-white/80">{stopText(plan.stops[stop])}</span>
+            {charging && <span className="text-white/80">{charging}</span>}
           </div>
         ))}
 
@@ -290,13 +304,14 @@ const markStyle = (x: number, y: number) =>
   ({ "--x": x.toFixed(4), "--y": y.toFixed(4) }) as CSSProperties;
 
 /** Each label stands after its line, or before it if it would touch the next. */
-function sidesOf(stops: { at: number }[]) {
+function sidesOf(stops: { at: number; lines: string[] }[]) {
   const sides: ("after" | "before")[] = [];
   let end = 1;
-  for (const { at } of stops.toReversed()) {
-    const side = end - at < LABEL_SHARE ? "before" : "after";
+  for (const { at, lines } of stops.toReversed()) {
+    const share = shareOf(lines);
+    const side = end - at < share ? "before" : "after";
     sides.unshift(side);
-    end = side === "before" ? at - LABEL_SHARE : at;
+    end = side === "before" ? at - share : at;
   }
   return sides;
 }
@@ -327,7 +342,7 @@ function Reader({
   roadAt,
 }: {
   trip: TripView;
-  places: { name: string; kw: number; at: number; statusName: string }[];
+  places: (Pick<StationMark, "name" | "kw" | "statusName"> & { at: number })[];
   units: Content["units"];
   locale: Locale;
   text: Content["trips"];
@@ -343,7 +358,11 @@ function Reader({
   }
 
   const number = (value: number) => formatNumber(value, locale);
-  const near = places.find((place) => Math.abs(place.at - (at ?? -1)) < 0.012);
+  const away = (place: { at: number }) => Math.abs(place.at - (at ?? -1));
+  const near = places
+    .filter((place) => away(place) < 0.012)
+    .sort((a, b) => away(a) - away(b))
+    .at(0);
   const share = near ? near.at : (at ?? 0);
   const step = Math.round(share * (trip.heights.length - 1));
 
@@ -363,7 +382,7 @@ function Reader({
               <>
                 <span className="font-medium">{near.name}</span>
                 <span>
-                  {fill(units.kw, number(near.kw))}
+                  {near.kw ? fill(units.kw, number(near.kw)) : units.kwUnknown}
                   {comma[locale]}
                   {near.statusName}
                 </span>

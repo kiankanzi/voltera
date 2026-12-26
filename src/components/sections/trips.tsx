@@ -8,7 +8,7 @@ import { stations } from "@/content/stations";
 import { trips } from "@/content/trips";
 import type { Content } from "@/content/types";
 import { tripAnchor } from "@/lib/anchors";
-import { statusOf, strongest } from "@/lib/stations";
+import { powerOnTrips, statusOf, strongest } from "@/lib/stations";
 
 export function Trips({ content }: { content: Content }) {
   const { locale, dir, network } = content;
@@ -38,7 +38,7 @@ export function Trips({ content }: { content: Content }) {
               src={photo.src}
               alt={photo.alt[locale]}
               fill
-              sizes={`(width < 64rem) max(100vw, 156vh), max(${dir === "rtl" ? 188 : 133}vw, 206vh)`}
+              sizes={`(width < 64rem) max(100vw, 156vh, 1150px), max(${dir === "rtl" ? 188 : 133}vw, 206vh)`}
             />
           </div>
           <div aria-hidden="true" className="trips-shade" />
@@ -60,7 +60,8 @@ export function Trips({ content }: { content: Content }) {
             .map((station) => ({
               id: station.id,
               name: station.name[locale],
-              kw: strongest(station),
+              kw: strongest(station) || null,
+              tripKw: powerOnTrips(station),
               status: statusOf(station),
             }))}
           text={content.trips}

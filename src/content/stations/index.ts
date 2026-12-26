@@ -31,9 +31,9 @@ type Area<Id extends AreaId> = {
  *
  * Positions and plugs come from Open Charge Map (CC BY 4.0, checked there in
  * February 2026). Stations that it does not have come from the operators' and
- * cities' own announcements and from drivers' lists, and are placed on
- * OpenStreetMap. Every station names its sources; what only one of them has is
- * shown as reported, not as confirmed.
+ * cities' own announcements, news reports, drivers' lists and the list of a car
+ * maker (MVM), and are placed on OpenStreetMap. Every station names its sources;
+ * what only one of them has is shown as reported, not as confirmed.
  */
 const cities: Area<CityId>[] = [
   { id: "tehran", name: { fa: "تهران", en: "Tehran" }, stations: tehran },
@@ -56,12 +56,12 @@ export const regions: Area<RegionId>[] = [
   },
   {
     id: "west",
-    name: { fa: "غرب و شمال‌غرب", en: "West and north-west" },
+    name: { fa: "غرب کشور", en: "Western Iran" },
     stations: west,
   },
   {
     id: "east",
-    name: { fa: "سمنان و خراسان", en: "Semnan and Khorasan" },
+    name: { fa: "شرق کشور", en: "Eastern Iran" },
     stations: east,
   },
   {

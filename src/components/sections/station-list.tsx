@@ -97,7 +97,7 @@ export function AreaStations({
             >
               {area.name}
             </span>
-            <span className="text-[0.9375rem] tracking-tight text-white/70">
+            <span className="text-[0.9375rem] tracking-tight whitespace-nowrap text-white/70">
               {counts}
             </span>
             <svg
@@ -243,12 +243,23 @@ function StationDetails({
               {plugs.map(([kind, kw, count], index) => (
                 <li key={index} className="contents">
                   <bdi>{plugNames[kind]}</bdi>
-                  <span className="tabular-nums">
-                    {kw && fill(units.kw, formatNumber(kw, locale))}
-                  </span>
-                  <span className="text-end font-normal text-white/70">
-                    {count && formatCount(count, details.plugCount, locale)}
-                  </span>
+                  {kw ? (
+                    <>
+                      <span className="tabular-nums">
+                        {fill(units.kw, formatNumber(kw, locale))}
+                      </span>
+                      <span className="text-end font-normal whitespace-nowrap text-white/70">
+                        {count && formatCount(count, details.plugCount, locale)}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="col-span-2 font-normal">
+                      {units.kwUnknown}
+                      {count &&
+                        comma[locale] +
+                          formatCount(count, details.plugCount, locale)}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

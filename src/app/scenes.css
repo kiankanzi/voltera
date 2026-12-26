@@ -1018,15 +1018,22 @@
   stroke-width: 2;
 }
 
+/* In the middle of the gap. Where that is too short for it, the label goes on
+   towards the middle of the plot. */
 .profile-gap-label {
   position: absolute;
   bottom: 0.625rem;
-  inset-inline-start: calc(50% * (var(--from) + var(--to)));
-  translate: calc(var(--flip) * -50%);
+  min-width: calc(100% * (var(--to) - var(--from)));
+  inset-inline-start: calc(100% * var(--from));
   color: rgb(255 255 255 / 0.9);
   font-size: 0.875rem;
   line-height: 1.25rem;
+  text-align: center;
   white-space: nowrap;
+
+  &[data-late="true"] {
+    inset-inline: auto calc(100% * (1 - var(--to)));
+  }
 }
 
 .profile-driven {
@@ -1055,6 +1062,7 @@
   box-shadow: 0 0 0 2px #050e13;
 
   &[data-stop="true"] {
+    z-index: 1;
     width: 1.5rem;
     border: 0;
     background: var(--color-volt);
@@ -1772,10 +1780,11 @@
   /* The widths of both maps, in parts of the free area around the middle */
   --unit: min(100cqw, 105cqh);
   --country-width: 1.75;
-  --area-width: 1.2;
-  --closest: 2.4;
+  --area-width: 0.98;
+  --closest: calc(2.88 / var(--area-width));
   --middle-x: 50cqw;
   --middle-y: calc(50cqh + 1.25rem);
+  --area-lift: 0.8125rem;
   /* the point of the country at the middle */
   --rest-x: 0.565;
   --rest-y: 0.47;
@@ -1793,6 +1802,16 @@
     --country-width: 1.1;
     --rest-x: 0.6;
   }
+  /* The same goes for the stations of an area. */
+  @media (width < 64rem) and (40rem <= height < 56rem) {
+    --area-width: 0.9;
+  }
+  @media (width < 64rem) and (40rem <= height < 50rem) {
+    --area-width: 0.84;
+  }
+  @media (width < 64rem) and (40rem <= height < 46rem) {
+    --area-width: 0.78;
+  }
 
   /* of the country, until its part has the width of the area's map */
   --zoom: calc(
@@ -1805,7 +1824,8 @@
     var(--middle-x) + (var(--area-x) - var(--rest-x)) * var(--rest)
   );
   --goal-y: calc(
-    var(--middle-y) + (var(--area-y) - var(--rest-y)) * 0.9 * var(--rest)
+    var(--middle-y) - var(--area-lift) * var(--dive) +
+      (var(--area-y) - var(--rest-y)) * 0.9 * var(--rest)
   );
 
   position: absolute;
@@ -1819,6 +1839,7 @@
     --unit: min(100cqw - var(--panel), 105cqh);
     --country-width: 1.2;
     --area-width: 1.12;
+    --area-lift: 0px;
     --closest: 2.2;
     --middle-x: calc(50cqw + var(--flip) * (var(--panel) / 2 + 1rem));
     --middle-y: calc(50cqh + 1.5rem);
@@ -2087,6 +2108,30 @@
     0 0 0.125rem #050e13;
   translate: calc(var(--at-x) - 50%) calc(var(--at-y) + 1rem);
   white-space: nowrap;
+
+  &[data-side="north"] {
+    translate: calc(var(--at-x) - 50%) calc(var(--at-y) - 100% - 1rem);
+  }
+
+  &[data-side="east"] {
+    translate: calc(var(--at-x) + 1rem) calc(var(--at-y) - 50%);
+  }
+
+  &[data-side="west"] {
+    translate: calc(var(--at-x) - 100% - 1rem) calc(var(--at-y) - 50%);
+  }
+
+  @media (width < 64rem) {
+    &[data-leave-out="small"] {
+      display: none;
+    }
+  }
+
+  @media (width < 64rem) and (40rem <= height < 46rem) {
+    &[data-leave-out="smallest"] {
+      display: none;
+    }
+  }
 }
 
 /* A city on the country: a light with its name to the side. The button takes
@@ -2282,6 +2327,8 @@
 .station-label {
   position: absolute;
   bottom: calc(100% + 0.5rem);
+  /* towards the middle of the map, so that it does not run off its edge */
+  translate: calc((0.5 - var(--x)) * 100%);
   border-radius: 99rem;
   background: #fff;
   padding: 0.3125rem 0.75rem;
@@ -2297,6 +2344,18 @@
   .station:is(:hover, [data-hinted="true"], [data-chosen="true"]) & {
     opacity: 1;
   }
+
+  .station[data-chosen="true"] & {
+    translate: 0;
+  }
+
+  /* On small screens it would disappear behind the header. */
+  @media (width < 64rem) {
+    .station[data-high="true"] & {
+      top: calc(100% + 0.5rem);
+      bottom: auto;
+    }
+  }
 }
 
 .station,
@@ -2305,7 +2364,8 @@
   @media (prefers-reduced-motion: no-preference) {
     transition:
       opacity 0.25s,
-      width 0.25s;
+      width 0.25s,
+      translate 0.25s;
   }
 }
 

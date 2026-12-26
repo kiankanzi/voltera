@@ -32,7 +32,7 @@ export const isfahan: Station[] = [
       ["ccs2", 120, 1],
     ],
     openChargeMap: 478202,
-    sources: [],
+    sources: ["mvm"],
     checked: "2026-02-18",
   },
   {
@@ -108,7 +108,7 @@ export const isfahan: Station[] = [
       ["ccs2", 120, 1],
     ],
     openChargeMap: 478213,
-    sources: [],
+    sources: ["mvm"],
     checked: "2026-02-18",
   },
   {
@@ -122,7 +122,7 @@ export const isfahan: Station[] = [
     operator: "mapna",
     plugs: [["gbt-dc", 120, 2]],
     openChargeMap: 478215,
-    sources: [],
+    sources: ["mvm"],
     checked: "2026-02-18",
   },
   {
@@ -164,7 +164,7 @@ export const isfahan: Station[] = [
     operator: "mapna",
     plugs: [["gbt-dc", 120, 2]],
     openChargeMap: 478978,
-    sources: [],
+    sources: ["mvm"],
     checked: "2026-02-26",
   },
   {
@@ -177,7 +177,7 @@ export const isfahan: Station[] = [
     at: [32.703573, 51.671007],
     operator: "isfahan",
     plugs: [["dc", 120, 2]],
-    sources: ["imna-988478"],
+    sources: ["imna-988478", "mvm"],
   },
   {
     id: "isfahan-bagh-e-golha",
@@ -245,7 +245,7 @@ export const isfahan: Station[] = [
     ],
     access: "customers",
     openChargeMap: 478447,
-    sources: [],
+    sources: ["weplug"],
     checked: "2026-02-19",
   },
   {

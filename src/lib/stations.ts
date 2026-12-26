@@ -1,4 +1,4 @@
-import type { MapArea } from "@/content/stations/maps";
+import type { Landmark, MapArea } from "@/content/stations/maps";
 import type {
   AreaId,
   Condition,
@@ -42,7 +42,10 @@ export type AreaView = {
   share: number;
   stations: StationView[];
   /** Towns on the map of a part of the country. */
-  landmarks: { name: string; place: Place }[];
+  landmarks: (Pick<Landmark, "side" | "leaveOut"> & {
+    name: string;
+    place: Place;
+  })[];
 };
 
 /** From this power on, in kW, a direct-current charger counts as fast. */
@@ -54,6 +57,23 @@ type Plugs = Pick<Station, "plugs">;
 
 export function strongest({ plugs }: Plugs) {
   return Math.max(0, ...plugs.map(([, kw]) => kw ?? 0));
+}
+
+/** What a trip plans with, in kW, where no source gives a charger's power. */
+const CAUTIOUS_KW = 30;
+
+/**
+ * The power in kW that a trip can plan with, `null` where it should not plan a
+ * stop: the station has a known problem or is not open, or no source says that
+ * it has a direct-current charger.
+ */
+export function powerOnTrips({
+  condition,
+  plugs,
+}: Pick<Station, "condition" | "plugs">) {
+  const direct = plugs.filter(([kind]) => !alternating.includes(kind));
+  if (condition || direct.length === 0) return null;
+  return strongest({ plugs: direct }) || CAUTIOUS_KW;
 }
 
 const isFastPlug = ([kind, kw]: Station["plugs"][number]) =>

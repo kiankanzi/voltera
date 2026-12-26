@@ -33,8 +33,9 @@ export type Trip = {
 /**
  * Trips from Milad Tower in Tehran. The roads were followed on OpenStreetMap,
  * their heights come from the open Terrain Tiles (tunnels and bridges run
- * straight between their ends). A stop is a station with a fast charger within
- * 2.5 km of the road.
+ * straight between their ends). A stop is a charging station within 2 km of the
+ * road, unless it only has alternating current. Those in Tehran and at the end
+ * are left out, and of the many in Isfahan the road to Shiraz has only two.
  */
 export const trips: Trip[] = [
   {
@@ -69,7 +70,9 @@ export const trips: Trip[] = [
     stops: [
       { station: "qom-maral-setareh-mahtab", km: 106.5, up: 328, down: 946 },
       { station: "qom-mehr-o-mah", km: 136.5, up: 504, down: 1049 },
+      { station: "qom-72-tan-square", km: 144.2, up: 542, down: 1049 },
       { station: "qom-maral-setareh-qom", km: 175.6, up: 566, down: 1085 },
+      { station: "qom-ronak", km: 237.1, up: 813, down: 1210 },
     ],
     up: 2323,
     down: 2187,
@@ -108,7 +111,10 @@ export const trips: Trip[] = [
     stops: [
       { station: "qom-maral-setareh-mahtab", km: 106.5, up: 328, down: 946 },
       { station: "qom-mehr-o-mah", km: 136.5, up: 504, down: 1049 },
+      { station: "qom-72-tan-square", km: 144.2, up: 542, down: 1049 },
       { station: "qom-maral-setareh-qom", km: 175.6, up: 566, down: 1085 },
+      { station: "qom-ronak", km: 237.1, up: 813, down: 1210 },
+      { station: "isfahan-bagh-e-golha", km: 439.5, up: 2323, down: 2187 },
       { station: "isfahan-soffeh", km: 450.9, up: 2463, down: 2187 },
       {
         station: "south-maral-setareh-shahreza",
@@ -154,7 +160,9 @@ export const trips: Trip[] = [
     stops: [
       { station: "qom-maral-setareh-mahtab", km: 106.5, up: 328, down: 946 },
       { station: "qom-mehr-o-mah", km: 136.5, up: 504, down: 1049 },
+      { station: "qom-72-tan-square", km: 144.2, up: 542, down: 1049 },
       { station: "qom-maral-setareh-qom", km: 175.6, up: 566, down: 1085 },
+      { station: "qom-ronak", km: 237.1, up: 813, down: 1210 },
     ],
     up: 2451,
     down: 2596,
@@ -164,7 +172,7 @@ export const trips: Trip[] = [
     name: { fa: "مشهد", en: "Mashhad" },
     road: {
       fa: "از سمنان، شاهرود، سبزوار و نیشابور",
-      en: "By Semnan, Shahrud, Sabzevar and Nishapur",
+      en: "By Semnan, Shahrud, Sabzevar and Neyshabur",
     },
     km: 908,
     heights: [
@@ -189,7 +197,7 @@ export const trips: Trip[] = [
       { name: { fa: "دامغان", en: "Damghan" }, km: 344 },
       { name: { fa: "شاهرود", en: "Shahrud" }, km: 409 },
       { name: { fa: "سبزوار", en: "Sabzevar" }, km: 666 },
-      { name: { fa: "نیشابور", en: "Nishapur" }, km: 777 },
+      { name: { fa: "نیشابور", en: "Neyshabur" }, km: 777 },
     ],
     stops: [
       {
@@ -248,6 +256,7 @@ export const trips: Trip[] = [
     ],
     stops: [
       { station: "karaj-mammut", km: 63.7, up: 248, down: 315 },
+      { station: "west-parastoo", km: 124.0, up: 408, down: 500 },
       { station: "west-qazvin-toll-station", km: 135.0, up: 408, down: 512 },
     ],
     up: 895,
@@ -288,6 +297,7 @@ export const trips: Trip[] = [
         up: 1474,
         down: 2913,
       },
+      { station: "north-tonekabon-cng", km: 192.3, up: 1486, down: 2913 },
     ],
     up: 1512,
     down: 2925,
@@ -321,6 +331,7 @@ export const trips: Trip[] = [
     stops: [
       { station: "north-narenjestan-amol", km: 162.5, up: 1675, down: 2755 },
       { station: "north-hyperme-amol", km: 175.9, up: 1675, down: 2928 },
+      { station: "north-niavaran-amol", km: 178.4, up: 1675, down: 2952 },
     ],
     up: 1675,
     down: 3123,
@@ -358,8 +369,16 @@ export const trips: Trip[] = [
     ],
     stops: [
       { station: "karaj-mammut", km: 63.7, up: 248, down: 315 },
+      { station: "west-parastoo", km: 124.0, up: 408, down: 500 },
       { station: "west-qazvin-toll-station", km: 135.0, up: 408, down: 512 },
+      {
+        station: "west-iran-khodro-alimohammadi",
+        km: 143.4,
+        up: 408,
+        down: 536,
+      },
       { station: "west-iran-transfo", km: 313.9, up: 995, down: 731 },
+      { station: "west-gunay", km: 322.7, up: 995, down: 793 },
     ],
     up: 2971,
     down: 2770,

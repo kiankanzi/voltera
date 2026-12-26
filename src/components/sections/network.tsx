@@ -84,7 +84,8 @@ function areasIn(locale: Locale): AreaView[] {
         inIran: placeOn(maps.iran, station.at),
       })),
       landmarks: region
-        ? landmarks[region.id].map(({ name, at }) => ({
+        ? landmarks[region.id].map(({ name, at, ...rest }) => ({
+            ...rest,
             name: name[locale],
             place: placeOn(map, at),
           }))
