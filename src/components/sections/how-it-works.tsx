@@ -1,49 +1,49 @@
-import type { StaticImageData } from "next/image";
 import type { ComponentType } from "react";
 
-import drivePhoto from "@/assets/photos/drive-away.jpg";
-import findPhoto from "@/assets/photos/find-station.jpg";
-import plugPhoto from "@/assets/photos/plug-in.jpg";
 import { Eyebrow } from "@/components/eyebrow";
-import { Photo } from "@/components/photo";
+import { Photo, widthAt } from "@/components/photo";
+import { PhotoPlace } from "@/components/photo-place";
 import { Scene } from "@/components/scene";
 import {
   FindScreen,
   ChargeScreen,
   PayScreen,
 } from "@/components/sections/app-screens";
-import { StepButton } from "@/components/sections/step-button";
+import { Step, StepButton } from "@/components/sections/step-button";
+import { photos, type PhotoInfo } from "@/content/photos";
 import type { Content } from "@/content/types";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** Photo, app screen and the point of the scene where each step is complete. */
+/**
+ * Photo, app screen and the point of the scene where each step is complete.
+ * The phone covers one side of the photo, so each looks at the other side.
+ */
 const steps: {
   id: keyof Content["how"]["steps"];
-  photo: StaticImageData;
+  photo: PhotoInfo;
   position: string;
   Screen: ComponentType<{ content: Content }>;
   at: number;
 }[] = [
   {
     id: "find",
-    photo: findPhoto,
-    position: "object-[33%_50%] lg:object-[62%_50%] rtl:lg:object-[4%_50%]",
+    photo: photos.tehranLights,
+    position: "object-[50%_50%] lg:object-[89%_50%] rtl:lg:object-[4%_50%]",
     Screen: FindScreen,
     at: 0.27,
   },
   {
     id: "charge",
-    photo: plugPhoto,
-    position:
-      "object-[40%_40%] lg:object-[100%_50%] rtl:lg:transform-[scaleX(-1)]",
+    photo: photos.eTaxi,
+    position: "object-[50%_60%] lg:object-[94%_60%] rtl:lg:object-[0%_60%]",
     Screen: ChargeScreen,
     at: 0.62,
   },
   {
     id: "pay",
-    photo: drivePhoto,
-    position: "object-[25%_50%] lg:object-[4%_50%]",
+    photo: photos.firuzkuhRoad,
+    position: "object-[12%_50%] lg:object-[0%_50%] rtl:lg:object-[100%_50%]",
     Screen: PayScreen,
     at: 0.95,
   },
@@ -67,8 +67,9 @@ export function HowItWorks({ content }: { content: Content }) {
             {steps.map(({ id, photo, position, Screen, at }, index) => {
               const step = how.steps[id];
               return (
-                <li
+                <Step
                   key={id}
+                  at={at}
                   className={cn("how-step", `how-step-${index + 1}`)}
                 >
                   <div
@@ -90,17 +91,22 @@ export function HowItWorks({ content }: { content: Content }) {
 
                   <div className="how-view">
                     <Photo
-                      src={photo}
-                      alt={step.photoAlt}
+                      src={photo.src}
+                      alt={photo.alt[locale]}
                       fill
-                      sizes="(width < 30rem) 640px, (width < 64rem) 150vw, (width < 90rem) 75vw, 1080px"
+                      sizes={`(width < 64rem) and (height < 35rem) ${widthAt("92vw", photo.src)}, (width < 64rem) max(92vw, ${widthAt("(100vh - 310px)", photo.src)}), ${widthAt("(100vh - 144px)", photo.src)}`}
                       className={cn("how-photo object-cover", position)}
+                    />
+                    <PhotoPlace
+                      photo={photo}
+                      content={content}
+                      className="how-place"
                     />
                     <div className="phone overflow-clip" aria-hidden="true">
                       <Screen content={content} />
                     </div>
                   </div>
-                </li>
+                </Step>
               );
             })}
           </ol>

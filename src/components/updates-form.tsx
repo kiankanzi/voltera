@@ -4,20 +4,17 @@ import { useId, useRef, useState, type FormEvent } from "react";
 
 import { ArrowSwap } from "@/components/pill-link";
 import type { Content } from "@/content/types";
+import { mobileNumber } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
 type Message = { kind: "error" | "info"; text: string };
 
 /**
- * Checks the address, but has nowhere to send it yet, and says so.
- * To connect it, replace the last `setMessage` with a request to your
- * email service.
+ * Checks the mobile number, but has nowhere to send it yet, and says so.
+ * To connect it, replace the last `setMessage` with a request that sends
+ * `number` to your SMS service.
  */
-export function NewsletterForm({
-  text,
-}: {
-  text: Content["footer"]["newsletter"];
-}) {
+export function UpdatesForm({ text }: { text: Content["footer"]["updates"] }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<Message | null>(null);
@@ -26,11 +23,12 @@ export function NewsletterForm({
   function submit(event: FormEvent) {
     event.preventDefault();
     const field = input.current!;
+    const number = mobileNumber(field.value);
 
-    if (!field.validity.valid) {
+    if (!number) {
       setMessage({
         kind: "error",
-        text: field.validity.valueMissing ? text.missing : text.invalid,
+        text: field.value.trim() ? text.invalid : text.missing,
       });
       field.focus();
       return;
@@ -41,7 +39,10 @@ export function NewsletterForm({
 
   return (
     <form noValidate onSubmit={submit}>
-      <label htmlFor={id} className="sr-only">
+      <label
+        htmlFor={id}
+        className="mb-2.5 block text-base leading-6 tracking-tight text-white/85"
+      >
         {text.label}
       </label>
       <div
@@ -53,16 +54,15 @@ export function NewsletterForm({
         <input
           ref={input}
           id={id}
-          name="email"
-          type="email"
+          name="mobile"
+          type="tel"
           dir="ltr"
-          required
-          autoComplete="email"
-          placeholder={text.label}
+          autoComplete="tel"
+          placeholder={text.placeholder}
           aria-invalid={failed}
           aria-describedby={`${id}-message`}
           onChange={() => setMessage(null)}
-          className="h-full w-full min-w-0 rounded-full bg-transparent px-4.75 text-base tracking-tight text-white outline-none placeholder:text-white/60 rtl:text-right"
+          className="h-full w-full min-w-0 rounded-full bg-transparent px-4.75 text-lg tracking-tight text-white tabular-nums outline-none placeholder:text-white/60 rtl:text-right"
         />
         <button
           type="submit"

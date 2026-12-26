@@ -11,6 +11,8 @@ export const mashhad: Station[] = [
     at: [36.317269, 59.535533],
     operator: "mashhad",
     plugs: [["dc", 120, 2]],
+    sources: ["shahrara", "gadgetnews", "mvm"],
+    checked: "2026-08-31",
   },
   {
     id: "mashhad-parastar-car-park",
@@ -22,6 +24,8 @@ export const mashhad: Station[] = [
     at: [36.292178, 59.580207],
     operator: "mashhad",
     plugs: [["dc", 120, 2]],
+    sources: ["shahrara", "mvm"],
+    checked: "2026-08-31",
   },
   {
     id: "mashhad-khosravi-car-park",
@@ -33,6 +37,8 @@ export const mashhad: Station[] = [
     at: [36.289956, 59.606603],
     operator: "mashhad",
     plugs: [["dc", 120, 2]],
+    sources: ["shahrara", "mvm"],
+    checked: "2026-08-31",
   },
   {
     id: "mashhad-akef",
@@ -48,6 +54,9 @@ export const mashhad: Station[] = [
       ["ccs2", 120, 1],
     ],
     hours: "always",
+    openChargeMap: 478200,
+    sources: ["evtech", "becharkh", "caramid"],
+    checked: "2026-02-19",
   },
   {
     id: "mashhad-imam-reza-terminal",
@@ -62,6 +71,12 @@ export const mashhad: Station[] = [
       ["chademo", 50, 1],
       ["type2", null, 1],
     ],
+    sources: ["mapna-2992", "kian", "caramid"],
+    checked: "2025-08-23",
+    note: {
+      fa: "جای شارژر داخل پایانه در منابع گفته نشده است.",
+      en: "No source says where in the terminal it is.",
+    },
   },
   {
     id: "mashhad-nebka-2016-hadizadeh",
@@ -76,6 +91,9 @@ export const mashhad: Station[] = [
       ["gbt-dc", 30, 1],
       ["ccs2", 30, 1],
     ],
+    openChargeMap: 478470,
+    sources: ["evtech", "becharkh", "padideh"],
+    checked: "2026-02-19",
   },
   {
     id: "mashhad-iran-khodro-zahmatkesh",
@@ -93,6 +111,9 @@ export const mashhad: Station[] = [
       ["gbt-dc", 30, 1],
       ["ccs2", 30, 1],
     ],
+    openChargeMap: 478471,
+    sources: ["evtech"],
+    checked: "2026-02-19",
   },
   {
     id: "mashhad-forough-shopping-centre",
@@ -107,6 +128,9 @@ export const mashhad: Station[] = [
       ["gbt-dc", 30, 1],
       ["ccs2", 30, 1],
     ],
+    openChargeMap: 478467,
+    sources: ["evtech"],
+    checked: "2026-02-19",
   },
   {
     id: "mashhad-pars-mobtaker-fartak",
@@ -121,6 +145,9 @@ export const mashhad: Station[] = [
       ["gbt-dc", 30, 1],
       ["ccs2", 30, 1],
     ],
+    openChargeMap: 478472,
+    sources: ["evtech"],
+    checked: "2026-02-19",
   },
   {
     id: "mashhad-aseman-1",
@@ -136,6 +163,9 @@ export const mashhad: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478468,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "mashhad-tara-hotel",
@@ -147,5 +177,6 @@ export const mashhad: Station[] = [
     at: [36.295789, 59.608731],
     operator: null,
     plugs: [],
+    sources: ["mvm"],
   },
 ];

@@ -1,29 +1,34 @@
 "use client";
 
 import { SearchIcon, XIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { Bolt, PinOnGround } from "@/components/icons";
 import {
-  CityStations,
+  AreaStations,
   SHORT_LIST,
   StationRow,
 } from "@/components/sections/station-list";
 import { StationMap } from "@/components/sections/station-map";
+import { StationMark } from "@/components/sections/station-mark";
 import type { MapArea } from "@/content/stations/maps";
-import type { CityId } from "@/content/stations/types";
+import type { AreaId } from "@/content/stations/types";
 import type { Content, Locale } from "@/content/types";
+import { areaAnchor } from "@/lib/anchors";
 import { fill, formatCount, formatNumber } from "@/lib/format";
 import { kmBetween } from "@/lib/geo";
 import { afterJump, moveTo, reveal } from "@/lib/list-scroll";
 import {
   FAST_KW,
   hasWords,
-  isFast,
+  isOpen,
   kmDigits,
   searchWords,
-  type CityView,
+  sockets,
+  suits,
+  type AreaView,
+  type SocketId,
   type StationView,
 } from "@/lib/stations";
 import { useLocation } from "@/lib/use-location";
@@ -31,28 +36,35 @@ import { useLocation } from "@/lib/use-location";
 /** Further away than this, the nearest station is no use to anybody. */
 const NEARBY_KM = 150;
 
+const socketIds = Object.keys(sockets) as SocketId[];
+
 /**
- * Stations by city, next to a map that goes down into the city that is open
- * and on to the station that somebody picks. A search looks in all cities.
+ * Stations by city, and by region for the rest of the country, next to a map
+ * that goes down into the area that is open and on to the station that somebody
+ * picks. A search looks everywhere.
  */
 export function StationFinder({
-  cities,
+  areas,
   country,
+  towns,
   text,
   units,
   locale,
   children,
 }: {
-  cities: CityView[];
+  areas: AreaView[];
   country: MapArea;
+  /** How many there are with a station. */
+  towns: number;
   text: Content["network"];
   units: Content["units"];
   locale: Locale;
   children: React.ReactNode;
 }) {
   const [query, setQuery] = useState("");
-  const [fastOnly, setFastOnly] = useState(false);
-  const [openCity, setOpenCity] = useState<CityId | null>(null);
+  const [fast, setFast] = useState(false);
+  const [socket, setSocket] = useState<SocketId | null>(null);
+  const [openArea, setOpenArea] = useState<AreaId | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [hinted, setHinted] = useState<string | null>(null);
@@ -67,20 +79,24 @@ export function StationFinder({
 
   const words = searchWords(query);
   const searching = words.length > 0;
-  const groups = cities
-    .map((city) => ({
-      city,
-      results: city.stations
+  const filtering = fast || socket !== null;
+  const groups = areas
+    .map((area) => ({
+      area,
+      results: area.stations
         .filter(
           (station) =>
-            (!fastOnly || isFast(station)) &&
+            // Nobody can drive to one that is not open.
+            (isOpen(station.status) || !(filtering || position)) &&
+            suits(station, { fast, socket }) &&
             hasWords(
-              `${city.name} ${station.name} ${station.address} ${station.operator ?? ""}`,
+              `${area.name} ${station.town ?? ""} ${station.name} ${station.address} ${station.operator ?? ""}`,
               words,
             ),
         )
         .sort(byDistance),
     }))
+    .filter(({ area, results }) => results.length || area.id === openArea)
     .sort((a, b) =>
       a.results.length && b.results.length
         ? byDistance(a.results[0], b.results[0])
@@ -91,8 +107,8 @@ export function StationFinder({
 
   const rowOf = (id: string) =>
     list.current!.querySelector<HTMLElement>(`[data-station="${id}"]`);
-  const groupOf = (id: CityId) =>
-    list.current!.querySelector<HTMLElement>(`[data-city="${id}"]`);
+  const groupOf = (id: AreaId) =>
+    list.current!.querySelector<HTMLElement>(`[data-area="${id}"]`);
 
   /** Changes the list, but leaves `entry` where it is on the screen. */
   function holding(entry: HTMLElement | null, change: () => void) {
@@ -104,21 +120,50 @@ export function StationFinder({
     }
   }
 
-  function toggleCity(id: CityId) {
-    const group = groupOf(id)!;
-    const opens = id !== openCity;
+  function toggleArea(id: AreaId) {
+    const group = groupOf(id);
+    const opens = id !== openArea;
     holding(group, () => {
-      setOpenCity(opens ? id : null);
+      setOpenArea(opens ? id : null);
       setPicked(null);
       setShowAll(false);
     });
-    if (opens) afterJump(() => moveTo(group));
+    if (opens && group) afterJump(() => moveTo(group));
   }
 
-  function choose({ id, city }: StationView) {
+  // The footer links to each area.
+  useEffect(() => {
+    function openLinked() {
+      const hash = window.location.hash.slice(1);
+      const linked = areas.find(({ id }) => areaAnchor(id) === hash);
+      if (!linked) return;
+      flushSync(() => {
+        setQuery("");
+        setFast(false);
+        setSocket(null);
+        setPicked(null);
+        setShowAll(false);
+        setOpenArea(linked.id);
+      });
+      const group = list.current!.querySelector<HTMLElement>(
+        `[data-area="${linked.id}"]`,
+      );
+      if (group) afterJump(() => moveTo(group));
+    }
+
+    // Not while React is still busy with the first render.
+    const first = window.setTimeout(openLinked);
+    window.addEventListener("hashchange", openLinked);
+    return () => {
+      window.clearTimeout(first);
+      window.removeEventListener("hashchange", openLinked);
+    };
+  }, [areas]);
+
+  function choose({ id, area }: StationView) {
     holding(rowOf(id), () => {
-      if (city !== openCity) setShowAll(false);
-      setOpenCity(city);
+      if (area !== openArea) setShowAll(false);
+      setOpenArea(area);
       setPicked(id);
     });
     const row = rowOf(id);
@@ -133,16 +178,16 @@ export function StationFinder({
   /* The buttons for these four disappear, so the focus moves on. */
 
   function showCountry() {
-    const group = openCity && !searching ? groupOf(openCity) : null;
+    const group = openArea && !searching ? groupOf(openArea) : null;
     holding(group, () => {
-      setOpenCity(null);
+      setOpenArea(null);
       setPicked(null);
     });
     const next = group?.querySelector("button") ?? searchField.current;
     next?.focus({ preventScroll: true });
   }
 
-  function showAllIn(id: CityId) {
+  function showAllIn(id: AreaId) {
     flushSync(() => setShowAll(true));
     const rows = groupOf(id)!.querySelectorAll<HTMLElement>("[data-station]");
     rows[SHORT_LIST]?.querySelector("button")?.focus({ preventScroll: true });
@@ -154,7 +199,8 @@ export function StationFinder({
   }
 
   function startOver() {
-    setFastOnly(false);
+    setFast(false);
+    setSocket(null);
     clearSearch();
   }
 
@@ -164,14 +210,21 @@ export function StationFinder({
       return;
     }
     location.ask((found) => {
-      const [nearest] = cities
-        .flatMap((city) => city.stations)
+      const [nearest] = areas
+        .flatMap((area) => area.stations)
+        .filter((station) => isOpen(station.status))
+        .filter((station) => suits(station, { fast: false, socket }))
         .sort((a, b) => kmBetween(found, a.at) - kmBetween(found, b.at));
       setQuery("");
-      setFastOnly(false);
+      setFast(false);
       if (kmBetween(found, nearest.at) < NEARBY_KM) choose(nearest);
     });
   }
+
+  const open = (station: StationView) => isOpen(station.status);
+  const fastFrom = fill(units.kw, formatNumber(FAST_KW, locale));
+  const cityOf = ({ area }: StationView) =>
+    areas.find(({ id, isCity }) => isCity && id === area)?.name;
 
   function status() {
     if (location.state === "asking") return text.locating;
@@ -182,22 +235,23 @@ export function StationFinder({
         ? text.nearestFirst
         : fill(text.farAway, fill(units.km, kmDigits(nearest, locale)));
     }
-    if (fastOnly) {
-      return fill(
-        text.ofAtLeast,
-        formatCount(results.length, text.fastStations, locale),
-        fill(units.kw, formatNumber(FAST_KW, locale)),
-      );
-    }
-    const count = formatCount(results.length, text.stations, locale);
-    return searching ? count : fill(text.inFiveCities, count);
+    const count = formatCount(
+      searching ? results.length : results.filter(open).length,
+      fast ? text.fastStations : text.stations,
+      locale,
+    );
+    if (socket) return fill(text.withPlug, count, sockets[socket].name);
+    if (fast) return fill(text.ofAtLeast, count, fastFrom);
+    return searching
+      ? count
+      : fill(text.inTheCountry, count, formatNumber(towns, locale));
   }
 
   const row = (station: StationView) => (
     <StationRow
       key={station.id}
       station={station}
-      city={searching ? nameOf(cities, station.city) : undefined}
+      city={searching ? cityOf(station) : undefined}
       km={position && kmBetween(position, station.at)}
       open={station.id === picked}
       onToggle={() => toggleStation(station)}
@@ -248,7 +302,7 @@ export function StationFinder({
         <div
           role="group"
           aria-label={text.filters}
-          className="mt-3 flex flex-wrap gap-2"
+          className="mt-3 flex flex-wrap gap-2 lg:gap-1.5"
         >
           <Chip
             icon={<PinOnGround className="size-4.5" />}
@@ -259,23 +313,32 @@ export function StationFinder({
           </Chip>
           <Chip
             icon={<Bolt className="size-4.5" />}
-            pressed={fastOnly}
-            onClick={() => setFastOnly(!fastOnly)}
+            pressed={fast}
+            onClick={() => setFast(!fast)}
           >
             {text.fast}
           </Chip>
+          {socketIds.map((id) => (
+            <Chip
+              key={id}
+              pressed={socket === id}
+              onClick={() => setSocket(socket === id ? null : id)}
+            >
+              {sockets[id].name}
+            </Chip>
+          ))}
         </div>
       </form>
 
       <StationMap
-        cities={cities}
+        areas={areas}
         country={country}
-        openCity={openCity}
+        openArea={openArea}
         chosen={chosen}
         matches={results}
         hinted={hinted}
         position={position}
-        onOpenCity={toggleCity}
+        onOpenArea={toggleArea}
         onChoose={toggleStation}
         onShowCountry={showCountry}
         text={text}
@@ -288,6 +351,20 @@ export function StationFinder({
       >
         {status()}
       </p>
+      <ul className="finder-legend">
+        <li>
+          <StationMark status="confirmed" />
+          {text.status.confirmed.name}
+        </li>
+        <li>
+          <StationMark status="reported" />
+          {text.status.reported.name}
+        </li>
+        <li>
+          <StationMark status="confirmed" fast />
+          {fill(text.orMore, fastFrom)}
+        </li>
+      </ul>
 
       <div
         ref={list}
@@ -314,19 +391,26 @@ export function StationFinder({
           <ul>{results.map(row)}</ul>
         ) : (
           <ul>
-            {groups.map(({ city, results: stations }) => (
-              <CityStations
-                key={city.id}
-                city={city}
+            {groups.map(({ area, results: stations }, index) => (
+              <AreaStations
+                key={area.id}
+                area={area}
+                // By distance, cities and regions are one list.
+                heading={
+                  !position && !area.isCity && groups[index - 1]?.area.isCity
+                    ? text.regions
+                    : undefined
+                }
                 stations={stations}
-                open={city.id === openCity}
+                count={stations.filter(open).length}
+                open={area.id === openArea}
                 showAll={showAll}
                 keep={picked}
                 row={row}
-                onToggle={() => toggleCity(city.id)}
-                onShowAll={() => showAllIn(city.id)}
-                onHint={(on) => setHinted(on ? city.id : null)}
-                counted={fastOnly ? text.fastStations : text.stations}
+                onToggle={() => toggleArea(area.id)}
+                onShowAll={() => showAllIn(area.id)}
+                onHint={(on) => setHinted(on ? area.id : null)}
+                counted={fast ? text.fastStations : text.stations}
                 text={text}
                 locale={locale}
               />
@@ -341,16 +425,13 @@ export function StationFinder({
   );
 }
 
-const nameOf = (cities: CityView[], id: CityId) =>
-  cities.find((city) => city.id === id)?.name;
-
 function Chip({
   icon,
   pressed,
   onClick,
   children,
 }: {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   pressed: boolean;
   onClick: () => void;
   children: string;
@@ -360,7 +441,7 @@ function Chip({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className="glass flex h-11 items-center gap-2 rounded-full ps-3 pe-4 text-[0.9375rem] tracking-tight whitespace-nowrap transition-colors duration-200 hover:border-white/30 aria-pressed:border-volt aria-pressed:bg-volt aria-pressed:bg-none aria-pressed:text-black"
+      className="glass flex h-11 items-center gap-2 rounded-full px-4 text-[0.9375rem] tracking-tight has-[svg]:ps-3 lg:px-2.5 lg:has-[svg]:ps-2.5 whitespace-nowrap transition-colors duration-200 hover:border-white/30 aria-pressed:border-volt aria-pressed:bg-volt aria-pressed:bg-none aria-pressed:text-black"
     >
       {icon}
       {children}

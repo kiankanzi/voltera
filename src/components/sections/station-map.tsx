@@ -1,80 +1,94 @@
 import Image from "next/image";
 import { useState } from "react";
 
-import { BoltSolid } from "@/components/icons";
+import { StationMark } from "@/components/sections/station-mark";
 import { highways } from "@/content/stations/highways";
 import type { MapArea } from "@/content/stations/maps";
-import type { CityId } from "@/content/stations/types";
+import type { AreaId } from "@/content/stations/types";
 import type { Content, Locale } from "@/content/types";
 import { fill, formatCount, formatNumber } from "@/lib/format";
 import { isOn, placeOn, type Place, type Position } from "@/lib/geo";
-import { isFast, type CityView, type StationView } from "@/lib/stations";
+import {
+  isFast,
+  isOpen,
+  type AreaView,
+  type StationView,
+} from "@/lib/stations";
 
 type Style = React.CSSProperties;
 
-/** Where the names stand, so that they stay clear of the motorways. */
-const sides: Record<CityId, "east" | "west" | "south"> = {
+/**
+ * Where the names of the cities stand, so that they stay clear of the
+ * motorways, and where there is room for those of the regions.
+ */
+const labels: Record<AreaId, "east" | "west" | "south" | Position> = {
   tehran: "east",
   mashhad: "south",
   isfahan: "east",
   karaj: "west",
   shiraz: "east",
+  north: [37.75, 51.5],
+  west: [35.95, 46.6],
+  qom: [34.3, 49.6],
+  east: [34.9, 56.6],
+  south: [30.9, 55.6],
 };
 
 const at = ({ x, y }: Place) => ({ "--x": x, "--y": y });
 
 /**
- * The country at night. Opening a city sends the camera down into its streets:
- * both maps share one zoom, so the city stays where it is on the country.
+ * The country at night, with a light for each of the five cities and a small
+ * one for every station elsewhere. Opening an area sends the camera down into
+ * it: both maps share one zoom, so the area stays where it is on the country.
  */
 export function StationMap({
-  cities,
+  areas,
   country,
-  openCity,
+  openArea,
   chosen,
   matches,
   hinted,
   position,
-  onOpenCity,
+  onOpenArea,
   onChoose,
   onShowCountry,
   text,
   locale,
 }: {
-  cities: CityView[];
+  areas: AreaView[];
   country: MapArea;
-  openCity: CityId | null;
+  openArea: AreaId | null;
   chosen: StationView | null;
   matches: StationView[];
   hinted: string | null;
   position: Position | null;
-  onOpenCity: (id: CityId) => void;
+  onOpenArea: (id: AreaId) => void;
   onChoose: (station: StationView) => void;
   onShowCountry: () => void;
   text: Content["network"];
   locale: Locale;
 }) {
-  // The camera comes back up from the city that it last went down to.
-  const [focus, setFocus] = useState(cities[0].id);
-  if (openCity && openCity !== focus) setFocus(openCity);
+  // The camera comes back up from the area that it last went down to.
+  const [focus, setFocus] = useState(areas[0].id);
+  if (openArea && openArea !== focus) setFocus(openArea);
 
-  // A city's map loads as soon as somebody shows interest in it.
-  const [visited, setVisited] = useState<CityId[]>([]);
-  const next = cities.find(({ id }) => id === openCity || id === hinted);
+  // An area's map loads as soon as somebody shows interest in it.
+  const [visited, setVisited] = useState<AreaId[]>([]);
+  const next = areas.find(({ id }) => id === openArea || id === hinted);
   if (next && !visited.includes(next.id)) setVisited([...visited, next.id]);
 
-  const { place, share } = cities.find(({ id }) => id === focus)!;
+  const { place, share } = areas.find(({ id }) => id === focus)!;
 
   return (
     <div data-map className="map-view">
       <div className="map-drift">
         <div
-          data-down={openCity !== null}
+          data-down={openArea !== null}
           className="map-camera"
           style={
             {
-              "--city-x": place.x,
-              "--city-y": place.y,
+              "--area-x": place.x,
+              "--area-y": place.y,
               "--share": share,
             } as Style
           }
@@ -97,33 +111,59 @@ export function StationMap({
                   className="map-route"
                 />
               ))}
+              {areas
+                .filter(({ isCity }) => !isCity)
+                .flatMap(({ stations }) => stations)
+                .filter(({ status }) => isOpen(status))
+                .map((station) => (
+                  <circle
+                    key={station.id}
+                    cx={1000 * station.inIran.x}
+                    cy={900 * station.inIran.y}
+                    r="4"
+                    data-match={matches.includes(station)}
+                    data-hinted={
+                      hinted === station.id || hinted === station.area
+                    }
+                    className="small-light"
+                  />
+                ))}
             </svg>
-            {cities.map(({ id, name, place: middle }, index) => {
-              const count = matches.filter(({ city }) => city === id).length;
+            {areas.map((area, index) => {
+              const { id, name } = area;
+              const label = labels[id];
+              const count = matches.filter(
+                (station) => station.area === id && isOpen(station.status),
+              ).length;
               return (
                 <button
                   key={id}
                   type="button"
-                  // The list has the same cities in the tab order.
+                  // The list has the same areas in the tab order.
                   tabIndex={-1}
                   aria-label={fill(
                     text.map.stationOnMap,
                     `${name} ${formatCount(count, text.stations, locale)}`,
                   )}
-                  data-side={sides[id]}
+                  data-side={typeof label === "string" ? label : undefined}
                   data-match={count > 0}
                   data-hinted={id === hinted}
-                  onClick={() => onOpenCity(id)}
-                  className="city-light on-map"
+                  onClick={() => onOpenArea(id)}
+                  className={
+                    area.isCity ? "city-light on-map" : "region-name on-map"
+                  }
                   style={
                     {
-                      ...at(middle),
-                      "--count": count,
+                      ...at(
+                        typeof label === "string"
+                          ? area.place
+                          : placeOn(country, label),
+                      ),
                       "--i": index,
                     } as Style
                   }
                 >
-                  <span className="city-label">
+                  <span className="area-label">
                     {name}{" "}
                     <span className="text-volt tabular-nums">
                       {formatNumber(count, locale)}
@@ -137,15 +177,15 @@ export function StationMap({
             )}
           </div>
 
-          {cities
+          {areas
             .filter(({ id }) => visited.includes(id))
-            .map((city) => (
-              <CityMap
-                key={city.id}
-                city={city}
-                open={city.id === openCity}
-                last={city.id === focus}
-                chosen={chosen?.city === city.id ? chosen : null}
+            .map((area) => (
+              <AreaMap
+                key={area.id}
+                area={area}
+                open={area.id === openArea}
+                last={area.id === focus}
+                chosen={chosen?.area === area.id ? chosen : null}
                 matches={matches}
                 hinted={hinted}
                 position={position}
@@ -157,7 +197,7 @@ export function StationMap({
       </div>
       <div aria-hidden="true" className="map-shade" />
 
-      {openCity ? (
+      {openArea ? (
         <button
           type="button"
           onClick={onShowCountry}
@@ -186,8 +226,8 @@ export function StationMap({
 
 const MIDDLE: Place = { x: 0.5, y: 0.5 };
 
-function CityMap({
-  city,
+function AreaMap({
+  area,
   open,
   last,
   chosen,
@@ -197,7 +237,7 @@ function CityMap({
   onChoose,
   text,
 }: {
-  city: CityView;
+  area: AreaView;
   open: boolean;
   /** The camera is there, or on its way back from there. */
   last: boolean;
@@ -219,13 +259,16 @@ function CityMap({
       data-last={last}
       data-close={chosen !== null}
       inert={!open}
-      className="city"
+      className="area"
       style={{ "--look-x": look.x, "--look-y": look.y } as Style}
     >
       <div className="map">
         <Image
-          src={city.area.image}
-          alt={fill(text.map.cityAlt, city.name)}
+          src={area.map.image}
+          alt={fill(
+            area.isCity ? text.map.cityAlt : text.map.regionAlt,
+            area.name,
+          )}
           fill
           placeholder="blur"
           sizes="(width < 64rem) 120vw, 70vw"
@@ -234,11 +277,16 @@ function CityMap({
       {/* the same map in full size, once somebody looks closer */}
       {wasClose && (
         <div className="map map-close">
-          <Image src={city.area.image} alt="" fill sizes="240vw" />
+          <Image src={area.map.image} alt="" fill sizes="240vw" />
         </div>
       )}
 
-      {city.stations.map((station, index) => (
+      {area.landmarks.map(({ name, place }) => (
+        <span key={name} className="landmark on-map" style={at(place) as Style}>
+          {name}
+        </span>
+      ))}
+      {area.stations.map((station, index) => (
         <button
           key={station.id}
           type="button"
@@ -254,14 +302,12 @@ function CityMap({
           className="station on-map"
           style={{ ...at(station.place), "--i": index } as Style}
         >
-          <span className="station-core">
-            <BoltSolid />
-          </span>
+          <StationMark status={station.status} fast={isFast(station)} />
           <span className="station-label">{station.name}</span>
         </button>
       ))}
-      {position && isOn(city.area, position) && (
-        <You place={placeOn(city.area, position)} text={text} />
+      {position && isOn(area.map, position) && (
+        <You place={placeOn(area.map, position)} text={text} />
       )}
     </div>
   );

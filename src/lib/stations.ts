@@ -1,30 +1,48 @@
 import type { MapArea } from "@/content/stations/maps";
-import type { CityId, Plug, Station } from "@/content/stations/types";
-import type { Locale } from "@/content/types";
+import type {
+  AreaId,
+  Condition,
+  Plug,
+  Station,
+} from "@/content/stations/types";
+import type { Link, Locale } from "@/content/types";
+import { latinDigits } from "@/lib/digits";
 import { formatNumber } from "@/lib/format";
 import type { Place } from "@/lib/geo";
 
-/** A station in one language, with its place on the map of its city. */
+/** A station in one language, with its place on the maps. */
 export type StationView = Pick<
   Station,
   "id" | "at" | "approximate" | "plugs" | "hours" | "access"
 > & {
-  city: CityId;
+  area: AreaId;
   name: string;
+  town?: string;
   address: string;
   operator: string | null;
+  status: Status;
+  /** Month of the last check that a source gives. */
+  checked?: string;
+  sources: Link[];
+  note?: string;
+  /** On the map of its area and on the map of the country. */
   place: Place;
+  inIran: Place;
 };
 
-export type CityView = {
-  id: CityId;
+export type AreaView = {
+  id: AreaId;
   name: string;
-  area: MapArea;
+  /** One of the five cities, not a part of the country. */
+  isCity: boolean;
+  map: MapArea;
   /** Where the middle of its map is on the map of the country. */
   place: Place;
   /** How much of the country's width its map covers. */
   share: number;
   stations: StationView[];
+  /** Towns on the map of a part of the country. */
+  landmarks: { name: string; place: Place }[];
 };
 
 /** From this power on, in kW, a direct-current charger counts as fast. */
@@ -38,26 +56,61 @@ export function strongest({ plugs }: Plugs) {
   return Math.max(0, ...plugs.map(([, kw]) => kw ?? 0));
 }
 
-export function isFast({ plugs }: Plugs) {
+const isFastPlug = ([kind, kw]: Station["plugs"][number]) =>
+  !alternating.includes(kind) && (kw ?? 0) >= FAST_KW;
+
+export const isFast = ({ plugs }: Plugs) => plugs.some(isFastPlug);
+
+/** The sockets of the cars in Iran, and the plugs that go into each. */
+export const sockets = {
+  gbt: { name: "GB/T", plugs: ["gbt-dc", "gbt-ac"] },
+  ccs2: { name: "CCS2", plugs: ["ccs2"] },
+  type2: { name: "Type 2", plugs: ["type2"] },
+} satisfies Record<string, { name: string; plugs: Plug[] }>;
+
+export type SocketId = keyof typeof sockets;
+
+/** Whether one of the plugs is all that somebody asks for. */
+export function suits(
+  { plugs }: Plugs,
+  { fast, socket }: { fast: boolean; socket: SocketId | null },
+) {
+  if (!fast && !socket) return true;
+  const fitting: Plug[] | null = socket && sockets[socket].plugs;
   return plugs.some(
-    ([kind, kw]) => !alternating.includes(kind) && (kw ?? 0) >= FAST_KW,
+    (plug) =>
+      (!fast || isFastPlug(plug)) && (!fitting || fitting.includes(plug[0])),
   );
 }
+
+/** Confirmed: at least two sources list it, and none knows of a problem. */
+export type Status = "confirmed" | "reported" | Condition;
+
+export function statusOf({
+  condition,
+  openChargeMap,
+  sources,
+}: Pick<Station, "condition" | "openChargeMap" | "sources">): Status {
+  if (condition) return condition;
+  const listed = sources.length + (openChargeMap ? 1 : 0);
+  return listed >= 2 ? "confirmed" : "reported";
+}
+
+/** Not one that is still being built or has closed. */
+export const isOpen = (status: Status) =>
+  status !== "planned" && status !== "closed";
 
 /**
  * Leaves out what people write in different ways: capitals, accents, Arabic
  * forms of Persian letters, joined or separate words and the kind of digits.
  */
 function plain(text: string) {
-  return text
+  return latinDigits(text)
     .normalize("NFKD")
     .replace(/[\p{M}\u200c-\u200f]/gu, "")
     .replace(/[\u064a\u0649]/g, "\u06cc")
     .replace(/\u0643/g, "\u06a9")
     .replace(/[\u0629\u06d5]/g, "\u0647")
-    .replace(/[\u06f0-\u06f9\u0660-\u0669]/g, (digit) =>
-      String(digit.charCodeAt(0) & 15),
-    )
     .toLowerCase();
 }
 

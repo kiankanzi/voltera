@@ -15,6 +15,9 @@ export const karaj: Station[] = [
       ["ccs2", 120, 1],
     ],
     hours: [8, 24],
+    openChargeMap: 478230,
+    sources: ["evtech", "caramid", "khaneye-karaj"],
+    checked: "2026-02-17",
   },
   {
     id: "karaj-mapna-boulevard",
@@ -30,6 +33,13 @@ export const karaj: Station[] = [
       ["ccs2", 120, 1],
     ],
     hours: "always",
+    openChargeMap: 470966,
+    sources: ["becharkh", "padideh", "kian", "caramid", "khaneye-karaj"],
+    checked: "2026-02-17",
+    note: {
+      fa: "در شهر فردیس، چسبیده به کرج.",
+      en: "In Fardis, right next to Karaj.",
+    },
   },
   {
     id: "karaj-mammut",
@@ -45,6 +55,13 @@ export const karaj: Station[] = [
       ["ccs2", 120, 2],
     ],
     hours: "always",
+    openChargeMap: 478223,
+    sources: ["evtech", "caramid", "khaneye-karaj"],
+    checked: "2026-02-18",
+    note: {
+      fa: "بیرون از شهر، در شهرستان ساوجبلاغ.",
+      en: "Outside the city, in Savojbolagh County.",
+    },
   },
   {
     id: "karaj-mehrad-mall",
@@ -59,6 +76,9 @@ export const karaj: Station[] = [
       ["gbt-dc", 30, 2],
       ["ccs2", 30, 2],
     ],
+    openChargeMap: 478229,
+    sources: ["caramid", "khaneye-karaj"],
+    checked: "2026-02-17",
   },
   {
     id: "karaj-bahman-motor-torabi",
@@ -76,6 +96,9 @@ export const karaj: Station[] = [
       ["gbt-dc", 30, 1],
       ["ccs2", 30, 1],
     ],
+    openChargeMap: 478231,
+    sources: [],
+    checked: "2026-02-17",
   },
   {
     id: "karaj-orkideh-restaurant",
@@ -91,5 +114,8 @@ export const karaj: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478469,
+    sources: [],
+    checked: "2026-02-19",
   },
 ];

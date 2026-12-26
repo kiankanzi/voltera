@@ -6,9 +6,9 @@ export const en: Content = {
 
   site: {
     name: "Voltera",
-    title: "Voltera: Charge Smarter. Drive Further.",
+    title: "Voltera: EV charging stations across Iran",
     description:
-      "Seamless electric vehicle charging, made for real life. Find your next stop and get more from every journey.",
+      "{} electric car charging stations in {} Iranian cities and along the freeways, with address, power and plugs. Plan trips between cities with the charging stops you need.",
   },
 
   otherLanguage: { locale: "fa", label: "فارسی", short: "فا", href: "/" },
@@ -17,10 +17,14 @@ export const en: Content = {
     kw: "{} kW",
     kwh: "{} kWh",
     km: "{} km",
+    metres: "{} m",
     minutes: "{} min",
+    hours: "{} h",
     hoursAndMinutes: "{} h {} min",
     percent: "{}%",
   },
+
+  photoBy: "Photo: {}, {}",
 
   header: {
     skip: "Skip to content",
@@ -30,133 +34,115 @@ export const en: Content = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     links: [
-      { label: "Home", href: "#top" },
       { label: "About", href: "#about" },
       { label: "Solutions", href: "#services" },
+      { label: "Road Trips", href: "#trips" },
       { label: "Our Network", href: "#network" },
-      { label: "Plans", href: "#plans" },
+      { label: "Paying & Help", href: "#plans" },
     ],
     action: { label: "Find a Charger", href: "#network" },
   },
 
   hero: {
     title: ["Charge Smarter.", "Drive Further."],
-    text: "Seamless electric vehicle charging, made for real life. Find your next stop and get more from every journey.",
+    text: "{} charging stations in {} Iranian cities and along the freeways, on one map. Know where you will charge, and how much you will have left, before you set off.",
     action: { label: "Find a Charging Station", href: "#network" },
-    photoAlt:
-      "A white electric car plugged in to a Voltera charger beside a dark glass building",
+    trip: { label: "Plan a Trip", href: "#trips" },
     status: {
-      title: "Charging Status",
-      level: "Battery Level",
-      state: "Charging",
+      title: "{} trip",
+      level: "Battery level",
+      charging: "Charging",
+      onTheWay: "On the way",
     },
-    journey: [
-      "Find a Station",
-      "Choose a Charger",
-      "Plug In",
-      "Track Charging",
-      "Drive away",
-    ],
+    journey: ["Milad Tower, Tehran", "Mahtab", "Maral Setareh Qom", "Isfahan"],
   },
 
   about: {
     eyebrow: "Who we are",
-    title: ["Driving The Future Of", "Clean Mobility."],
-    text: "We’re making electric mobility easier with accessible charging, thoughtful technology, and a better experience at every stop.",
-    action: { label: "Discover Our Mission", href: "#why" },
-    caption: "We’re making electric mobility easier",
-    photoAlt: "A Voltera charger on a post at the edge of an empty car park",
-    points: [
-      {
-        title: "Smart charging technology",
-        text: "Plan a stop, watch the charge and pay from the same app.",
+    title: ["Iran’s Charging Stations,", "Side by Side."],
+    text: "Charging stations in Iran are spread over several networks. Voltera puts them side by side, with their power, their plugs and the date of the last check, so you know where you can charge before you set off.",
+    action: { label: "See the Station Map", href: "#network" },
+    points: {
+      stations: {
+        title: "{} stations in {} cities",
+        text: "From Tehran and Mashhad to Bukan, Lamerd and Birjand, and along the freeways from Tehran to Qom, Qom to Kashan and Qom to Garmsar.",
       },
-      {
-        title: "A growing charging network",
-        text: "More places to plug in where you already stop: at work, at the store and along the highway.",
+      certainty: {
+        title: "You know how certain each one is",
+        text: "{} stations are listed by at least two sources, with no fault reported. The others are marked “Reported”, so nothing catches you out.",
       },
-      {
-        title: "Thoughtful energy solutions",
-        text: "Charge overnight at home, or top up on the road when you need it.",
+      networks: {
+        title: "One search for every network",
+        text: "See the stations of MAPNA, Tesla Charge, XV Go and the municipalities together, not in one app each.",
       },
-      {
-        title: "Designed around your journey",
-        text: "Every step is simple, from finding a station to driving away.",
+      plugs: {
+        title: "The right plug for your car",
+        text: "See before you go whether a station has GB/T, CCS2 or Type 2. Some cars have another socket and need an adapter.",
       },
-    ],
+    },
   },
 
   services: {
     eyebrow: "Our services",
-    title: "Everything You Need for a Smarter Electric Charging Experience.",
-    more: "Learn More",
-    moreAbout: "about {}",
+    title: "Charging at Home, in Town and on the Road.",
     items: [
       {
         id: "fast",
-        title: "Fast EV Charging",
-        tag: "Charge Fast EV",
-        text: "Charge your vehicle quickly with powerful high-performance charging stations.",
-        href: "#network",
-        photoAlt: "A hand plugging a charging cable into a dark car",
+        title: "Fast Charging",
+        tag: "50 kW and more",
+        text: "{} stations in Iran have a fast charger, the strongest {}. Most electric cars sold in Iran reach 80% there in half an hour to an hour.",
+        action: { label: "See the Stations", href: "#network" },
       },
       {
         id: "home",
         title: "Home Charging",
-        tag: "Charge at Home",
-        text: "Enjoy convenient overnight charging with smart home charging solutions.",
-        href: "#how-it-works",
-        photoAlt:
-          "A white car charging from a Voltera post outside a grey building",
+        tag: "Overnight",
+        text: "A Luna GRE fills up in about 8 hours on a home charger. Plug in at night, set off in the morning.",
+        action: { label: "Work Out the Time", href: "#plans" },
       },
       {
         id: "public",
         title: "Public Charging",
-        tag: "On The Go",
-        text: "Find accessible charging stations wherever your journey takes you.",
-        href: "#network",
-        photoAlt: "A double Voltera charger in front of a parked electric car",
+        tag: "On the way",
+        text: "In city car parks, shopping centres, hotels and motorway services, each with its full address.",
+        action: { label: "Find a Station", href: "#network" },
       },
       {
         id: "app",
-        title: "Smart Charging App",
-        tag: "Charge Smarter",
-        text: "Locate stations, monitor charging, and manage payments in one place.",
-        href: "#how-it-works",
-        photoAlt:
-          "A phone showing a charge at 61 percent in the Voltera app, held next to a white car",
+        title: "Charging App",
+        tag: "All in one place",
+        text: "See the route, the charging stops and your battery level on arrival on your phone before you set off.",
+        action: { label: "See How It Works", href: "#how-it-works" },
       },
     ],
   },
 
-  why: {
-    eyebrow: "Why choose us",
-    title: ["Better Charging.", "Better Driving."],
-    text: "Discover a smarter way to power your vehicle with advanced technology, dependable performance, and effortless convenience.",
-    photoAlt:
-      "A charging plug in the side of a car, next to four charge lights",
-    reasons: [
-      {
-        id: "time",
-        title: "More time moving",
-        text: "Powerful charging helps make every stop feel shorter and every trip feel easier.",
-      },
-      {
-        id: "smart",
-        title: "Smarter by design",
-        text: "Intelligent tools make it easier to plan, monitor, and manage every charge.",
-      },
-      {
-        id: "dependable",
-        title: "Dependable day/night",
-        text: "A reliable charging experience, with access designed around your schedule.",
-      },
-      {
-        id: "footprint",
-        title: "A lighter footprint",
-        text: "A more thoughtful way to power the journeys that take us forward.",
-      },
-    ],
+  trips: {
+    eyebrow: "Road trips",
+    title: ["Tehran to {}", "in the {}"],
+    destination: "Destination",
+    car: "Car",
+    start: "Milad Tower",
+    from: "Tehran",
+    direct:
+      "You get there without a charging stop, with about {} left in the battery.",
+    withStops:
+      "You get there with {} and about {} of charging, with about {} left in the battery.",
+    stops: { one: "one stop", other: "{} stops" },
+    impossible: "Not in the {} yet.",
+    gap: "Between {} and {} we know of no working station, and that is {}.",
+    runsOut: "The battery would run out about {} before the end of it.",
+    nearlyEmpty: "The battery would be nearly empty at the end of it.",
+    noStation: "{} without a working station",
+    road: "{}, {}. Highest point about {} above the sea.",
+    chart:
+      "Height of the road from Tehran to {}, with the charging stations on the way",
+    fromTo: "{} to {}",
+    stop: "{} to {}, {}",
+    atKm: "km {}",
+    skipped: "Other stations on this road",
+    reported: "Only one source lists this station",
+    note: "Our estimate, at motorway speed and with a full battery at the start. Speed, wind, heat and load change it.",
   },
 
   how: {
@@ -165,39 +151,35 @@ export const en: Content = {
     steps: {
       find: {
         title: "Find Your Station",
-        text: "Locate the nearest available charging station using our smart mobile app.",
-        photoAlt: "A person smiling at their phone",
+        text: "Type a city or a street and see the power, plugs and status of each station.",
       },
       charge: {
         title: "Plug In & Charge",
-        text: "Connect your vehicle and start charging with a simple tap.",
-        photoAlt: "A charging plug glowing blue in a car’s charging port",
+        text: "Connect the cable. At MAPNA stations you start by scanning a QR code in the Sharinet app.",
       },
       pay: {
         title: "Pay & Drive Away",
-        text: "Complete your payment and enjoy a fully powered journey.",
-        photoAlt: "A person driving through a city at dusk",
+        text: "Pay in the app of the station’s network and carry on with your journey.",
       },
     },
   },
 
   demo: {
     clock: "9:41",
-    search: "Find a station",
-    station: "Voltera Riverside",
-    distance: "4 min away",
-    facts: ["6 free", "150 kW", "Open 24/7"],
+    search: "City, street or station",
+    distance: "{} from Vanak Square",
     charging: "Charging",
     level: "Battery level",
     timeLeft: "Time left",
     added: "Added",
-    full: "Fully charged",
-    energy: 54.6,
-    receipt: [
-      ["Time", "45 min"],
-      ["Charger", "150 kW"],
-      ["Station", "Voltera Riverside"],
-    ],
+    done: "Charging finished",
+    receipt: {
+      time: "Time",
+      charger: "Charger",
+      station: "Station",
+      car: "Car",
+    },
+    example: "Example",
     actions: {
       find: "Start route",
       charge: "Stop charging",
@@ -209,29 +191,32 @@ export const en: Content = {
   network: {
     eyebrow: "Our network",
     title: ["Power is Always", "Within Reach"],
-    search: "Search a street or station",
+    search: "Search a city, street or station",
     clearSearch: "Clear the search",
     filters: "Filters",
-    nearby: "Nearby stations",
+    nearby: "Near me",
     fast: "Fast charging",
 
     stations: { one: "{} station", other: "{} stations" },
     fastStations: { one: "{} fast station", other: "{} fast stations" },
-    inFiveCities: "{} in Iran’s five largest cities",
+    inTheCountry: "{} in {} Iranian cities and along the freeways",
     ofAtLeast: "{} with {} or more",
+    withPlug: "{} with a {} plug",
     showAll: "Show all {}",
     nearestFirst: "Nearest first",
     farAway: "The nearest station is {} away from you.",
     locating: "Asking your browser for your location",
     notLocated:
-      "Your browser didn’t share your location. Search for a street or a neighbourhood instead.",
+      "Your browser didn’t share your location. Search for a city, a street or a neighbourhood instead.",
     noResults: "No station matches that.",
     reset: "Start over",
+    regions: "Other cities and roads",
 
     map: {
       label: "Network Preview",
-      alt: "Map of Iran at night, with lit highways between its five largest cities",
+      alt: "Map of Iran at night, with lit freeways and a light for each city that has charging stations",
       cityAlt: "Street map of {} at night",
+      regionAlt: "Road map of {} at night",
       backToCountry: "Map of Iran",
       stationOnMap: "{} on the map",
       you: "You are here",
@@ -245,6 +230,33 @@ export const en: Content = {
       type2: "Type 2",
       "gbt-ac": "GB/T AC",
     },
+    status: {
+      confirmed: {
+        name: "Confirmed",
+        meaning: "At least two sources list it.",
+      },
+      reported: {
+        name: "Reported",
+        meaning: "Only one source lists it. Make sure before you go.",
+      },
+      partly: {
+        name: "Partly working",
+        meaning: "Some of its chargers are reported not to work.",
+      },
+      fault: {
+        name: "Fault reported",
+        meaning: "Its charger is reported to be broken.",
+      },
+      planned: {
+        name: "Not open yet",
+        meaning: "It has only been announced.",
+      },
+      closed: {
+        name: "Out of service",
+        meaning: "It no longer works.",
+      },
+    },
+    orMore: "{} or more",
     details: {
       plugs: "Chargers",
       plugCount: { one: "{} plug", other: "{} plugs" },
@@ -257,8 +269,12 @@ export const en: Content = {
       access: "Access",
       customers: "Guests and customers only",
       privateCars: "Private cars only",
+      status: "Status",
+      checked: "Last checked: {}",
+      sources: "Sources",
       approximate: "Its place on the map is approximate.",
-      directions: "Directions",
+      directionsWith: "Open in {}",
+      maps: { google: "Google Maps", balad: "Balad" },
       newTab: "opens in a new tab",
     },
 
@@ -266,11 +282,11 @@ export const en: Content = {
   },
 
   plans: {
-    eyebrow: "Charging plans",
+    eyebrow: "Charging and paying",
     title: ["Flexible Charging", "for Every Driver."],
     flexible: {
       name: "Flexible",
-      text: "A reliable charging experience, with access designed around your schedule.",
+      text: "Choose your car and see how long each stop takes.",
       features: [
         "No monthly subscription",
         "Pay for what you use",
@@ -278,91 +294,93 @@ export const en: Content = {
       ],
       action: { label: "Explore The Network", href: "#network" },
     },
-    premium: {
-      name: "Premium",
-      text: "Priority access and deeper insights for drivers who charge often.",
-      features: [
-        "Exclusive charging benefits",
-        "Priority station access",
-        "Detailed charging insights",
-      ],
-      action: { label: "Explore Membership", href: "#stay-connected" },
+    support: {
+      title: "Paying and Help",
+      payment: {
+        title: "Paying with Sharinet",
+        text: "At {} MAPNA stations you use the Sharinet app: buy credit, reserve a charger and start charging with its QR code.",
+        others:
+          "Other networks have their own way to pay, so ask before you go.",
+        action: {
+          label: "Sharinet on Cafe Bazaar",
+          href: "https://cafebazaar.ir/app/com.emapna.chargerApplication",
+        },
+      },
+      road: {
+        title: "Numbers for the road",
+        numbers: [
+          { number: "141", label: "Road conditions" },
+          { number: "110", label: "Police" },
+          { number: "115", label: "Ambulance" },
+          { number: "112", label: "Red Crescent rescue" },
+          { number: "125", label: "Fire brigade" },
+        ],
+      },
     },
   },
 
   calculator: {
-    battery: "Battery size, kWh",
+    car: "Car",
+    battery: "{} battery",
+    range: "stated range {}",
     charger: "Charger",
     chargers: [
-      { label: "Public", kw: 50 },
-      { label: "Fast", kw: 150 },
+      { label: "Home", kw: 7 },
+      { label: "Public", kw: 30 },
+      { label: "Fast", kw: 60 },
+      { label: "High power", kw: 120 },
     ],
     from: "Battery now",
     to: "Charge to",
     time: "Time",
     energy: "Energy",
-    note: "An estimate. Charging slows down above 80%, and every car is different.",
+    reach: "Enough on the motorway for",
+    about: "about {}",
+    note: "An estimate. Fast charging slows down above 80%, and every car is different.",
   },
 
   closing: {
-    eyebrow: "The future is electric",
+    eyebrow: "{} from Tehran",
     title: ["Ready to Power Your", "Next Journey?"],
-    text: "Join the electric revolution with smarter, faster, and more convenient charging solutions. Your next journey starts with a single charge.",
-    photoAlt: "A compact grey car charging from a Voltera post beside a hedge",
+    text: "In an {}, {} is enough to get from Milad Tower to Khaju Bridge. Now try your own car and destination.",
     primary: { label: "Find Your Charger", href: "#network" },
-    secondary: { label: "Get Started Today", href: "#plans" },
+    secondary: { label: "Plan a Trip", href: "#trips" },
   },
 
   footer: {
-    groups: [
-      {
-        title: "Explore",
-        links: [
-          { label: "Our Services", href: "#services" },
-          { label: "Charging Network", href: "#network" },
-          { label: "Home Charging", href: "#home-charging" },
-          { label: "Plans", href: "#plans" },
-          { label: "Locations", href: "#network" },
-        ],
-      },
-      {
-        title: "Company",
-        links: [
-          { label: "About Us", href: "#about" },
-          { label: "Our Story", href: null },
-          { label: "Careers", href: null },
-          { label: "Sustainability", href: null },
-          { label: "Contact", href: null },
-        ],
-      },
-      {
-        title: "Support",
-        links: [
-          { label: "Help Center", href: null },
-          { label: "FAQs", href: null },
-          { label: "Support Center", href: null },
-          { label: "Privacy Policy", href: null },
-          { label: "Terms & Conditions", href: null },
-        ],
-      },
-    ],
-    newsletter: {
+    stations: "Stations",
+    trips: "Trips",
+    tripTo: "Tehran to {}",
+    help: {
+      title: "Help",
+      links: [
+        { label: "How charging works", href: "#how-it-works" },
+        { label: "Charging at home", href: "#home-charging" },
+        { label: "Work out the time", href: "#plans" },
+        { label: "Paying with Sharinet", href: "#payment" },
+        { label: "Numbers for the road", href: "#road-numbers" },
+        { label: "About Voltera", href: "#about" },
+      ],
+    },
+    updates: {
       title: "Stay Charged. Stay Connected.",
-      label: "Email Address",
-      submit: "Send my email address",
-      missing: "Enter your email address first",
-      invalid: "That doesn’t look like an email address, like name@example.com",
+      label: "Mobile number, for news of new stations",
+      placeholder: "0912 000 0000",
+      submit: "Send my mobile number",
+      missing: "Enter your mobile number first",
+      invalid: "Iranian mobile numbers start with 09 and have 11 digits",
       notConnected: "Sign-up isn’t connected yet, so nothing was sent",
     },
     socials: [
-      { id: "facebook", label: "Facebook", href: null },
       { id: "instagram", label: "Instagram", href: null },
-      { id: "x", label: "X", href: null },
-      { id: "youtube", label: "YouTube", href: null },
+      { id: "telegram", label: "Telegram", href: null },
+      { id: "aparat", label: "Aparat", href: null },
+      { id: "linkedin", label: "LinkedIn", href: null },
     ],
-    location: "New York, USA",
+    location: "Tehran, Iran",
     copyright: "© 2026 Voltera. All Rights Reserved",
-    phone: { label: "+1 (123) 456-7890", href: "tel:+11234567890" },
+    phone: "+98 21 0000 0000",
+    example: "sample number",
   },
 
   notFound: {

@@ -1,13 +1,31 @@
-import photo from "@/assets/photos/about.jpg";
 import { Eyebrow } from "@/components/eyebrow";
 import { Photo } from "@/components/photo";
+import { PhotoPlace } from "@/components/photo-place";
 import { PillLink } from "@/components/pill-link";
 import { Scene } from "@/components/scene";
+import { photos } from "@/content/photos";
+import { facts } from "@/content/stations";
 import type { Content } from "@/content/types";
+import { fill, formatNumber } from "@/lib/format";
 
 export function About({ content }: { content: Content }) {
-  const { about } = content;
+  const { about, locale } = content;
   const words = about.text.split(" ");
+  const photo = photos.tehranExpressway;
+  const number = (value: number) => formatNumber(value, locale);
+  const { stations, certainty, networks, plugs } = about.points;
+  const points = [
+    {
+      title: fill(stations.title, number(facts.stations), number(facts.towns)),
+      text: stations.text,
+    },
+    {
+      title: certainty.title,
+      text: fill(certainty.text, number(facts.confirmed)),
+    },
+    networks,
+    plugs,
+  ];
 
   return (
     <section id="about" className="sheet full-screen">
@@ -54,14 +72,14 @@ export function About({ content }: { content: Content }) {
           <figure className="about-photo self-start md:sticky md:top-28 md:col-span-5">
             <div className="aspect-4/3 overflow-clip rounded-3xl md:aspect-auto md:h-[min(40rem,100svh-13rem)]">
               <Photo
-                src={photo}
-                alt={about.photoAlt}
-                sizes="(width < 48rem) 100vw, (width < 64rem) 80vw, 44vw"
+                src={photo.src}
+                alt={photo.alt[locale]}
+                sizes="(width < 48rem) 100vw, 640px"
                 className="size-full object-cover"
               />
             </div>
-            <figcaption className="type-body mt-4 text-black/70">
-              {about.caption}
+            <figcaption className="mt-4 text-black/70">
+              <PhotoPlace photo={photo} content={content} />
             </figcaption>
           </figure>
 
@@ -69,7 +87,7 @@ export function About({ content }: { content: Content }) {
             <span aria-hidden="true" className="points-line" />
             <span aria-hidden="true" className="points-line points-current" />
             <ul className="space-y-14 lg:space-y-[14svh]">
-              {about.points.map((point) => (
+              {points.map((point) => (
                 <Scene as="li" key={point.title} className="point">
                   <h3 className="text-[1.625rem] leading-[1.15] font-medium tracking-[-0.03em] text-balance lg:text-[2.5rem] fa:text-[1.5rem] fa:leading-[1.45] fa:lg:text-[2.125rem]">
                     {point.title}

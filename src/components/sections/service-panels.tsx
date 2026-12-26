@@ -1,22 +1,19 @@
 "use client";
 
-import type { StaticImageData } from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { ArrowHook } from "@/components/icons";
-import { Photo } from "@/components/photo";
 import type { Content, ServiceId } from "@/content/types";
-import { fill } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
-/** `focus` is what a closed panel looks at, as a share of the open one. */
-const views: Record<
-  ServiceId,
-  { focus: [x: number, y: number]; position: string }
-> = {
-  fast: { focus: [0.56, 0.42], position: "50% 40%" },
-  home: { focus: [0.59, 0.34], position: "50% 22%" },
-  public: { focus: [0.5, 0.5], position: "50% 42%" },
-  app: { focus: [0.47, 0.4], position: "50% 30%" },
+export type Panel = Content["services"]["items"][number] & {
+  picture: ReactNode;
+  /** Where its photo was taken. */
+  place: ReactNode;
+  /** Its picture leaves one half free for the text. */
+  half: boolean;
+  /** What the closed panel looks at, as a share of the open one. */
+  focus: [x: number, y: number];
 };
 
 const HOVER_DELAY_MS = 90;
@@ -27,32 +24,25 @@ const panelId = (id: ServiceId) => `${id}-charging`;
  * Opens by click, tap or keyboard, by resting the mouse on a panel, and by a
  * link to it from elsewhere on the page.
  */
-export function ServicePanels({
-  text,
-  photos,
-}: {
-  text: Content["services"];
-  photos: Record<ServiceId, StaticImageData>;
-}) {
+export function ServicePanels({ panels }: { panels: Panel[] }) {
   const [open, setOpen] = useState(0);
   const hover = useRef<number>(undefined);
 
   useEffect(() => {
     function openLinked() {
       const hash = window.location.hash.slice(1);
-      const linked = text.items.findIndex(({ id }) => panelId(id) === hash);
+      const linked = panels.findIndex(({ id }) => panelId(id) === hash);
       if (linked >= 0) setOpen(linked);
     }
 
     openLinked();
     window.addEventListener("hashchange", openLinked);
     return () => window.removeEventListener("hashchange", openLinked);
-  }, [text]);
+  }, [panels]);
 
   return (
     <ul className="panels mt-10 lg:mt-16">
-      {text.items.map((service, index) => {
-        const { focus, position } = views[service.id];
+      {panels.map((service, index) => {
         const isOpen = index === open;
         const bodyId = `service-${service.id}`;
 
@@ -68,27 +58,26 @@ export function ServicePanels({
                 "--i": index,
                 "--after": index > open ? 1 : 0,
                 "--is-open": isOpen ? 1 : 0,
-                "--focus-x": focus[0],
-                "--focus-y": focus[1],
+                "--focus-x": service.focus[0],
+                "--focus-y": service.focus[1],
               } as React.CSSProperties
             }
-            onPointerEnter={(event) => {
-              if (event.pointerType !== "mouse") return;
-              hover.current = window.setTimeout(
-                () => setOpen(index),
-                HOVER_DELAY_MS,
-              );
+            onPointerMove={(event) => {
+              if (event.pointerType !== "mouse" || isOpen || hover.current)
+                return;
+              // The page may have moved under a mouse that rests.
+              if (!event.movementX && !event.movementY) return;
+              hover.current = window.setTimeout(() => {
+                hover.current = undefined;
+                setOpen(index);
+              }, HOVER_DELAY_MS);
             }}
-            onPointerLeave={() => window.clearTimeout(hover.current)}
+            onPointerLeave={() => {
+              window.clearTimeout(hover.current);
+              hover.current = undefined;
+            }}
           >
-            <Photo
-              src={photos[service.id]}
-              alt={service.photoAlt}
-              fill
-              sizes="(width < 64rem) 94vw, (width < 90rem) 66vw, 920px"
-              className="panel-photo object-cover"
-              style={{ objectPosition: position }}
-            />
+            <div className="panel-photo">{service.picture}</div>
             <div aria-hidden="true" className="panel-shade" />
             <div aria-hidden="true" className="panel-dim" />
 
@@ -114,8 +103,14 @@ export function ServicePanels({
 
             <div
               id={bodyId}
-              className="panel-body pointer-events-none absolute inset-0 flex flex-col justify-end gap-x-10 p-5 lg:p-9 xl:flex-row xl:items-end xl:justify-between"
+              className={cn(
+                "panel-body pointer-events-none absolute inset-0 flex flex-col justify-end gap-x-10 p-5 lg:p-9",
+                !service.half && "xl:flex-row xl:items-end xl:justify-between",
+              )}
             >
+              <div className="absolute start-5 end-5 top-5 text-white/85 lg:start-9 lg:end-9 lg:top-8">
+                {service.place}
+              </div>
               <div>
                 <p className="text-base leading-5 font-medium tracking-tight">
                   {`{ ${service.tag} }`}
@@ -126,23 +121,27 @@ export function ServicePanels({
                 >
                   {service.title}
                 </p>
-                <p className="type-body mt-3 max-w-[24rem] text-white/85 lg:mt-4 lg:text-lg lg:leading-6.5">
+                <p
+                  className={cn(
+                    "type-body mt-3 max-w-[24rem] text-white/85 lg:mt-4 lg:text-lg lg:leading-6.5",
+                    service.half && "xl:max-w-[19rem]",
+                  )}
+                >
                   {service.text}
                 </p>
               </div>
               <a
-                href={service.href}
-                className="group pointer-events-auto mt-6 inline-flex shrink-0 items-center gap-3.5 self-start rounded-full pe-2 xl:mt-0 xl:self-end"
+                href={service.action.href}
+                className={cn(
+                  "group pointer-events-auto mt-6 inline-flex shrink-0 items-center gap-3.5 self-start rounded-full pe-2",
+                  !service.half && "xl:mt-0 xl:self-end",
+                )}
               >
                 <span className="grid size-12 place-items-center rounded-full bg-white text-black transition-colors duration-300 group-hover:bg-volt">
                   <ArrowHook className="size-4.5" />
                 </span>
                 <span className="text-lg font-medium tracking-tight underline decoration-1 underline-offset-4 lg:text-xl">
-                  {text.more}
-                  <span className="sr-only">
-                    {" "}
-                    {fill(text.moreAbout, service.title)}
-                  </span>
+                  {service.action.label}
                 </span>
               </a>
             </div>

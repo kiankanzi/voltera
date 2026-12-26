@@ -13,7 +13,9 @@ function columnOf(entry: HTMLElement) {
 function visiblePart(entry: HTMLElement) {
   const { column, scrolls } = columnOf(entry);
   const { top, bottom } = column.getBoundingClientRect();
-  if (scrolls) return { top, bottom: bottom - 32 };
+  if (scrolls) {
+    return { top, bottom: Math.min(bottom - 32, window.innerHeight - 16) };
+  }
 
   const map = column.parentElement!.querySelector<HTMLElement>("[data-map]")!;
   const covered = getComputedStyle(map).position === "sticky";
@@ -57,9 +59,9 @@ export function afterJump(scroll: () => void) {
   requestAnimationFrame(() => requestAnimationFrame(scroll));
 }
 
-/** The name of a city may stay in sight above its stations. */
+/** The name of an area may stay in sight above its stations. */
 function headingAbove(entry: HTMLElement) {
-  const heading = entry.closest("[data-city]")?.querySelector("h3");
+  const heading = entry.closest("[data-area]")?.querySelector("h3");
   if (!heading || heading.contains(entry)) return 0;
   const stays = getComputedStyle(heading).position === "sticky";
   return stays ? heading.offsetHeight : 0;

@@ -1,4 +1,5 @@
 import { BoltSolid } from "@/components/icons";
+import { arrive, car, stops } from "@/content/example";
 import type { Content } from "@/content/types";
 import { fill, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -42,7 +43,20 @@ const hatches = HATCHES.map((length, index) => {
   };
 });
 
-/** The glass card above the charger: a dial that fills to 61% on load. */
+const [stop] = stops;
+const levels = {
+  /** Still plugged in as the page opens, full before the car leaves. */
+  start: 92,
+  full: 100,
+  arrive: Math.round(stop.arrive),
+  leave: Math.round(stop.leave),
+  end: Math.round(arrive),
+};
+
+/**
+ * The glass card in the sky: the battery of a car on the way from Tehran to
+ * Isfahan. It fills on load and follows the trip as the page scrolls.
+ */
 export function ChargingStatus({
   content,
   className,
@@ -51,11 +65,22 @@ export function ChargingStatus({
   className?: string;
 }) {
   const { locale, units, hero } = content;
+  const { status, journey } = hero;
+  const percent = (level: number) =>
+    fill(units.percent, formatNumber(level, locale));
 
   return (
     <div
+      style={
+        {
+          "--level-start": levels.start,
+          "--level-arrive": levels.arrive,
+          "--level-leave": levels.leave,
+          "--level-end": levels.end,
+        } as React.CSSProperties
+      }
       className={cn(
-        "relative aspect-240/280 overflow-hidden rounded-3xl text-white backdrop-blur-xl",
+        "@container relative aspect-240/280 overflow-hidden rounded-3xl border border-white/12 text-white backdrop-blur-xl",
         "bg-[linear-gradient(100deg,transparent_35%,rgb(8_32_54/0.3)),linear-gradient(to_bottom,#233c48ee,#2c4854ee_22%,#36505dee_48%,#445a64ee_74%,#4e6167ee)]",
         className,
       )}
@@ -109,19 +134,35 @@ export function ChargingStatus({
       <BoltSolid className="absolute end-[8.54%] top-[7.32%] w-[7.92%]" />
 
       <p className="absolute start-[6.67%] top-[7.15%] text-[0.8125rem] leading-5 font-medium tracking-tight md:text-[0.9375rem] xl:text-base">
-        {hero.status.title}
+        {fill(status.title, car.name[locale])}
       </p>
-      <p className="absolute top-[51.6%] left-1/2 -translate-1/2 text-base leading-none tracking-[-0.04em] md:text-lg">
-        <span className="sr-only">
-          {fill(units.percent, formatNumber(61, locale))}
-        </span>
-        <span aria-hidden="true" className="charge-value hero-level" />
+      <ul className="sr-only">
+        <li>{`${journey[0]}: ${percent(levels.full)}`}</li>
+        <li>
+          {`${journey[2]}: ${fill(content.trips.fromTo, percent(levels.arrive), percent(levels.leave))}`}
+        </li>
+        <li>{`${journey[3]}: ${percent(levels.end)}`}</li>
+      </ul>
+      <p
+        aria-hidden="true"
+        className="absolute top-[51.6%] left-1/2 -translate-1/2 text-base leading-none tracking-[-0.04em] md:text-lg"
+      >
+        <span className="charge-value hero-level" />
       </p>
-      <div className="absolute inset-x-[6.67%] bottom-[5%] flex items-center justify-between text-[0.6875rem] leading-5 tracking-tight whitespace-nowrap md:text-[0.8125rem] xl:text-sm">
-        <p>{hero.status.level}</p>
-        <p className="flex items-center gap-1.25">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-volt" />
-          {hero.status.state}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-[6.67%] bottom-[5%] flex items-center justify-between text-[0.6875rem] leading-5 tracking-tight whitespace-nowrap md:text-[min(0.8125rem,7.3cqi)] xl:text-[min(0.875rem,7.3cqi)]"
+      >
+        <p>{status.level}</p>
+        <p className="grid justify-items-end">
+          <span className="hero-charging flex items-center gap-1.25">
+            <span className="size-1.5 rounded-full bg-volt" />
+            {status.charging}
+          </span>
+          <span className="hero-driving flex items-center gap-1.25">
+            <span className="size-1.5 rounded-full border border-current" />
+            {status.onTheWay}
+          </span>
         </p>
       </div>
     </div>

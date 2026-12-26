@@ -39,13 +39,20 @@ let lastTime = 0;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-/** Where the pinned stretch of a scene starts and how long it is, in pixels. */
+/**
+ * Where the pinned stretch of a scene starts and how long it is, in pixels. A
+ * stage that is taller than the screen is pinned only once its end is in view.
+ */
 function pinRange(element: HTMLElement, { stage, covered }: TrackOptions) {
-  const stageHeight = stage?.offsetHeight ?? 0;
-  const cover = covered ? stageHeight : 0;
+  if (!stage) return { start: 0, cover: 0, length: 0 };
+
+  const height = stage.offsetHeight;
+  const start = -parseFloat(getComputedStyle(stage).top) || 0;
+  const cover = covered ? height - start : 0;
   return {
+    start,
     cover,
-    length: stage ? Math.max(0, element.offsetHeight - stageHeight - cover) : 0,
+    length: Math.max(0, element.offsetHeight - height - cover),
   };
 }
 
@@ -53,13 +60,14 @@ function measure(item: Tracked) {
   const { top, bottom } = item.element.getBoundingClientRect();
   const screen = window.innerHeight;
   const pageEnd = document.documentElement.scrollHeight - window.scrollY;
-  const { cover, length } = pinRange(item.element, item.options);
+  const { start, cover, length } = pinRange(item.element, item.options);
+  const pinned = -top - start;
 
   item.goal = {
     enter: clamp((screen - top) / Math.min(screen, pageEnd - top)),
-    pin: length ? clamp(-top / length) : 0,
+    pin: length ? clamp(pinned / length) : 0,
     leave: cover
-      ? clamp((-top - length) / cover)
+      ? clamp((pinned - length) / cover)
       : clamp((screen - bottom) / screen),
   };
 }
@@ -102,7 +110,8 @@ function tick(time: number) {
   frame = moving ? requestAnimationFrame(tick) : 0;
 }
 
-function wake() {
+/** Measures all scenes again, for example after one has changed its height. */
+export function wake() {
   if (frame) return;
   lastTime = performance.now();
   frame = requestAnimationFrame(tick);
@@ -159,12 +168,13 @@ export function uncover(control: Element, next: Element | null) {
   }
 }
 
-/** Scrolls to a point of a scene's pinned stretch, 0 to 1. */
+/** Scrolls to a point of a scene's pinned stretch, 0 to 1. 0 is its very top. */
 export function scrollToPin(
   element: HTMLElement,
   options: TrackOptions,
   pin: number,
 ) {
   const top = element.getBoundingClientRect().top + window.scrollY;
-  window.scrollTo({ top: top + pinRange(element, options).length * pin });
+  const { start, length } = pinRange(element, options);
+  window.scrollTo({ top: pin ? top + start + length * pin : top });
 }

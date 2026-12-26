@@ -12,6 +12,9 @@ export const shiraz: Station[] = [
     operator: "mapna",
     plugs: [["gbt-dc", 120, 2]],
     hours: [6, 21],
+    openChargeMap: 478331,
+    sources: ["evtech", "becharkh", "padideh", "caramid", "khaneye-fars"],
+    checked: "2026-02-20",
   },
   {
     id: "shiraz-maali-abad",
@@ -27,6 +30,14 @@ export const shiraz: Station[] = [
       ["ccs2", 60, 1],
     ],
     hours: "always",
+    condition: "partly",
+    openChargeMap: 477304,
+    sources: ["evtech", "becharkh", "padideh", "caramid", "khaneye-fars"],
+    checked: "2026-02-18",
+    note: {
+      fa: "کارآمید در آبان ۱۴۰۴ نوشت که یکی از دو شارژر آن خارج از سرویس است.",
+      en: "In November 2025 Caramid wrote that one of its two chargers was out of service.",
+    },
   },
   {
     id: "shiraz-hedayat-car-park",
@@ -42,6 +53,9 @@ export const shiraz: Station[] = [
       ["ccs2", 30, 1],
       ["gbt-ac", 7, 2],
     ],
+    openChargeMap: 478479,
+    sources: ["becharkh", "padideh", "caramid", "mapna-18472", "khaneye-fars"],
+    checked: "2026-02-19",
   },
   {
     id: "shiraz-nebka-2620-mohammadi",
@@ -56,6 +70,9 @@ export const shiraz: Station[] = [
       ["gbt-dc", 30, 1],
       ["ccs2", 30, 1],
     ],
+    openChargeMap: 478477,
+    sources: ["evtech", "becharkh", "padideh"],
+    checked: "2026-02-19",
   },
   {
     id: "shiraz-bahman-motor-mohammadi",
@@ -73,6 +90,9 @@ export const shiraz: Station[] = [
       ["gbt-dc", 30, 1],
       ["ccs2", 30, 1],
     ],
+    openChargeMap: 478482,
+    sources: [],
+    checked: "2026-02-23",
   },
   {
     id: "shiraz-bein-ol-haramein-car-park",
@@ -84,6 +104,9 @@ export const shiraz: Station[] = [
     at: [29.60776, 52.54249],
     operator: "mapna",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478481,
+    sources: ["becharkh", "padideh", "caramid", "mapna-18472", "khaneye-fars"],
+    checked: "2026-02-19",
   },
   {
     id: "shiraz-azin-car-park",
@@ -95,6 +118,9 @@ export const shiraz: Station[] = [
     at: [29.61587, 52.53684],
     operator: "mapna",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478480,
+    sources: ["becharkh", "padideh", "caramid", "mapna-18472", "khaneye-fars"],
+    checked: "2026-02-19",
   },
   {
     id: "shiraz-neshat-car-park",
@@ -106,6 +132,9 @@ export const shiraz: Station[] = [
     at: [29.62996, 52.524741],
     operator: "mapna",
     plugs: [["gbt-ac", 7, 4]],
+    openChargeMap: 478478,
+    sources: ["becharkh", "padideh", "caramid", "mapna-18472", "khaneye-fars"],
+    checked: "2026-02-19",
   },
   {
     id: "shiraz-elysee-hotel",
@@ -118,6 +147,9 @@ export const shiraz: Station[] = [
     operator: "mapna",
     plugs: [["gbt-ac", 7, 1]],
     access: "customers",
+    openChargeMap: 478476,
+    sources: ["evtech", "becharkh"],
+    checked: "2026-02-19",
   },
   {
     id: "shiraz-sina-electric",
@@ -130,6 +162,7 @@ export const shiraz: Station[] = [
     approximate: true,
     operator: null,
     plugs: [],
+    sources: ["mvm"],
   },
   {
     id: "shiraz-iran-khodro-dehqanzadeh",
@@ -145,5 +178,6 @@ export const shiraz: Station[] = [
     approximate: true,
     operator: null,
     plugs: [],
+    sources: ["mvm"],
   },
 ];

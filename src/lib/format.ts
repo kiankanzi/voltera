@@ -18,11 +18,25 @@ export function formatNumber(
   return numberFormat(locale, options).format(value);
 }
 
+/** The month of a date such as 2026-02-18, in Persian by the Iranian calendar. */
+export function formatMonth(date: string, locale: Locale) {
+  const calendar = locale === "fa" ? "fa-IR-u-ca-persian" : "en-US";
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(calendar, { ...options, timeZone: "UTC" }).format(
+      new Date(date),
+    );
+  // Asked for both at once, the Persian year would come first.
+  return `${part({ month: "long" })} ${part({ year: "numeric" })}`;
+}
+
 /** Puts the values where a text has `{}`. */
 export function fill(text: string, ...values: string[]) {
   let next = 0;
   return text.replaceAll("{}", () => values[next++]);
 }
+
+/** Between the parts of a list. */
+export const comma: Record<Locale, string> = { fa: "، ", en: ", " };
 
 export function formatCount(count: number, texts: Counted, locale: Locale) {
   return fill(

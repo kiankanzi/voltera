@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
+import { facts } from "@/content/stations";
 import type { Content } from "@/content/types";
+import { fill, formatNumber } from "@/lib/format";
 
 /** Used for absolute links in social previews. */
 const siteUrl =
@@ -13,7 +15,12 @@ const paths = { fa: "/", en: "/en" };
 const regions = { fa: "fa_IR", en: "en_US" };
 
 export function metadataFor({ locale, site, otherLanguage }: Content) {
-  const { name, title, description } = site;
+  const { name, title } = site;
+  const description = fill(
+    site.description,
+    formatNumber(facts.stations, locale),
+    formatNumber(facts.towns, locale),
+  );
 
   return {
     metadataBase: new URL(siteUrl),

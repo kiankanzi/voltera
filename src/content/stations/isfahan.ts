@@ -14,6 +14,9 @@ export const isfahan: Station[] = [
       ["gbt-dc", 120, 1],
       ["ccs2", 120, 1],
     ],
+    openChargeMap: 477299,
+    sources: ["evtech", "becharkh", "padideh", "caramid", "khaneye-isfahan"],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-sepahan-shahr",
@@ -28,6 +31,9 @@ export const isfahan: Station[] = [
       ["gbt-dc", 120, 1],
       ["ccs2", 120, 1],
     ],
+    openChargeMap: 478202,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-taxi-organization",
@@ -39,6 +45,9 @@ export const isfahan: Station[] = [
     at: [32.690891, 51.740169],
     operator: "mapna",
     plugs: [["gbt-dc", 120, 4]],
+    openChargeMap: 478209,
+    sources: ["evtech", "caramid", "khaneye-isfahan"],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-ghadir-garden",
@@ -50,6 +59,9 @@ export const isfahan: Station[] = [
     at: [32.641195, 51.71207],
     operator: "mapna",
     plugs: [["gbt-dc", 120, 2]],
+    openChargeMap: 478210,
+    sources: ["evtech", "caramid", "khaneye-isfahan"],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-abshar-2",
@@ -61,6 +73,9 @@ export const isfahan: Station[] = [
     at: [32.634354, 51.700927],
     operator: "mapna",
     plugs: [["gbt-dc", 120, 2]],
+    openChargeMap: 478211,
+    sources: ["evtech", "caramid", "khaneye-isfahan"],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-abshar-3",
@@ -75,6 +90,9 @@ export const isfahan: Station[] = [
       ["gbt-dc", 120, 1],
       ["ccs2", 120, 1],
     ],
+    openChargeMap: 478212,
+    sources: ["evtech", "caramid", "khaneye-isfahan"],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-zamzam-park",
@@ -89,6 +107,9 @@ export const isfahan: Station[] = [
       ["gbt-dc", 120, 1],
       ["ccs2", 120, 1],
     ],
+    openChargeMap: 478213,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-mehr-park",
@@ -100,6 +121,9 @@ export const isfahan: Station[] = [
     at: [32.647424, 51.573945],
     operator: "mapna",
     plugs: [["gbt-dc", 120, 2]],
+    openChargeMap: 478215,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-fadak-garden",
@@ -111,6 +135,9 @@ export const isfahan: Station[] = [
     at: [32.733286, 51.686147],
     operator: "mapna",
     plugs: [["gbt-dc", 120, 2]],
+    openChargeMap: 478216,
+    sources: ["evtech"],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-soffeh",
@@ -122,6 +149,9 @@ export const isfahan: Station[] = [
     at: [32.590928, 51.656398],
     operator: "tesla",
     plugs: [["gbt-dc", 120, 4]],
+    openChargeMap: 478406,
+    sources: ["osm"],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-kowsar-park",
@@ -133,6 +163,9 @@ export const isfahan: Station[] = [
     at: [32.65183, 51.74555],
     operator: "mapna",
     plugs: [["gbt-dc", 120, 2]],
+    openChargeMap: 478978,
+    sources: [],
+    checked: "2026-02-26",
   },
   {
     id: "isfahan-behesht-park",
@@ -144,6 +177,7 @@ export const isfahan: Station[] = [
     at: [32.703573, 51.671007],
     operator: "isfahan",
     plugs: [["dc", 120, 2]],
+    sources: ["imna-988478"],
   },
   {
     id: "isfahan-bagh-e-golha",
@@ -155,6 +189,8 @@ export const isfahan: Station[] = [
     at: [32.640541, 51.692079],
     operator: "mapna",
     plugs: [["dc", 120, null]],
+    sources: ["imna-749294", "osm", "becharkh", "evtech"],
+    checked: "2026-07-25",
   },
   {
     id: "isfahan-milad-noor",
@@ -169,6 +205,9 @@ export const isfahan: Station[] = [
       ["gbt-dc", 60, 2],
       ["ccs2", 60, 2],
     ],
+    openChargeMap: 478208,
+    sources: ["evtech", "caramid", "khaneye-isfahan"],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-bahman-motor-karimi",
@@ -186,6 +225,9 @@ export const isfahan: Station[] = [
       ["gbt-dc", 30, 1],
       ["ccs2", 30, 1],
     ],
+    openChargeMap: 478218,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-parsian-kowsar-hotel",
@@ -202,6 +244,9 @@ export const isfahan: Station[] = [
       ["gbt-ac", 7, 1],
     ],
     access: "customers",
+    openChargeMap: 478447,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-ordibehesht-car-park",
@@ -213,6 +258,9 @@ export const isfahan: Station[] = [
     at: [32.658394, 51.654852],
     operator: "mapna",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478219,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-meydan-car-park",
@@ -227,6 +275,9 @@ export const isfahan: Station[] = [
       ["type2", 7, 1],
       ["gbt-ac", 7, 2],
     ],
+    openChargeMap: 478220,
+    sources: ["evtech", "becharkh", "padideh"],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-farshadi-car-park",
@@ -238,6 +289,9 @@ export const isfahan: Station[] = [
     at: [32.651562, 51.676434],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478319,
+    sources: [],
+    checked: "2026-02-17",
   },
   {
     id: "isfahan-haftom-e-moharram-car-park",
@@ -249,6 +303,9 @@ export const isfahan: Station[] = [
     at: [32.66664, 51.650983],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478407,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-chamran-car-park-1",
@@ -260,6 +317,9 @@ export const isfahan: Station[] = [
     at: [32.693716, 51.676428],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478408,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-chamran-car-park-2",
@@ -271,6 +331,9 @@ export const isfahan: Station[] = [
     at: [32.693888, 51.678291],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478444,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-khorasani-car-park",
@@ -282,6 +345,9 @@ export const isfahan: Station[] = [
     at: [32.651474, 51.673033],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478409,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-bagh-e-goldasteh-car-park",
@@ -293,6 +359,9 @@ export const isfahan: Station[] = [
     at: [32.649438, 51.671163],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478411,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-khajeh-nezam-ol-molk-car-park",
@@ -307,6 +376,9 @@ export const isfahan: Station[] = [
     at: [32.662265, 51.693997],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478412,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "isfahan-khaqani-car-park",
@@ -318,6 +390,9 @@ export const isfahan: Station[] = [
     at: [32.633853, 51.651514],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478432,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-nikbakht-car-park",
@@ -329,6 +404,9 @@ export const isfahan: Station[] = [
     at: [32.627618, 51.66884],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478433,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-hasht-behesht-car-park",
@@ -340,6 +418,9 @@ export const isfahan: Station[] = [
     at: [32.651264, 51.698022],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478434,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-jolfa-car-park",
@@ -351,6 +432,9 @@ export const isfahan: Station[] = [
     at: [32.634485, 51.65529],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478435,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-sajjad-car-park",
@@ -362,6 +446,9 @@ export const isfahan: Station[] = [
     at: [32.62974, 51.69299],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478436,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-tohid-multi-storey-car-park",
@@ -373,6 +460,9 @@ export const isfahan: Station[] = [
     at: [32.631439, 51.658949],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478438,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-tohid-underground-car-park",
@@ -384,6 +474,9 @@ export const isfahan: Station[] = [
     at: [32.637219, 51.658714],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478439,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-jahan-nama-car-park",
@@ -395,6 +488,9 @@ export const isfahan: Station[] = [
     at: [32.658208, 51.668172],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478440,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-sheikh-bahaei-car-park",
@@ -406,6 +502,9 @@ export const isfahan: Station[] = [
     at: [32.652488, 51.667523],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478441,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-lahore-car-park",
@@ -417,6 +516,9 @@ export const isfahan: Station[] = [
     at: [32.661478, 51.709218],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478442,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-taleghani-car-park",
@@ -428,6 +530,9 @@ export const isfahan: Station[] = [
     at: [32.65687, 51.6679],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478443,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-hakim-car-park",
@@ -439,6 +544,9 @@ export const isfahan: Station[] = [
     at: [32.660641, 51.673762],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478445,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-kermani-car-park",
@@ -450,6 +558,9 @@ export const isfahan: Station[] = [
     at: [32.660441, 51.681339],
     operator: "tesla",
     plugs: [["gbt-ac", 7, 2]],
+    openChargeMap: 478446,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "isfahan-shahid-etesami-square",
@@ -462,6 +573,7 @@ export const isfahan: Station[] = [
     approximate: true,
     operator: "isfahan",
     plugs: [],
+    sources: ["imna-1021583"],
   },
   {
     id: "isfahan-mofateh-metro",
@@ -474,6 +586,7 @@ export const isfahan: Station[] = [
     approximate: true,
     operator: "isfahan",
     plugs: [],
+    sources: ["imna-951649"],
   },
   {
     id: "isfahan-vahid-car-park",
@@ -485,5 +598,21 @@ export const isfahan: Station[] = [
     at: [32.632552, 51.639167],
     operator: "isfahan",
     plugs: [],
+    sources: ["baravard"],
+  },
+  {
+    id: "isfahan-district-7",
+    name: { fa: "شهرداری منطقه ۷", en: "District 7 Municipality" },
+    address: {
+      fa: "کنارگذر بزرگراه شهید چمران، جنب شهرداری منطقه ۷",
+      en: "Beside District 7 Municipality, Shahid Chamran Hwy slip road",
+    },
+    at: [32.693716, 51.676428],
+    approximate: true,
+    operator: "isfahan",
+    plugs: [],
+    condition: "planned",
+    sources: ["imna-1022911"],
+    checked: "2026-11-26",
   },
 ];

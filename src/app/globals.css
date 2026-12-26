@@ -252,7 +252,7 @@ p:lang(fa) {
 @property --charge {
   syntax: "<integer>";
   inherits: true;
-  initial-value: 61;
+  initial-value: 100;
 }
 
 .charge-value::before {

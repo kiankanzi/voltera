@@ -87,9 +87,10 @@ export function SiteHeader({
         <div className="flex items-center gap-3 justify-self-end">
           <PageBattery />
           <LanguageLink language={otherLanguage} short className="size-12" />
+          {/* Just above the size of a tablet the menu needs its room. */}
           <a
             href={text.action.href}
-            className="group relative hidden h-12 items-center gap-2 rounded-full border border-white/12 bg-white/9 px-5.25 text-base font-medium tracking-tight whitespace-nowrap transition-colors duration-300 group-data-[top=false]/header:-me-3 group-data-[top=false]/header:border-white group-data-[top=false]/header:bg-white group-data-[top=false]/header:text-black hover:border-white/30 sm:flex"
+            className="group relative hidden h-12 items-center gap-2 rounded-full border border-white/12 bg-white/9 px-5.25 text-base font-medium tracking-tight whitespace-nowrap transition-colors duration-300 group-data-[top=false]/header:border-white group-data-[top=false]/header:bg-white group-data-[top=false]/header:text-black hover:border-white/30 sm:flex lg:group-data-[top=false]/header:-me-3 lg:max-xl:hidden"
           >
             {text.action.label}
             <ArrowOut className="size-3.25 transition-transform duration-300 ease-volt group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:group-hover:-translate-x-0.5" />
@@ -101,7 +102,9 @@ export function SiteHeader({
   );
 }
 
-/** The page as one charge: 61% at the top, as in the hero, full at the end. */
+/** The page as one charge: from this level at the top to full at the end. */
+const FIRST_LEVEL = 0.2;
+
 function PageBattery() {
   const level = useRef<SVGRectElement>(null);
 
@@ -109,7 +112,7 @@ function PageBattery() {
     function update() {
       const length = document.documentElement.scrollHeight - window.innerHeight;
       const read = length > 0 ? Math.min(1, window.scrollY / length) : 0;
-      level.current!.style.scale = `${0.61 + 0.39 * read} 1`;
+      level.current!.style.scale = `${FIRST_LEVEL + (1 - FIRST_LEVEL) * read} 1`;
     }
 
     update();
@@ -151,7 +154,7 @@ function PageBattery() {
         height="10"
         rx="2.5"
         className="origin-left fill-volt [transform-box:fill-box]"
-        style={{ scale: "0.61 1" }}
+        style={{ scale: `${FIRST_LEVEL} 1` }}
       />
     </svg>
   );
@@ -241,20 +244,20 @@ function MobileMenu({
 
 function useHeaderState(links: HeaderText["links"]) {
   const [atTop, setAtTop] = useState(true);
-  const [current, setCurrent] = useState(links[0].href);
+  const [current, setCurrent] = useState<string | null>(null);
 
   useEffect(() => {
     function update() {
       setAtTop(window.scrollY < 40);
 
-      // The current item is the last section whose top has passed the
-      // upper part of the screen.
+      // The section in the upper part of the screen. The menu does not have
+      // all of them, so there are places without a current item.
       const line = window.innerHeight * 0.4;
-      const passed = links.filter((item) => {
-        const section = document.querySelector(item.href);
-        return section && section.getBoundingClientRect().top <= line;
-      });
-      setCurrent((passed.at(-1) ?? links[0]).href);
+      const here = [...document.querySelector("main")!.children].findLast(
+        (section) => section.getBoundingClientRect().top <= line,
+      );
+      const link = links.find(({ href }) => href === `#${here?.id}`);
+      setCurrent(link?.href ?? null);
     }
 
     update();

@@ -15,6 +15,9 @@ export const tehran: Station[] = [
       ["type2", 7, 2],
       ["gbt-ac", 7, 2],
     ],
+    openChargeMap: 475500,
+    sources: ["becharkh", "padideh", "kian", "andishe", "caramid"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-exhibition-center",
@@ -30,6 +33,12 @@ export const tehran: Station[] = [
     operator: null,
     plugs: [["dc", 120, null]],
     hours: "always",
+    sources: ["becharkh", "padideh", "kian", "andishe", "caramid", "biotehran"],
+    checked: "2026-10-13",
+    note: {
+      fa: "تعداد شارژرها در منابع یکسان نیست.",
+      en: "Sources differ on the number of chargers.",
+    },
   },
   {
     id: "tehran-milad-tower",
@@ -41,6 +50,9 @@ export const tehran: Station[] = [
     at: [35.746632, 51.374447],
     operator: "mapna",
     plugs: [["gbt-dc", 120, 4]],
+    openChargeMap: 478206,
+    sources: ["becharkh", "padideh", "kian", "osm"],
+    checked: "2026-02-18",
   },
   {
     id: "tehran-platinum-mall",
@@ -56,6 +68,9 @@ export const tehran: Station[] = [
       ["ccs2", 120, 1],
     ],
     access: "private-cars",
+    openChargeMap: 478225,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "tehran-payambaran-hospital",
@@ -70,6 +85,9 @@ export const tehran: Station[] = [
       ["gbt-dc", 120, 1],
       ["ccs2", 120, 1],
     ],
+    openChargeMap: 478301,
+    sources: [],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-azadi-square",
@@ -86,6 +104,9 @@ export const tehran: Station[] = [
       ["type2", 7, 2],
       ["gbt-ac", 7, 2],
     ],
+    openChargeMap: 470995,
+    sources: ["evtech", "becharkh", "padideh", "kian", "andishe", "caramid"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-district-6",
@@ -102,6 +123,9 @@ export const tehran: Station[] = [
       ["type2", 7, 1],
       ["gbt-ac", 7, 2],
     ],
+    openChargeMap: 478286,
+    sources: ["becharkh", "padideh", "kian", "caramid"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-taxi-organization-1",
@@ -116,6 +140,9 @@ export const tehran: Station[] = [
       ["gbt-dc", 60, 3],
       ["ccs2", 60, 3],
     ],
+    openChargeMap: 478221,
+    sources: ["becharkh", "padideh", "kian", "caramid"],
+    checked: "2026-02-18",
   },
   {
     id: "tehran-district-9",
@@ -132,6 +159,9 @@ export const tehran: Station[] = [
       ["type2", 7, 2],
       ["gbt-ac", 7, 2],
     ],
+    openChargeMap: 478207,
+    sources: ["padideh", "kian"],
+    checked: "2026-02-18",
   },
   {
     id: "tehran-district-8",
@@ -146,6 +176,9 @@ export const tehran: Station[] = [
       ["gbt-dc", 60, 2],
       ["ccs2", 60, 2],
     ],
+    openChargeMap: 478226,
+    sources: ["becharkh", "padideh", "kian", "osm"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-kerman-motor",
@@ -160,6 +193,9 @@ export const tehran: Station[] = [
       ["gbt-dc", 60, 2],
       ["ccs2", 60, 2],
     ],
+    openChargeMap: 478307,
+    sources: ["kian"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-espinas-palace-hotel",
@@ -177,6 +213,9 @@ export const tehran: Station[] = [
       ["ccs2", 30, 3],
       ["gbt-ac", 7, 2],
     ],
+    openChargeMap: 478205,
+    sources: ["becharkh", "padideh"],
+    checked: "2026-02-18",
   },
   {
     id: "tehran-nebka-1715-zarei",
@@ -191,6 +230,9 @@ export const tehran: Station[] = [
       ["gbt-dc", 30, 1],
       ["ccs2", 30, 1],
     ],
+    openChargeMap: 478303,
+    sources: ["becharkh", "padideh"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-galleria-mall",
@@ -206,6 +248,9 @@ export const tehran: Station[] = [
       ["ccs2", 30, 4],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 477301,
+    sources: ["padideh"],
+    checked: "2026-02-18",
   },
   {
     id: "tehran-espinas-persian-gulf-hotel",
@@ -220,6 +265,9 @@ export const tehran: Station[] = [
       ["gbt-dc", 30, 2],
       ["ccs2", 30, 2],
     ],
+    openChargeMap: 478806,
+    sources: [],
+    checked: "2026-02-24",
   },
   {
     id: "tehran-iran-mall",
@@ -235,6 +283,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478278,
+    sources: ["evtech"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-golestan-mall",
@@ -250,6 +301,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478103,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "tehran-orkideh-restaurant",
@@ -266,6 +320,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 7, 1],
     ],
     access: "customers",
+    openChargeMap: 478413,
+    sources: [],
+    checked: "2026-02-18",
   },
   {
     id: "tehran-parsian-evin-hotel",
@@ -282,6 +339,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 7, 1],
     ],
     access: "customers",
+    openChargeMap: 478453,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "tehran-palladium-mall",
@@ -297,6 +357,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 2],
     ],
+    openChargeMap: 478454,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "tehran-lidoma",
@@ -312,6 +375,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478462,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "tehran-fereshteh-24",
@@ -327,6 +393,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478463,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "tehran-hedish-mall",
@@ -342,6 +411,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478464,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "tehran-rosha",
@@ -357,6 +429,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478465,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "tehran-hamila",
@@ -372,6 +447,9 @@ export const tehran: Station[] = [
       ["gbt-ac", 11, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478466,
+    sources: [],
+    checked: "2026-02-19",
   },
   {
     id: "tehran-iranshahr",
@@ -386,6 +464,9 @@ export const tehran: Station[] = [
     at: [35.707627, 51.419785],
     operator: "mapna",
     plugs: [["type2", 7, 1]],
+    openChargeMap: 478291,
+    sources: ["becharkh", "padideh", "kian", "andishe"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-hafez-car-park",
@@ -400,6 +481,9 @@ export const tehran: Station[] = [
       ["type2", 7, 2],
       ["gbt-ac", 7, 4],
     ],
+    openChargeMap: 478288,
+    sources: ["becharkh", "padideh", "kian", "andishe", "caramid"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-ab-o-atash-park",
@@ -414,6 +498,9 @@ export const tehran: Station[] = [
       ["type2", 7, 2],
       ["gbt-ac", 7, 2],
     ],
+    openChargeMap: 478199,
+    sources: ["kian", "andishe", "caramid", "osm"],
+    checked: "2026-02-18",
   },
   {
     id: "tehran-taleghani-car-park",
@@ -428,6 +515,9 @@ export const tehran: Station[] = [
       ["type2", 7, 1],
       ["gbt-ac", 7, 4],
     ],
+    openChargeMap: 478294,
+    sources: ["becharkh", "padideh", "kian", "andishe", "caramid"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-amir-kabir-car-park",
@@ -442,6 +532,14 @@ export const tehran: Station[] = [
       ["type2", 7, 1],
       ["gbt-ac", 7, 3],
     ],
+    condition: "partly",
+    openChargeMap: 478299,
+    sources: ["kian", "andishe", "caramid"],
+    checked: "2026-02-17",
+    note: {
+      fa: "شارژر سریع ۳۰ کیلوواتی آن فقط بخشی از وقت‌ها کار می‌کند.",
+      en: "Its 30 kW fast charger works only some of the time.",
+    },
   },
   {
     id: "tehran-saadi-car-park",
@@ -456,6 +554,9 @@ export const tehran: Station[] = [
       ["type2", 7, 2],
       ["gbt-ac", 7, 3],
     ],
+    openChargeMap: 478296,
+    sources: ["becharkh", "padideh", "kian", "andishe", "caramid"],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-farmehr",
@@ -470,6 +571,9 @@ export const tehran: Station[] = [
       ["type2", 7, 1],
       ["gbt-ac", 7, 1],
     ],
+    openChargeMap: 478310,
+    sources: [],
+    checked: "2026-02-17",
   },
   {
     id: "tehran-beyhaqi-market",
@@ -481,6 +585,12 @@ export const tehran: Station[] = [
     at: [35.735778, 51.41925],
     operator: null,
     plugs: [["type2", null, null]],
+    sources: ["kian", "andishe", "caramid"],
+    checked: "2026-10-13",
+    note: {
+      fa: "در فهرست سال ۱۴۰۳ هنوز در حال تجهیز بود.",
+      en: "A 2024 list still had it as being equipped.",
+    },
   },
   {
     id: "tehran-velayat-park",
@@ -492,6 +602,8 @@ export const tehran: Station[] = [
     at: [35.640972, 51.38875],
     operator: null,
     plugs: [["type2", null, null]],
+    sources: ["kian", "caramid", "mehr-6251588"],
+    checked: "2025-08-23",
   },
   {
     id: "tehran-andisheh-mall",
@@ -503,5 +615,40 @@ export const tehran: Station[] = [
     at: [35.739194, 51.444778],
     operator: null,
     plugs: [["type2", null, null]],
+    sources: ["becharkh", "padideh", "kian", "andishe", "caramid"],
+    checked: "2026-10-13",
+  },
+  {
+    id: "tehran-karaj-police-station",
+    name: { fa: "پلیس‌راه کرج", en: "Karaj police station" },
+    address: {
+      fa: "بزرگراه حجازی، پلیس‌راه کرج، منطقه ۲۲",
+      en: "Karaj police station, Hejazi Hwy, District 22",
+    },
+    at: [35.716765, 51.239247],
+    operator: "mapna",
+    plugs: [
+      ["gbt-dc", 120, 3],
+      ["ccs2", 120, 1],
+    ],
+    condition: "closed",
+    openChargeMap: 478305,
+    sources: [],
+    checked: "2026-02-17",
+  },
+  {
+    id: "tehran-bam-land",
+    name: { fa: "بام‌لند", en: "Bam Land" },
+    address: {
+      fa: "بلوار دزفول، بام‌لند، کنار دریاچه چیتگر",
+      en: "Bam Land, beside Chitgar Lake, Dezful Blvd",
+    },
+    at: [35.746233, 51.222006],
+    operator: "xvgo",
+    plugs: [["gbt-dc", 40, 2]],
+    condition: "planned",
+    openChargeMap: 478452,
+    sources: [],
+    checked: "2026-02-19",
   },
 ];

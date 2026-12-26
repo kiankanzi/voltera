@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
 } from "react";
 
-import { scrollToPin, track, uncover, type Progress } from "@/lib/scroll";
+import { scrollToPin, track, uncover, wake, type Progress } from "@/lib/scroll";
 
 type Listener = (progress: Progress) => void;
 
@@ -27,6 +27,8 @@ const SceneContext = createContext<SceneContextValue | null>(null);
  * `--pin` and `--leave` (0 to 1, see `lib/scroll`) for the styles inside it.
  * A child with `data-stage` is the part that stays pinned; if the next section
  * slides over it (`covered`), its controls belong at the start of the scene.
+ * Content that may be taller than the screen is marked with `data-content`;
+ * `--content` tells its height.
  */
 export function Scene({
   as: Tag = "section",
@@ -53,6 +55,30 @@ export function Scene({
       listeners.forEach((listener) => listener(progress));
     });
   }, [covered, latest, listeners]);
+
+  useEffect(() => {
+    const element = ref.current!;
+    const content = element.querySelector<HTMLElement>(
+      ":scope > [data-stage] > [data-content]",
+    );
+    if (!content) return;
+
+    const observer = new ResizeObserver(() => {
+      const before = element.offsetHeight;
+      element.style.setProperty("--content", `${content.offsetHeight}px`);
+      const grown = element.offsetHeight - before;
+      // Without scroll anchoring, as in Safari, the page below would jump.
+      if (
+        grown &&
+        element.getBoundingClientRect().bottom < 0 &&
+        !CSS.supports("overflow-anchor", "auto")
+      )
+        window.scrollBy({ top: grown, behavior: "instant" });
+      wake();
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   const [context] = useState<SceneContextValue>(() => ({
     listen(listener) {

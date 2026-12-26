@@ -5,7 +5,7 @@ import { HowItWorks } from "@/components/sections/how-it-works";
 import { Network } from "@/components/sections/network";
 import { Plans } from "@/components/sections/plans";
 import { Services } from "@/components/sections/services";
-import { Why } from "@/components/sections/why";
+import { Trips } from "@/components/sections/trips";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { Content } from "@/content/types";
@@ -32,7 +32,7 @@ export function Home({ content }: { content: Content }) {
         <Hero content={content} />
         <About content={content} />
         <Services content={content} />
-        <Why content={content} />
+        <Trips content={content} />
         <HowItWorks content={content} />
         <Network content={content} />
         <Plans content={content} />
