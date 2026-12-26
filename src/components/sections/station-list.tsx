@@ -177,7 +177,7 @@ export function StationRow({
                 : kw > 0 && fill(units.kw, formatNumber(kw, locale))}
             </span>
           </span>
-          <span className="mt-0.5 block text-[0.9375rem] leading-5.5 tracking-tight text-white/70 fa:leading-6.5">
+          <span className="mt-0.5 block text-[0.9375rem] leading-5.5 tracking-tight text-white/70 fa:leading-6.5 text-pretty">
             {address}
           </span>
         </span>
