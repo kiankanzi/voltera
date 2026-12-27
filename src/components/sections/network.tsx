@@ -1,5 +1,5 @@
 import { Eyebrow } from "@/components/eyebrow";
-import { Scene } from "@/components/scene";
+import { Entrance } from "@/components/entrance";
 import { StationFinder } from "@/components/sections/station-finder";
 import { areas, facts, operators, regions } from "@/content/stations";
 import { landmarks, maps } from "@/content/stations/maps";
@@ -15,12 +15,7 @@ export function Network({ content }: { content: Content }) {
   const { network, units, locale } = content;
 
   return (
-    <Scene
-      as="div"
-      id="network"
-      covered
-      className="network under-sheet full-screen relative"
-    >
+    <Entrance id="network" className="full-screen relative">
       {areas.map(({ id }) => (
         <span
           key={id}
@@ -31,7 +26,7 @@ export function Network({ content }: { content: Content }) {
       <section
         data-surface="dark"
         aria-labelledby="network-title"
-        className="network-view opens isolate overflow-clip bg-night text-white"
+        className="network-view isolate overflow-clip bg-night text-white"
       >
         <StationFinder
           areas={areasIn(locale)}
@@ -49,7 +44,7 @@ export function Network({ content }: { content: Content }) {
           </h2>
         </StationFinder>
       </section>
-    </Scene>
+    </Entrance>
   );
 }
 

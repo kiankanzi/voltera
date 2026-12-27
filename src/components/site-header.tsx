@@ -1,12 +1,19 @@
 "use client";
 
-import { MenuIcon, XIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChevronDownIcon, MenuIcon, XIcon } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 
-import { ArrowOut } from "@/components/icons";
+import { Action } from "@/components/action";
 import { LanguageLink } from "@/components/language-link";
 import { Logo } from "@/components/logo";
-import { PillLink } from "@/components/pill-link";
 import {
   Sheet,
   SheetClose,
@@ -14,158 +21,260 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import type { Content, OtherLanguage } from "@/content/types";
+import type { Content, Link, MenuId, OtherLanguage } from "@/content/types";
+import { fill } from "@/lib/format";
+import { followAnchor } from "@/lib/travel";
+import { cn } from "@/lib/utils";
 
 type HeaderText = Content["header"];
+type NavItem = HeaderText["links"][number];
+
+/** What a menu lists: a place and a number that says something about it. */
+export type Menus = Record<
+  MenuId,
+  (Link & {
+    detail: string;
+    /** For the narrow columns of a phone. */
+    short?: string;
+  })[]
+>;
 
 /**
- * Open and transparent over the first screen. Further down it becomes a dark
- * bar that stays in reach, with a battery that fills as the page goes on.
+ * A bar on top of everything: clear on the first screen, in the colour of the
+ * night further down.
  */
 export function SiteHeader({
   text,
+  menus,
   otherLanguage,
   dir,
 }: {
   text: HeaderText;
+  menus: Menus;
   otherLanguage: OtherLanguage;
   dir: Content["dir"];
 }) {
   const { atTop, current } = useHeaderState(text.links);
 
-  return (
-    <header
-      data-surface="dark"
-      data-top={atTop}
-      className="group/header fixed inset-x-0 top-0 z-40 text-white"
-    >
-      {/* What scrolls away blurs before it reaches the edge of the screen. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-sm transition-opacity duration-500 [mask-image:linear-gradient(#000_30%,transparent)] group-data-[top=true]/header:opacity-0"
-      />
-      <div className="shell relative grid h-20 grid-cols-[1fr_auto] items-center transition-[height] duration-500 ease-volt group-data-[top=false]/header:h-22 lg:grid-cols-[1fr_auto_1fr] lg:group-data-[top=true]/header:h-24">
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-2 inset-y-3 -z-10 rounded-full border border-white/10 bg-[#0b1115]/88 backdrop-blur-xl transition-[opacity,scale] duration-500 ease-volt group-data-[top=true]/header:scale-x-105 group-data-[top=true]/header:opacity-0 md:inset-x-[calc(var(--gutter)-1.25rem)]"
-        />
+  useEffect(() => {
+    function follow(event: globalThis.MouseEvent) {
+      const link = (event.target as Element).closest<HTMLAnchorElement>(
+        'a[href^="#"]',
+      );
+      // With one of these keys it opens somewhere else.
+      const { ctrlKey, metaKey, shiftKey, altKey } = event;
+      if (!link || ctrlKey || metaKey || shiftKey || altKey) return;
+      event.preventDefault();
+      followAnchor(link.hash.slice(1));
+    }
 
+    document.addEventListener("click", follow);
+    return () => document.removeEventListener("click", follow);
+  }, []);
+
+  return (
+    <header data-surface="dark" data-top={atTop} className="site-header">
+      <div className="site-header-bar shell">
         <a
           href="#top"
-          className="-my-2 justify-self-start rounded-sm py-2 max-md:group-data-[top=false]/header:ps-1.5"
+          className="-my-3 justify-self-start rounded-sm py-3"
           aria-label={text.home}
         >
-          <Logo className="w-34 md:w-39" />
+          <Logo className="w-32 max-w-[52vw] md:w-36" />
         </a>
 
-        <nav aria-label={text.navigation} className="relative hidden lg:block">
-          <div
-            aria-hidden="true"
-            className="glass absolute inset-0 rounded-full transition-opacity duration-500 group-data-[top=false]/header:opacity-0"
-          />
-          <ul className="relative flex h-12 items-center gap-0.5 px-0.75">
+        <nav aria-label={text.navigation} className="hidden lg:block">
+          <ul className="flex items-stretch">
             {text.links.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  aria-current={item.href === current ? "location" : undefined}
-                  className="group relative grid h-10 place-items-center rounded-full px-3.25 text-base tracking-snug whitespace-nowrap outline-offset-0"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-full border border-white/12 bg-radial from-white/12 to-white/4 opacity-0 transition-opacity duration-300 group-hover:opacity-50 group-aria-[current]:opacity-100"
-                  />
-                  <span className="relative font-light group-aria-[current]:font-medium">
-                    {item.label}
-                  </span>
-                </a>
-              </li>
+              <NavEntry
+                key={item.href}
+                item={item}
+                current={item.href === current}
+                entries={item.menu && menus[item.menu]}
+                more={text.more}
+              />
             ))}
           </ul>
         </nav>
 
-        <div className="flex items-center gap-3 justify-self-end">
-          <PageBattery />
-          <LanguageLink language={otherLanguage} short className="size-12" />
-          {/* Just above the size of a tablet the menu needs its room. */}
-          <a
+        <div className="flex items-center gap-2 justify-self-end">
+          <LanguageLink
+            language={otherLanguage}
+            short
+            className="size-11 max-lg:hidden"
+          />
+          <Action
             href={text.action.href}
-            className="group relative hidden h-12 items-center gap-2 rounded-full border border-white/12 bg-white/9 px-5.25 text-base font-medium tracking-tight whitespace-nowrap transition-colors duration-300 group-data-[top=false]/header:border-white group-data-[top=false]/header:bg-white group-data-[top=false]/header:text-black hover:border-white/30 sm:flex lg:group-data-[top=false]/header:-me-3 lg:max-xl:hidden"
+            tone={atTop ? "glass" : "volt"}
+            className="h-11 px-5 max-sm:hidden lg:max-xl:hidden"
           >
             {text.action.label}
-            <ArrowOut className="size-3.25 transition-transform duration-300 ease-volt group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:group-hover:-translate-x-0.5" />
-          </a>
-          <MobileMenu text={text} otherLanguage={otherLanguage} dir={dir} />
+          </Action>
+          <MobileMenu
+            text={text}
+            menus={menus}
+            otherLanguage={otherLanguage}
+            dir={dir}
+          />
         </div>
       </div>
     </header>
   );
 }
 
-/** The page as one charge: from this level at the top to full at the end. */
-const FIRST_LEVEL = 0.2;
+/** A link to a section. Next to some there is a list of what is in there. */
+function NavEntry({
+  item,
+  current,
+  entries,
+  more,
+}: {
+  item: NavItem;
+  current: boolean;
+  entries?: Menus[MenuId];
+  more: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const byMouse = useRef(false);
+  /** Where the mouse followed a link. It opens nothing until it leaves. */
+  const followedAt = useRef<{ x: number; y: number } | null>(null);
+  const listId = useId();
 
-function PageBattery() {
-  const level = useRef<SVGRectElement>(null);
-
+  // Escape also closes what the mouse has opened, wherever the focus is.
   useEffect(() => {
-    function update() {
-      const length = document.documentElement.scrollHeight - window.innerHeight;
-      const read = length > 0 ? Math.min(1, window.scrollY / length) : 0;
-      level.current!.style.scale = `${FIRST_LEVEL + (1 - FIRST_LEVEL) * read} 1`;
+    if (!open) return;
+    function closeByKey({ key }: KeyboardEvent) {
+      if (key !== "Escape") return;
+      setOpen(false);
+      const list = document.getElementById(listId);
+      if (list?.contains(document.activeElement)) button.current?.focus();
     }
 
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    // Safari on a tablet moves no focus that would close it.
+    function closeByTouch({ target }: Event) {
+      const entry = button.current?.parentElement;
+      if (!entry?.contains(target as Node)) setOpen(false);
+    }
+
+    document.addEventListener("keydown", closeByKey);
+    document.addEventListener("pointerdown", closeByTouch);
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      document.removeEventListener("keydown", closeByKey);
+      document.removeEventListener("pointerdown", closeByTouch);
     };
-  }, []);
+  }, [open, listId]);
+
+  if (!entries) {
+    return (
+      <li className="flex">
+        <NavLink item={item} current={current} />
+      </li>
+    );
+  }
+
+  function closeByLink({ clientX: x, clientY: y }: MouseEvent) {
+    setOpen(false);
+    followedAt.current = { x, y };
+  }
+
+  function openByMouse({ pointerType, clientX: x, clientY: y }: PointerEvent) {
+    if (pointerType !== "mouse") return;
+    // The page changes below a mouse that rests, and that is no new visit.
+    const at = followedAt.current;
+    if (at && Math.hypot(x - at.x, y - at.y) < 3) return;
+    followedAt.current = null;
+    setOpen(true);
+  }
+
+  function closeWhenLeft(event: FocusEvent<HTMLLIElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  }
 
   return (
-    <svg
-      viewBox="0 0 34 16"
-      aria-hidden="true"
-      className="w-8.5 transition-opacity duration-500 group-data-[top=true]/header:opacity-0 max-[22.5rem]:hidden rtl:-scale-x-100"
+    <li
+      className="relative flex"
+      onPointerEnter={openByMouse}
+      onPointerLeave={({ pointerType }) => {
+        if (pointerType === "mouse") setOpen(false);
+      }}
+      onBlur={closeWhenLeft}
     >
-      <rect
-        x="0.75"
-        y="0.75"
-        width="29.5"
-        height="14.5"
-        rx="4.5"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.55"
-        strokeWidth="1.5"
+      <NavLink
+        item={item}
+        current={current}
+        className="pe-1"
+        onClick={closeByLink}
       />
-      <path
-        d="M32 5.5c1.1.4 1.7 1.4 1.7 2.5s-.6 2.1-1.7 2.5Z"
-        fill="currentColor"
-        fillOpacity="0.55"
-      />
-      <rect
-        ref={level}
-        x="3"
-        y="3"
-        width="25"
-        height="10"
-        rx="2.5"
-        className="origin-left fill-volt [transform-box:fill-box]"
-        style={{ scale: `${FIRST_LEVEL} 1` }}
-      />
-    </svg>
+      <button
+        ref={button}
+        type="button"
+        aria-label={fill(more, item.label)}
+        aria-expanded={open}
+        aria-controls={listId}
+        // A mouse has opened it already, by coming here.
+        onPointerDown={({ pointerType }) => {
+          byMouse.current = pointerType === "mouse";
+        }}
+        onClick={() => {
+          setOpen(byMouse.current || !open);
+          byMouse.current = false;
+        }}
+        className="grid w-7 place-items-center rounded-sm text-white/70 -outline-offset-2 hover:text-white"
+      >
+        <ChevronDownIcon
+          aria-hidden="true"
+          className={cn("size-4 transition-transform", open && "rotate-180")}
+          strokeWidth={1.75}
+        />
+      </button>
+      <div id={listId} hidden={!open} className="site-menu">
+        <ul>
+          {entries.map(({ label, href, detail }) => (
+            <li key={href}>
+              <a href={href} onClick={closeByLink}>
+                {label}
+                <span>{detail}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </li>
+  );
+}
+
+function NavLink({
+  item,
+  current,
+  className,
+  onClick,
+}: {
+  item: NavItem;
+  current: boolean;
+  className?: string;
+  onClick?: (event: MouseEvent) => void;
+}) {
+  return (
+    <a
+      href={item.href}
+      onClick={onClick}
+      aria-current={current ? "location" : undefined}
+      className={cn("site-link", className)}
+    >
+      <span>{item.label}</span>
+    </a>
   );
 }
 
 function MobileMenu({
   text,
+  menus,
   otherLanguage,
   dir,
 }: {
   text: HeaderText;
+  menus: Menus;
   otherLanguage: OtherLanguage;
   dir: Content["dir"];
 }) {
@@ -178,9 +287,9 @@ function MobileMenu({
     <Sheet>
       <SheetTrigger
         aria-label={text.openMenu}
-        className="glass relative grid size-12 place-items-center rounded-full group-data-[top=false]/header:-me-1.5 md:group-data-[top=false]/header:-me-3 lg:hidden"
+        className="-me-2.5 grid size-12 place-items-center rounded-full lg:hidden"
       >
-        <MenuIcon className="size-5" strokeWidth={1.5} />
+        <MenuIcon className="size-6" strokeWidth={1.5} />
       </SheetTrigger>
       <SheetContent
         side={dir === "rtl" ? "left" : "right"}
@@ -192,49 +301,77 @@ function MobileMenu({
           if (followedLink.current) event.preventDefault();
           followedLink.current = false;
         }}
-        className="gap-0 bg-black text-white data-[side=left]:w-full data-[side=left]:border-0 data-[side=left]:sm:max-w-none data-[side=right]:w-full data-[side=right]:border-0 data-[side=right]:sm:max-w-none"
+        className="gap-0 bg-night text-white data-[side=left]:w-full data-[side=left]:border-0 data-[side=left]:sm:max-w-none data-[side=right]:w-full data-[side=right]:border-0 data-[side=right]:sm:max-w-none"
       >
         <SheetTitle className="sr-only">{text.menu}</SheetTitle>
-        <div className="shell flex h-20 shrink-0 items-center justify-between">
-          <Logo className="w-34 md:w-39" />
+        <div className="shell flex h-18 shrink-0 items-center justify-between">
+          <Logo className="w-32 max-w-[52vw] md:w-36" />
           <SheetClose
             aria-label={text.closeMenu}
-            className="glass grid size-12 place-items-center rounded-full"
+            className="-me-2.5 grid size-12 place-items-center rounded-full"
           >
-            <XIcon className="size-5" strokeWidth={1.5} />
+            <XIcon className="size-6" strokeWidth={1.5} />
           </SheetClose>
         </div>
         <nav
           aria-label={text.navigation}
-          className="shell flex grow flex-col overflow-y-auto pt-6 pb-8"
+          className="shell flex grow flex-col overflow-y-auto pt-2 pb-6"
         >
-          <ul>
+          <ul className="border-t border-white/12">
             {text.links.map((item) => (
               <li key={item.href} className="border-b border-white/12">
-                <SheetClose asChild>
-                  <a
-                    href={item.href}
-                    onClick={follow}
-                    className="block py-4 text-4xl font-medium tracking-tight fa:text-3xl fa:leading-12"
-                  >
-                    {item.label}
-                  </a>
-                </SheetClose>
+                {item.menu ? (
+                  <details className="group">
+                    <summary className="type-name flex h-16 cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
+                      {item.label}
+                      <Plus />
+                    </summary>
+                    <ul className="grid grid-cols-2 gap-x-5 pb-4">
+                      {menus[item.menu].map(
+                        ({ label, href, detail, short }) => (
+                          <li key={href}>
+                            <SheetClose asChild>
+                              <a
+                                href={href}
+                                onClick={follow}
+                                className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 text-base text-white/90"
+                              >
+                                {label}
+                                <span className="text-sm text-white/70">
+                                  {short ?? detail}
+                                </span>
+                              </a>
+                            </SheetClose>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </details>
+                ) : (
+                  <SheetClose asChild>
+                    <a
+                      href={item.href}
+                      onClick={follow}
+                      className="type-name flex h-16 items-center"
+                    >
+                      {item.label}
+                    </a>
+                  </SheetClose>
+                )}
               </li>
             ))}
           </ul>
-          <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">
+          <div className="mt-auto flex gap-2 pt-8">
             <SheetClose asChild>
-              <PillLink
+              <Action
                 href={text.action.href}
                 onClick={follow}
-                size="lg"
                 className="grow sm:grow-0"
               >
                 {text.action.label}
-              </PillLink>
+              </Action>
             </SheetClose>
-            <LanguageLink language={otherLanguage} className="h-16 px-6" />
+            <LanguageLink language={otherLanguage} className="h-12 px-6" />
           </div>
         </nav>
       </SheetContent>
@@ -242,7 +379,24 @@ function MobileMenu({
   );
 }
 
-function useHeaderState(links: HeaderText["links"]) {
+/** Turns into a minus once the list is open, as in the charging network. */
+function Plus() {
+  return (
+    <svg
+      viewBox="0 0 18 18"
+      aria-hidden="true"
+      className="size-4.5 stroke-volt stroke-[1.6]"
+    >
+      <path d="M2 9h14" />
+      <path
+        d="M9 2v14"
+        className="origin-center transition-[scale] duration-300 group-open:scale-y-0"
+      />
+    </svg>
+  );
+}
+
+function useHeaderState(links: NavItem[]) {
   const [atTop, setAtTop] = useState(true);
   const [current, setCurrent] = useState<string | null>(null);
 

@@ -1,16 +1,15 @@
-import type { ComponentType, SVGProps } from "react";
+import type { ComponentType, CSSProperties, SVGProps } from "react";
 
 import { Aparat, Instagram, LinkedIn, Telegram } from "@/components/icons";
 import { LanguageLink } from "@/components/language-link";
 import { Logo } from "@/components/logo";
-import { Scene } from "@/components/scene";
 import { UpdatesForm } from "@/components/updates-form";
-import { areas } from "@/content/stations";
+import { company as ownDetails } from "@/content/company";
 import { trips } from "@/content/trips";
 import type { Content, Link, SocialId } from "@/content/types";
 import { areaAnchor, tripAnchor } from "@/lib/anchors";
-import { fill } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { fill, formatNumber } from "@/lib/format";
+import { stationIndex } from "@/lib/station-index";
 
 const socialIcons: Record<SocialId, ComponentType<SVGProps<SVGSVGElement>>> = {
   instagram: Instagram,
@@ -19,126 +18,144 @@ const socialIcons: Record<SocialId, ComponentType<SVGProps<SVGSVGElement>>> = {
   linkedin: LinkedIn,
 };
 
-export function SiteFooter({ content }: { content: Content }) {
-  const { footer, otherLanguage, locale } = content;
+/** `company`: only what is really there gets a place. */
+export function SiteFooter({
+  content,
+  company = ownDetails,
+}: {
+  content: Content;
+  company?: typeof ownDetails;
+}) {
+  const { footer, otherLanguage, units, locale } = content;
+  const { email, address, socials, updates } = company;
+  const reachable = Boolean(email || address || socials.length);
 
-  const groups: { title: string; links: Link[] }[] = [
+  const groups: {
+    title: string;
+    /** In one column of its list. */
+    rows: number;
+    links: (Link & { detail?: string })[];
+  }[] = [
     {
       title: footer.stations,
-      links: areas.map(({ id, name }) => ({
-        label: name[locale],
+      rows: 5,
+      links: stationIndex(locale).areas.map(({ id, name, count }) => ({
+        label: name,
         href: `#${areaAnchor(id)}`,
+        detail: formatNumber(count, locale),
       })),
     },
     {
       title: footer.trips,
-      links: trips.map(({ id, name }) => ({
-        label: fill(footer.tripTo, name[locale]),
+      rows: 4,
+      links: trips.map(({ id, name, km }) => ({
+        label: name[locale],
         href: `#${tripAnchor(id)}`,
+        detail: fill(units.km, formatNumber(km, locale)),
       })),
     },
-    footer.help,
+    { ...footer.help, rows: footer.help.links.length },
   ];
 
   return (
-    <footer data-surface="dark" className="bg-black text-white">
-      <div className="shell pt-14 pb-7 lg:pt-24">
-        <div className="grid gap-x-5 gap-y-14 lg:grid-cols-12">
-          <div
-            id="stay-connected"
-            className="scroll-mt-4 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-x-5 lg:col-span-5"
+    <footer data-surface="dark" className="relative -mt-px bg-night text-white">
+      <div className="shell pt-16 pb-6 lg:pt-20">
+        <div className="footer-top">
+          <a
+            href="#top"
+            aria-label={content.header.home}
+            className="-my-3 w-fit rounded-sm py-3"
           >
-            <h2 className="max-w-[8em] text-[2.25rem] leading-[1.06] font-medium tracking-[-0.035em] fa:leading-[1.35] fa:lg:text-[2.625rem] md:max-lg:row-span-2 lg:text-[3rem]">
-              {footer.updates.title}
-            </h2>
-            <div className="mt-7 max-w-md md:max-lg:mt-0 lg:mt-9">
-              <UpdatesForm text={footer.updates} />
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <ul className="flex gap-2">
-                {footer.socials.map((social) => (
-                  <SocialIcon key={social.id} {...social} />
+            <Logo className="w-44 max-w-full lg:w-56" />
+          </a>
+          <p className="type-lead text-white/85">{footer.line}</p>
+        </div>
+
+        {(reachable || updates) && (
+          <div className="footer-contact">
+            {reachable && (
+              <div>
+                <h2 className="footer-title">{footer.contact}</h2>
+                <address className="mt-3 grid justify-items-start gap-1 text-lg leading-8 not-italic">
+                  {email && (
+                    <a href={`mailto:${email}`} className="hover:underline">
+                      <bdi dir="ltr">{email}</bdi>
+                    </a>
+                  )}
+                  {address && <span>{address[locale]}</span>}
+                </address>
+                {socials.length > 0 && (
+                  <ul className="mt-5 flex gap-2">
+                    {socials.map(({ id, name, href }) => {
+                      const Icon = socialIcons[id];
+                      return (
+                        <li key={id}>
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={name[locale]}
+                            className="glass grid size-11 place-items-center rounded-full transition-colors hover:border-white/30"
+                          >
+                            <Icon className="size-4.5" />
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+            {updates && (
+              <div id="stay-connected">
+                <h2 className="footer-title">{footer.updates.title}</h2>
+                <div className="mt-3 max-w-md">
+                  <UpdatesForm text={footer.updates} />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="footer-links">
+          {groups.map(({ title, rows, links }) => (
+            <nav key={title} aria-label={title}>
+              <h2 className="footer-title">{title}</h2>
+              <ul style={{ "--rows": rows } as CSSProperties}>
+                {links.map(({ label, href, detail }) => (
+                  <li key={href}>
+                    <a href={href}>
+                      <span>{label}</span>
+                      {detail && <span>{detail}</span>}
+                    </a>
+                  </li>
                 ))}
               </ul>
-              <LanguageLink language={otherLanguage} className="h-12 px-5" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:col-span-6 lg:col-start-7">
-            {groups.map((group) => (
-              <div key={group.title}>
-                <h2 className="text-xl leading-7 font-medium tracking-tight">
-                  {group.title}
-                </h2>
-                <ul className="mt-2.5">
-                  {group.links.map(({ label, href }) => (
-                    <li key={href}>
-                      <a
-                        href={href}
-                        className="inline-block py-1.5 text-base leading-6 font-light tracking-tight text-white/85 decoration-1 underline-offset-4 transition-colors hover:text-white hover:underline lg:text-lg lg:leading-6.5"
-                      >
-                        {label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+            </nav>
+          ))}
         </div>
 
-        <Scene as="div" className="relative mt-16 lg:mt-28">
-          <Logo className="w-full text-[#1c1c1c]" />
-          <div aria-hidden="true" className="wordmark-charge absolute inset-0">
-            <Logo className="w-full" />
-          </div>
-        </Scene>
-
-        <div className="mt-7 grid grid-cols-2 gap-x-8 gap-y-2 text-sm leading-5 tracking-tight text-white/85 md:mt-10 md:grid-cols-[1fr_auto_1fr]">
-          <p>{footer.location}</p>
-          <p className="max-md:order-last max-md:col-span-2">
+        <div className="footer-end">
+          <p>
             {footer.copyright}
+            <span className="ms-6 inline-block">{footer.location}</span>
           </p>
-          <p className="justify-self-end">
-            <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
-              {footer.phone}
-            </bdi>{" "}
-            <span className="whitespace-nowrap text-white/70">
-              ({footer.example})
-            </span>
-          </p>
+          <LanguageLink
+            language={otherLanguage}
+            className="h-11 px-5 text-[0.9375rem]"
+          />
+          <a
+            href="https://ravand.dev"
+            target="_blank"
+            rel="noopener"
+            lang="en"
+            dir="ltr"
+            className="footer-maker"
+          >
+            Designed and Developed by <span>Ravand</span>
+          </a>
         </div>
-        <p
-          lang="en"
-          dir="ltr"
-          className="mt-6 border-t border-white/16 pt-6 text-center text-base leading-6 font-medium tracking-tight"
-        >
-          Designed and Developed by Ravand
-        </p>
       </div>
     </footer>
-  );
-}
-
-function SocialIcon({ id, label, href }: Content["footer"]["socials"][number]) {
-  const Icon = socialIcons[id];
-  const style = "glass grid size-12 place-items-center rounded-full";
-
-  return (
-    <li>
-      {href ? (
-        <a
-          href={href}
-          aria-label={label}
-          className={cn(style, "transition-colors hover:border-white/30")}
-        >
-          <Icon className="size-4.75" />
-        </a>
-      ) : (
-        <span role="img" aria-label={label} className={style}>
-          <Icon className="size-4.75" />
-        </span>
-      )}
-    </li>
   );
 }

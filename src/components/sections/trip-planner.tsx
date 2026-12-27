@@ -1,10 +1,20 @@
 "use client";
 
-import { ChevronDownIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ChevronDownIcon, MapPinIcon } from "lucide-react";
+import type { StaticImageData } from "next/image";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+} from "react";
 
+import { textAction } from "@/components/action";
 import { Eyebrow } from "@/components/eyebrow";
-import { isLive, useScene } from "@/components/scene";
+import { Photo } from "@/components/photo";
 import { RoadProfile } from "@/components/sections/road-profile";
 import type { Car, CarId } from "@/content/cars";
 import type { Trip, TripId } from "@/content/trips";
@@ -13,12 +23,19 @@ import { tripAnchor } from "@/lib/anchors";
 import { comma, fill, formatCount, formatNumber } from "@/lib/format";
 import type { Status } from "@/lib/stations";
 import { minutesOf, planTrip, type Plan, type Stop } from "@/lib/trip";
-import { useCar } from "@/lib/use-car";
 
 export type TripView = Omit<Trip, "name" | "road" | "towns"> & {
   name: string;
   road: string;
   towns: { name: string; km: number }[];
+  /** Taken at the destination. */
+  photo: {
+    src: StaticImageData;
+    alt: string;
+    /** Where in the picture the place is, as shares from its left and top. */
+    focus: [number, number];
+    place: string;
+  };
 };
 
 export type StationOnTheWay = {
@@ -34,8 +51,8 @@ export type StationOnTheWay = {
 type CarView = Omit<Car, "name"> & { name: string };
 
 /**
- * Where to and in which car: the headline is the form. Below it is the answer,
- * and the road with the stops that it takes.
+ * Where to and in which car. The place that somebody chooses is behind it all,
+ * the answer next to the headline and the road with its stops below.
  */
 export function TripPlanner({
   trips,
@@ -45,7 +62,6 @@ export function TripPlanner({
   statuses,
   units,
   locale,
-  children,
 }: {
   trips: TripView[];
   cars: CarView[];
@@ -54,29 +70,31 @@ export function TripPlanner({
   statuses: Content["network"]["status"];
   units: Content["units"];
   locale: Locale;
-  /** Where the photo was taken. */
-  children: ReactNode;
 }) {
   const [tripId, setTripId] = useState<TripId>(trips[0].id);
-  const [carId, setCarId] = useCar();
-  const { seek } = useScene();
-  const frame = useRef<HTMLDivElement>(null);
+  const [carId, setCarId] = useState<CarId>("avatr11");
+  /** Pictures load once somebody asks for their place, and then stay. */
+  const [seen, setSeen] = useState<TripId[]>([trips[0].id]);
+  const places = useRef<HTMLFieldSetElement>(null);
+  const carList = useRef<HTMLSelectElement>(null);
 
-  /** A new answer that the screen cannot hold is read from its start again. */
-  function readAgain() {
-    requestAnimationFrame(() => {
-      if (isLive() && frame.current!.offsetHeight > window.innerHeight) seek(0);
-    });
+  function go(id: TripId) {
+    setTripId(id);
+    setSeen((before) => (before.includes(id) ? before : [...before, id]));
   }
 
-  // The footer links to each trip.
+  // The menu and the footer link to each trip.
   useEffect(() => {
     function openLinked() {
       const hash = window.location.hash.slice(1);
       const linked = trips.find(({ id }) => tripAnchor(id) === hash);
-      if (linked) setTripId(linked.id);
+      if (linked) go(linked.id);
     }
 
+    // Somebody may have chosen before this ran, or the browser remembers it.
+    const chosen = places.current!.querySelector<HTMLInputElement>(":checked");
+    if (chosen) go(chosen.value as TripId);
+    setCarId(carList.current!.value as CarId);
     openLinked();
     window.addEventListener("hashchange", openLinked);
     return () => window.removeEventListener("hashchange", openLinked);
@@ -84,10 +102,14 @@ export function TripPlanner({
 
   const trip = trips.find(({ id }) => id === tripId)!;
   const car = cars.find(({ id }) => id === carId)!;
-  const plan = useMemo(
-    () => planTrip(trip, car, stations),
-    [trip, car, stations],
+  /** What this car makes of every trip. */
+  const plans = useMemo(
+    () => new Map(trips.map((one) => [one.id, planTrip(one, car, stations)])),
+    [trips, car, stations],
   );
+  const plan = plans.get(tripId)!;
+  const other =
+    plan.gap && cars.find((one) => !planTrip(trip, one, stations).gap);
 
   const say = sayIn({ text, units, locale });
   const stationOf = (id: string) => stations.find((one) => one.id === id)!;
@@ -111,108 +133,163 @@ export function TripPlanner({
     )
     .map(({ station }) => stationOf(station))
     .map(({ name, status }) =>
-      status === "confirmed" ? name : `${name} (${statuses[status].name})`,
+      status === "confirmed"
+        ? name
+        : withRemark(name, statuses[status].name, comma[locale]),
     );
 
   return (
-    <div ref={frame} data-content className="trips-frame shell">
-      <div>
-        <Eyebrow>{text.eyebrow}</Eyebrow>
-        <h2 className="trips-title mt-3 font-[450]">
-          <Around text={text.title[0]}>
-            <Choice
-              label={text.destination}
-              options={trips}
-              value={tripId}
-              onChange={(id: TripId) => {
-                setTripId(id);
-                readAgain();
-              }}
+    <>
+      <div className="trips-view -z-10">
+        {trips
+          .filter(({ id }) => seen.includes(id))
+          .map(({ id, photo }) => (
+            <Photo
+              key={id}
+              src={photo.src}
+              alt={photo.alt}
+              aria-hidden={id !== tripId}
+              sizes="(width < 30rem) 680px, (width < 48rem) 190vw, 120vw"
+              className="trips-photo"
+              data-shown={id === tripId}
+              style={
+                {
+                  "--at": photo.focus[0],
+                  "--height": photo.focus[1],
+                } as CSSProperties
+              }
             />
-          </Around>
-          <br />
-          <Around text={text.title[1]}>
-            <Choice
-              label={text.car}
-              options={cars}
-              value={carId}
-              onChange={(id: CarId) => {
-                setCarId(id);
-                readAgain();
-              }}
-            />
-          </Around>
-        </h2>
-        <p
-          role="status"
-          className="trips-verdict type-lead mt-4 text-white lg:mt-5"
-        >
-          {verdict({ plan, trip, car, say, stationOf, text })}
-        </p>
-        <p className="trips-road type-body mt-2 text-white/80">
-          {fill(
-            text.road,
-            trip.road,
-            say.km(trip.km),
-            fill(
-              units.metres,
-              formatNumber(Math.round(trip.highest.metres / 10) * 10, locale),
-            ),
-          )}
-        </p>
+          ))}
+        <div aria-hidden="true" className="trips-shade" />
       </div>
 
-      <RoadProfile
-        trip={trip}
-        plan={plan}
-        stations={trip.stops.map(({ station, km }) => ({
-          ...stationOf(station),
-          km,
-          statusName: statuses[stationOf(station).status].name,
-        }))}
-        text={text}
-        units={units}
-        locale={locale}
-        stopText={(stop) => say.stop(stop)}
-      />
+      <div className="trips-frame shell">
+        <div className="trips-head">
+          <Eyebrow>{text.eyebrow}</Eyebrow>
+          <h2 id="trips-title" className="type-title mt-3">
+            {fill(text.title[0], trip.name)}
+            <br />
+            <Around text={text.title[1]}>
+              <Choice
+                list={carList}
+                label={text.car}
+                options={cars}
+                value={carId}
+                onChange={setCarId}
+              />
+            </Around>
+          </h2>
+        </div>
 
-      <ol className="trips-stops">
-        {stops.map(({ id, name, charging, remarks }, index) => (
-          <li key={id} className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-volt text-sm font-medium text-black"
-            >
-              {formatNumber(index + 1, locale)}
-            </span>
-            <span className="text-base leading-6 tracking-tight">
-              <span className="font-medium">{name}</span>
-              <span className="block text-[0.9375rem] text-white/80">
-                {[charging, ...remarks].filter(Boolean).join(". ")}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ol>
+        <fieldset ref={places} className="trips-places">
+          <legend className="sr-only">{text.destination}</legend>
+          <div>
+            {trips.map(({ id, name, km }) => (
+              <label key={id}>
+                <input
+                  type="radio"
+                  name="destination"
+                  value={id}
+                  checked={id === tripId}
+                  onChange={() => go(id)}
+                  className="sr-only"
+                />
+                <span className="font-medium">{name}</span>
+                <span className="text-sm text-white/75">
+                  {plans.get(id)!.gap ? text.notYet : say.km(km)}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-      <div className="trips-notes text-[0.8125rem] leading-5 tracking-tight text-white/80">
-        <p className="max-w-[44rem]">
-          {/* On large screens the chart has no room for them. */}
-          <span aria-hidden="true" className="max-lg:hidden">
-            {stops.flatMap(({ name, remarks }) =>
-              remarks.map((remark) => `${name}: ${remark}. `),
+        <div className="trips-answer">
+          <div>
+            <p aria-live="polite" className="type-lead text-white">
+              {verdict({ plan, trip, car, say, stationOf, text })}
+            </p>
+            {other && (
+              <button
+                type="button"
+                onClick={() => setCarId(other.id)}
+                className={textAction}
+              >
+                {fill(text.withOther, other.name)}
+              </button>
             )}
-          </span>
-          {skipped.length > 0 && (
-            <>
-              {text.skipped}: {skipped.join(comma[locale])}.{" "}
-            </>
-          )}
-          {text.note}
-        </p>
-        {children}
+          </div>
+          <p className="type-body text-white/75">
+            {fill(
+              text.road,
+              trip.road,
+              say.km(trip.km),
+              fill(
+                units.metres,
+                formatNumber(Math.round(trip.highest.metres / 10) * 10, locale),
+              ),
+            )}
+          </p>
+        </div>
+
+        <RoadProfile
+          trip={trip}
+          plan={plan}
+          stations={trip.stops.map(({ station, km }) => ({
+            ...stationOf(station),
+            km,
+            statusName: statuses[stationOf(station).status].name,
+          }))}
+          text={text}
+          units={units}
+          locale={locale}
+          stopText={(stop) => say.stop(stop)}
+        />
+
+        <ol className="trips-stops">
+          {stops.map(({ id, name, charging, remarks }, index) => (
+            <li key={id} className="flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-volt text-sm font-medium text-black"
+              >
+                {formatNumber(index + 1, locale)}
+              </span>
+              <span className="text-base leading-6 tracking-tight">
+                <span className="font-medium">{name}</span>
+                <span className="block text-[0.9375rem] text-white/80">
+                  {[charging, ...remarks].filter(Boolean).join(". ")}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="trips-notes type-note text-white/75">
+          <p className="max-w-[44rem]">
+            {/* On large screens the chart has no room for them. */}
+            <span aria-hidden="true" className="max-lg:hidden">
+              {stops.flatMap(({ name, remarks }) =>
+                remarks.map((remark) => `${name}: ${remark}. `),
+              )}
+            </span>
+            {skipped.length > 0 && (
+              <>
+                {text.skipped}: {skipped.join(comma[locale])}.{" "}
+              </>
+            )}
+            {text.note}
+          </p>
+          <p className="trips-place">
+            <MapPinIcon
+              aria-hidden="true"
+              className="mt-0.75 size-3.5 shrink-0"
+              strokeWidth={1.75}
+            />
+            {trip.photo.place}
+          </p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -252,6 +329,9 @@ function sayIn({
   };
 }
 
+/** A battery level in % that deserves a word of warning. */
+const LITTLE = 10;
+
 function verdict({
   plan,
   trip,
@@ -282,14 +362,23 @@ function verdict({
     ].join(" ");
   }
 
-  if (stops.length === 0) return fill(text.direct, say.level(arrive));
-  return fill(
-    text.withStops,
-    say.stops(stops.length),
-    say.time(minutesOf(plan)),
-    say.level(arrive),
-  );
+  const answer =
+    stops.length === 0
+      ? fill(text.direct, say.level(arrive))
+      : fill(
+          text.withStops,
+          say.stops(stops.length),
+          say.time(minutesOf(plan)),
+          say.level(arrive),
+        );
+  return arrive < LITTLE ? `${answer} ${text.reserve}` : answer;
 }
+
+/** Some names end with a remark in brackets already. */
+const withRemark = (name: string, remark: string, comma: string) =>
+  name.endsWith(")")
+    ? `${name.slice(0, -1)}${comma}${remark})`
+    : `${name} (${remark})`;
 
 /** Puts an element where a text has `{}`. */
 function Around({ text, children }: { text: string; children: ReactNode }) {
@@ -305,11 +394,13 @@ function Around({ text, children }: { text: string; children: ReactNode }) {
 
 /** A choice in the middle of a headline, with the browser's own list. */
 function Choice<Id extends string>({
+  list,
   label,
   options,
   value,
   onChange,
 }: {
+  list: Ref<HTMLSelectElement>;
   label: string;
   options: { id: Id; name: string }[];
   value: Id;
@@ -326,6 +417,7 @@ function Choice<Id extends string>({
         strokeWidth={2.2}
       />
       <select
+        ref={list}
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value as Id)}

@@ -145,6 +145,21 @@ export function hasWords(text: string, words: string[]) {
   return words.every((word) => joined.includes(word));
 }
 
+const partsOf = (text: string) =>
+  plain(text)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+/** Whether each word of a query begins one in the text: Yazd, not sizdahom. */
+export function startsWords(text: string, query: string) {
+  const parts = partsOf(text);
+  const words = partsOf(query);
+  return (
+    words.length > 0 &&
+    words.every((word) => parts.some((part) => part.startsWith(word)))
+  );
+}
+
 /** 3.2 km, but 24 km. */
 export const kmDigits = (km: number, locale: Locale) =>
   formatNumber(km, locale, { maximumFractionDigits: km < 10 ? 1 : 0 });

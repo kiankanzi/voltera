@@ -2,10 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./scenes.css";
+@import "./sections.css";
 
-/* The page as a moving scene: parts stay pinned while the scroll position
-   drives them. With reduced motion, without JavaScript or in a very low window
-   the same content is a normal page. */
+/* Where a part of the page answers to the scroll position. With reduced motion,
+   without JavaScript or in a very low window it is just there. */
 @custom-variant live {
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and ((height >= 35rem) or ((width < 48rem) and (height >= 30rem))) {
     @slot;
@@ -32,8 +32,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-text);
-  --font-heading: var(--font-text);
+  --font-sans: var(--font-vazirmatn), sans-serif;
+  --font-heading: var(--font-vazirmatn), sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -54,14 +54,6 @@
 }
 
 :root {
-  /* The Persian font has no Latin letters and the Latin one no Persian ones,
-     so each takes over where the other has nothing. */
-  --font-text: var(--font-grotesk), var(--font-estedad), sans-serif;
-
-  &:lang(fa) {
-    --font-text: var(--font-estedad), var(--font-grotesk), sans-serif;
-  }
-
   /* For movement along the text, which has no logical property in CSS. */
   --flip: 1;
   --ltr: 1;
@@ -114,15 +106,17 @@
   html {
     @apply font-sans font-normal text-foreground antialiased;
     /* Seen only when a browser lets the page be pulled past its dark ends. */
-    background: #000;
-    font-feature-settings: "ss03"; /* round dots */
+    background: var(--color-night);
     /* What is scrolled to, or focused, stays clear of the header. */
     scroll-padding-top: var(--header);
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply overflow-x-clip bg-background;
+    @apply overflow-x-clip;
+
+    /* Where two dark sections meet on a fraction of a pixel, it shows through. */
+    background: var(--color-night);
   }
 
   :focus-visible {
@@ -134,12 +128,13 @@
     background: var(--color-volt);
     color: #000;
   }
+}
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
+/* To a place far away the page changes with a short fade (see lib/travel). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: ease;
 }
 
 /* ---------------------------------------------------------------- layout */
@@ -159,49 +154,59 @@
   scroll-margin-top: calc(var(--header) * -1);
 }
 
-/* ---------------------------------------------------------------- type */
+/* ---------------------------------------------------------------- type
+   Five sizes. The title is the one of the charging network. */
 
 @utility type-display {
-  font-size: clamp(2.25rem, 11.6vw, 5.5rem);
+  font-size: clamp(2.5rem, 11.4vw, 3.75rem);
   font-weight: 480;
-  line-height: 1;
-  letter-spacing: -0.017em;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
 
   @media (width >= 48rem) {
-    font-size: clamp(3.8rem, 6.11vw, 5.5rem);
+    font-size: clamp(3.5rem, min(6.2vw, 11svh), 6rem);
   }
 
   &:lang(fa) {
-    font-size: clamp(1.9375rem, 9.8vw, 5rem);
+    font-size: clamp(2.375rem, 10.6vw, 3.5rem);
     line-height: 1.32;
 
     @media (width >= 48rem) {
-      font-size: clamp(3.4rem, 5.5vw, 5rem);
+      font-size: clamp(3.25rem, min(5.8vw, 10svh), 5.5rem);
     }
   }
 }
 
-/* Headlines of the sections, from quiet to loud. */
-@utility type-section {
-  font-size: clamp(2.375rem, 1.5rem + 3.4vw, 4.5rem);
+@utility type-title {
+  font-size: clamp(2.5rem, 1.3rem + 5vw, 4.75rem);
   font-weight: 450;
-  line-height: 1.02;
-  letter-spacing: -0.032em;
+  line-height: 0.98;
+  letter-spacing: -0.038em;
+
+  @media (width >= 64rem) {
+    font-size: clamp(2.75rem, min(4.9vw, 7.4svh), 4.25rem);
+  }
 
   &:lang(fa) {
-    font-size: clamp(2.125rem, 1.4rem + 3vw, 4rem);
-    line-height: 1.35;
+    font-size: clamp(2.125rem, 1.1rem + 4.4vw, 4rem);
+    line-height: 1.3;
+
+    @media (width >= 64rem) {
+      font-size: clamp(2.375rem, min(4vw, 6svh), 3.5rem);
+    }
   }
 }
 
-@utility type-statement {
-  font-size: clamp(1.5rem, 1rem + 2vw, 2.625rem);
-  font-weight: var(--font-weight-normal);
-  line-height: 1.2;
+/* Names in lists, like those of the cities in the network. */
+@utility type-name {
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
   letter-spacing: -0.03em;
 
   &:lang(fa) {
-    line-height: 1.65;
+    font-size: 1.375rem;
+    line-height: 1.6;
   }
 }
 
@@ -212,15 +217,26 @@
   letter-spacing: -0.026em;
 
   &:lang(fa) {
-    line-height: 1.75;
+    line-height: 1.8;
   }
 }
 
 @utility type-body {
   font-size: 1rem;
   font-weight: var(--font-weight-normal);
-  line-height: 1.375;
-  letter-spacing: -0.03em;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+
+  &:lang(fa) {
+    line-height: 1.8;
+  }
+}
+
+@utility type-note {
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-normal);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
 
   &:lang(fa) {
     line-height: 1.75;
@@ -244,69 +260,4 @@ p:lang(fa) {
   border: 1px solid rgb(255 255 255 / 0.09);
   background: linear-gradient(rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.05));
   backdrop-filter: blur(16px);
-}
-
-/* ---------------------------------------------------------------- first screen
-   Plays once on load. What moves with the scroll is in scenes.css. */
-
-@property --charge {
-  syntax: "<integer>";
-  inherits: true;
-  initial-value: 100;
-}
-
-.charge-value::before {
-  counter-reset: charge var(--charge);
-  content: counter(charge) "%";
-}
-
-.charge-value:lang(fa)::before {
-  content: counter(charge, persian) "٪";
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rise {
-    animation: rise 0.9s var(--ease-volt) calc(var(--i, 0) * 90ms) backwards;
-  }
-
-  .appear {
-    animation: appear 0.8s var(--ease-volt) var(--delay, 0ms) backwards;
-  }
-
-  .hatch {
-    animation: draw 0.7s var(--ease-volt) calc(700ms + var(--i) * 45ms)
-      backwards;
-  }
-
-  .sweep {
-    animation: draw 1.2s var(--ease-volt) 600ms backwards;
-  }
-
-  .charge-value {
-    animation: charge 1.4s cubic-bezier(0.33, 1, 0.68, 1) 600ms backwards;
-  }
-}
-
-@keyframes rise {
-  from {
-    translate: 0 105%;
-  }
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-@keyframes charge {
-  from {
-    --charge: 0;
-  }
 }

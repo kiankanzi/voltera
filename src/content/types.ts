@@ -1,4 +1,5 @@
 import type { Plug } from "@/content/stations/types";
+import type { LensId } from "@/lib/lenses";
 import type { Status } from "@/lib/stations";
 
 /**
@@ -42,8 +43,10 @@ export type Content = {
     percent: string;
   };
 
-  /** Between the name of a photographer and the licence of the photo. */
+  /** the photographer */
   photoBy: string;
+  /** Said of a photo whose licence asks for it. */
+  photoEdited: string;
 
   header: {
     skip: string;
@@ -52,45 +55,88 @@ export type Content = {
     menu: string;
     openMenu: string;
     closeMenu: string;
-    links: Link[];
+    /** `menu`: what the item opens besides its section. */
+    links: (Link & { menu?: MenuId })[];
+    /** label of the item */
+    more: string;
     action: Link;
   };
 
   hero: {
-    title: Lines;
+    title: string;
     /** stations, towns */
     text: string;
-    action: Link;
-    trip: Link;
-    /** The dial shows a trip with one of the cars: its name */
-    status: {
-      title: string;
-      level: string;
-      charging: string;
-      onTheWay: string;
-    };
-    /** The start, two stations on the way and the end. */
-    journey: [string, string, string, string];
+    /** destination, distance */
+    route: string;
+    /** car, stops, time */
+    with: string;
+    /** The link to its trip. */
+    trip: string;
+  };
+
+  /** The search on the first screen. */
+  search: {
+    label: string;
+    placeholder: string;
+    submit: string;
+    none: string;
+    all: string;
+    cities: string;
   };
 
   about: {
     eyebrow: string;
     title: Lines;
+    /** stations, towns */
     text: string;
-    action: Link;
-    points: {
-      /** `title`: stations, towns */
-      stations: Point;
-      /** `text`: confirmed stations */
-      certainty: Point;
-      networks: Point;
-      plugs: Point;
+    /** What the switches do; each is one of the lenses. */
+    sizeBy: string;
+    lenses: Record<LensId, string>;
+    /** What the pictures say, in one sentence for each lens. */
+    readings: {
+      /** stations of the first two areas, all, their names */
+      all: string;
+      /** Before it, as long as no picture is open. */
+      sizes: string;
+      /** stations, power that counts as fast, the strongest, their power */
+      fast: string;
+      /** stations */
+      confirmed: string;
+      /** For a network: stations, network, area */
+      onlyIn: string;
+      /** For a network: network, areas, area with the most, its stations */
+      everywhere: string;
+      /** For a network: stations of the area with the most, all, network, area */
+      mostIn: string;
     };
+    /** In the place of a number of stations. */
+    none: string;
+    /** lens, area */
+    noneHere: string;
+    fast: string;
+    /** After `fast` where there is room: power of the strongest */
+    upTo: string;
+    confirmed: string;
+    /** stations with such a plug */
+    gbt: string;
+    ccs2: string;
+    /** For stations of which no source names the network. */
+    otherNetworks: string;
+    /** Below a part of the stations: all of the area */
+    ofAll: Counted;
+    /** The last name of a list */
+    and: string;
+    /** After the first names of a list */
+    moreTowns: string;
+    moreStations: string;
+    /** stations of the area */
+    onMap: string;
+    all: string;
   };
 
   services: {
     eyebrow: string;
-    title: string;
+    title: Lines;
     /** `text` of the fast ones: stations, power of the strongest */
     items: {
       id: ServiceId;
@@ -115,8 +161,14 @@ export type Content = {
     /** stops, time, battery level on arrival */
     withStops: string;
     stops: Counted;
+    /** After it, if the car arrives with very little. */
+    reserve: string;
     /** name of the car */
     impossible: string;
+    /** In place of the distance to where the chosen car cannot go. */
+    notYet: string;
+    /** name of a car that gets there */
+    withOther: string;
     /** start and end of the gap, its length */
     gap: string;
     /** how far before the end of the gap */
@@ -127,9 +179,7 @@ export type Content = {
     /** the road, its length, height of the highest point */
     road: string;
     chart: string;
-    /** battery level on arrival and on leaving */
-    fromTo: string;
-    /** the same, and the time that it takes */
+    /** battery level on arrival and on leaving, and the time that it takes */
     stop: string;
     atKm: string;
     skipped: string;
@@ -143,22 +193,10 @@ export type Content = {
     eyebrow: string;
     title: string;
     steps: Record<"find" | "charge" | "pay", Point>;
-  };
-
-  /** The app on the phone in "How it works". */
-  demo: {
-    clock: string;
-    search: string;
-    /** distance from the example's start */
-    distance: string;
-    charging: string;
-    level: string;
-    timeLeft: string;
-    added: string;
-    done: string;
-    receipt: { time: string; charger: string; station: string; car: string };
-    example: string;
-    actions: { find: string; charge: string; pay: string; paid: string };
+    /** What to pay with at the stations of MAPNA. */
+    app: Link;
+    /** name of a city */
+    open: string;
   };
 
   /** The stations themselves are in `content/stations`. */
@@ -227,36 +265,6 @@ export type Content = {
     note: string;
   };
 
-  plans: {
-    eyebrow: string;
-    title: Lines;
-    flexible: { name: string; text: string; features: string[]; action: Link };
-    support: {
-      title: string;
-      /** `text`: stations of MAPNA */
-      payment: { title: string; text: string; others: string; action: Link };
-      road: { title: string; numbers: { number: string; label: string }[] };
-    };
-  };
-
-  calculator: {
-    car: string;
-    /** its size */
-    battery: string;
-    /** as its maker states it */
-    range: string;
-    charger: string;
-    chargers: { label: string; kw: number }[];
-    from: string;
-    to: string;
-    time: string;
-    energy: string;
-    reach: string;
-    /** a distance */
-    about: string;
-    note: string;
-  };
-
   closing: {
     /** kilometres */
     eyebrow: string;
@@ -268,11 +276,11 @@ export type Content = {
   };
 
   footer: {
+    line: string;
     stations: string;
     trips: string;
-    /** name of the destination */
-    tripTo: string;
     help: { title: string; links: Link[] };
+    contact: string;
     updates: {
       title: string;
       label: string;
@@ -282,12 +290,8 @@ export type Content = {
       invalid: string;
       notConnected: string;
     };
-    /** Without an address (`null`) the icon is no link yet. */
-    socials: { id: SocialId; label: string; href: string | null }[];
     location: string;
     copyright: string;
-    phone: string;
-    example: string;
   };
 
   notFound: { title: string; text: string; action: string };
@@ -299,6 +303,9 @@ export type OtherLanguage = {
   short: string;
   href: "/" | "/en";
 };
+
+/** The lists that the menu of the header can open. */
+export type MenuId = "trips" | "stations";
 
 export type ServiceId = "fast" | "home" | "public" | "app";
 export type SocialId = "instagram" | "telegram" | "aparat" | "linkedin";

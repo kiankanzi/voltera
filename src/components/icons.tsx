@@ -39,20 +39,6 @@ export function ArrowOut({ className, ...props }: IconProps) {
   );
 }
 
-export function ArrowHook({ className, ...props }: IconProps) {
-  return (
-    <LineIcon
-      viewBox="0 0 18 18"
-      strokeWidth={1.4}
-      className={cn(directional, className)}
-      {...props}
-    >
-      <path d="M9.3 3.2H5.2a4.4 4.4 0 0 0 0 8.8h11.4" />
-      <path d="m13.2 8.5 3.5 3.5-3.5 3.5" />
-    </LineIcon>
-  );
-}
-
 export function Bolt(props: IconProps) {
   return (
     <LineIcon {...props}>

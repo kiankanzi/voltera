@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 
-import { ArrowSwap } from "@/components/pill-link";
+import { ArrowOut } from "@/components/icons";
 import type { Content } from "@/content/types";
 import { mobileNumber } from "@/lib/phone";
 import { cn } from "@/lib/utils";
@@ -67,9 +67,9 @@ export function UpdatesForm({ text }: { text: Content["footer"]["updates"] }) {
         <button
           type="submit"
           aria-label={text.submit}
-          className="group relative grid size-13 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full bg-white text-black"
+          className="group relative grid size-13 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full bg-volt text-black"
         >
-          <ArrowSwap className="size-3.5" />
+          <ArrowOut className="size-3.5" />
         </button>
       </div>
       <p

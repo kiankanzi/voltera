@@ -5,10 +5,6 @@ import { estimateCharge } from "@/lib/charge";
 /** How much of its stated range a car reaches on a motorway. */
 const MOTORWAY_SHARE = 0.65;
 
-/** How far a part of its battery, in %, takes a car on a level motorway. */
-export const motorwayKm = (car: Pick<Car, "km">, percent: number) =>
-  (car.km * MOTORWAY_SHARE * percent) / 100;
-
 /** What a metre of climbing takes, and what a metre downhill gives back. */
 const KWH_PER_METRE_UP = 0.006;
 const KWH_PER_METRE_DOWN = 0.0033;

@@ -11,7 +11,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { isLive, useScene } from "@/components/scene";
 import type {
   StationOnTheWay,
   TripView,
@@ -26,8 +25,8 @@ const TOP_METRES = 2900;
 const BOTTOM_METRES = -150;
 const MORPH_MS = 700;
 
-/** The stretch of the pinned scene in which the car drives. */
-const DRIVE = { start: 0.1, end: 0.92 };
+/** How long the car takes, once the road is in sight or has changed. */
+const DRIVE_MS = 3600;
 
 /** From the top, 0 to 1. */
 const heightAt = (metres: number) =>
@@ -52,8 +51,8 @@ type StationMark = StationOnTheWay & { km: number; statusName: string };
 
 /**
  * The road from Tehran as a line along its heights, with its stations and
- * towns at their true distances. As the page scrolls, a car drives along it
- * and its battery empties and fills.
+ * towns at their true distances. A car drives along it once, and its battery
+ * empties and fills.
  */
 export function RoadProfile({
   trip,
@@ -90,20 +89,17 @@ export function RoadProfile({
   const percent = (level: number) =>
     fill(units.percent, formatNumber(Math.round(level), locale));
 
-  const { listen } = useScene();
-  const pinned = useRef(0);
   const level = useRef<HTMLSpanElement>(null);
+  const driven = useRef(1);
 
-  const showCar = useEffectEvent(() => {
+  const showCar = useEffectEvent((progress: number) => {
     const element = root.current!;
-    const progress = isLive()
-      ? clamp((pinned.current - DRIVE.start) / (DRIVE.end - DRIVE.start))
-      : 1;
+    driven.current = progress;
     const moment = driveOf(plan, trip.km)(progress);
     const share = moment.km / trip.km;
     element.style.setProperty("--car-x", share.toFixed(4));
     element.style.setProperty("--car-y", roadAt(share).toFixed(4));
-    element.dataset.charging = String(moment.charging);
+    element.dataset.charging = String(moment.charging && progress < 1);
     level.current!.textContent = percent(moment.level);
   });
 
@@ -120,17 +116,36 @@ export function RoadProfile({
     };
   });
 
-  // The road and the plan change with the choices.
-  useEffect(() => showCar());
+  // While the line of the road moves, the car stays on it.
+  useEffect(() => showCar(driven.current));
 
-  useEffect(
-    () =>
-      listen(({ pin }) => {
-        pinned.current = pin;
-        showCar();
-      }),
-    [listen],
-  );
+  // A new trip is driven from its start, as soon as it can be seen.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      showCar(1);
+      return;
+    }
+    let frame = 0;
+    showCar(0);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const started = performance.now() + 350;
+        frame = requestAnimationFrame(function drive(time) {
+          const share = clamp((time - started) / DRIVE_MS);
+          showCar(share);
+          if (share < 1) frame = requestAnimationFrame(drive);
+        });
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(root.current!);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [trip.id, plan]);
 
   const { gap } = plan;
   const places = stations.map((station) => ({
@@ -395,7 +410,8 @@ function Reader({
                 <span>
                   {fill(
                     units.metres,
-                    number(Math.round(trip.heights[step] / 10) * 10),
+                    // Not "-0" a little below the sea.
+                    number(Math.round(trip.heights[step] / 10) * 10 || 0),
                   )}
                 </span>
               </>

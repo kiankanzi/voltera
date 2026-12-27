@@ -18,4 +18,4 @@ const plan = planTrip(
 );
 if (plan.gap) throw new Error("The example trip needs a way to get there");
 
-export const { stops, arrive } = plan;
+export const { stops } = plan;

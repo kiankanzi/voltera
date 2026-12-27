@@ -1,8 +1,7 @@
+import { Action } from "@/components/action";
 import { Eyebrow } from "@/components/eyebrow";
 import { Photo } from "@/components/photo";
 import { PhotoPlace } from "@/components/photo-place";
-import { PillLink } from "@/components/pill-link";
-import { Scene } from "@/components/scene";
 import { car, stops, trip } from "@/content/example";
 import { photos } from "@/content/photos";
 import type { Content } from "@/content/types";
@@ -14,16 +13,16 @@ export function Closing({ content }: { content: Content }) {
   const photo = photos.khajuBridge;
 
   return (
-    <Scene
+    <section
       data-surface="dark"
-      className="closing opens relative isolate overflow-clip bg-black text-white"
+      className="relative isolate overflow-clip bg-night text-white"
     >
       <div className="closing-photo">
         <Photo
           src={photo.src}
           alt={photo.alt[locale]}
           fill
-          sizes="(width < 48rem) 900px, max(116vw, 174vh)"
+          sizes="(width < 30rem) 680px, (width < 48rem) 900px, max(116vw, 174vh)"
           className="object-cover object-[50%_20%]"
         />
       </div>
@@ -39,8 +38,9 @@ export function Closing({ content }: { content: Content }) {
               fill(units.km, formatNumber(trip.km, locale)),
             )}
           </Eyebrow>
-          <h2 className="closing-title mt-3 font-[450] text-balance">
-            {closing.title[0]} <br className="max-md:hidden" />
+          <h2 className="closing-title type-display mt-3">
+            {closing.title[0]}
+            <br />
             {closing.title[1]}
           </h2>
         </div>
@@ -54,12 +54,12 @@ export function Closing({ content }: { content: Content }) {
               )}
             </p>
             <div className="flex shrink-0 flex-wrap gap-2">
-              <PillLink href={closing.primary.href} size="lg">
+              <Action href={closing.primary.href}>
                 {closing.primary.label}
-              </PillLink>
-              <PillLink href={closing.secondary.href} size="lg" tone="glass">
+              </Action>
+              <Action href={closing.secondary.href} tone="glass">
                 {closing.secondary.label}
-              </PillLink>
+              </Action>
             </div>
           </div>
           <PhotoPlace
@@ -69,6 +69,6 @@ export function Closing({ content }: { content: Content }) {
           />
         </div>
       </div>
-    </Scene>
+    </section>
   );
 }

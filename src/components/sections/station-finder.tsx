@@ -18,7 +18,7 @@ import type { Content, Locale } from "@/content/types";
 import { areaAnchor } from "@/lib/anchors";
 import { fill, formatCount, formatNumber } from "@/lib/format";
 import { kmBetween } from "@/lib/geo";
-import { afterJump, moveTo, reveal } from "@/lib/list-scroll";
+import { afterJump, moveTo, reveal, scrollsAlone } from "@/lib/list-scroll";
 import {
   FAST_KW,
   hasWords,
@@ -31,6 +31,7 @@ import {
   type SocketId,
   type StationView,
 } from "@/lib/stations";
+import { isLink } from "@/lib/travel";
 import { useLocation } from "@/lib/use-location";
 
 /** Further away than this, the nearest station is no use to anybody. */
@@ -131,28 +132,33 @@ export function StationFinder({
     if (opens && group) afterJump(() => moveTo(group));
   }
 
-  // The footer links to each area.
+  // There are links to each area and to all of them. Who goes back or forward
+  // finds the area again too, but the page stays where it is.
   useEffect(() => {
-    function openLinked() {
+    function openLinked(event?: HashChangeEvent) {
       const hash = window.location.hash.slice(1);
       const linked = areas.find(({ id }) => areaAnchor(id) === hash);
-      if (!linked) return;
+      const toAll = hash === "network" && event && isLink(event);
+      if (!linked && !toAll) return;
       flushSync(() => {
         setQuery("");
         setFast(false);
         setSocket(null);
         setPicked(null);
         setShowAll(false);
-        setOpenArea(linked.id);
+        setOpenArea(linked?.id ?? null);
       });
+      if (!linked) return;
       const group = list.current!.querySelector<HTMLElement>(
         `[data-area="${linked.id}"]`,
       );
-      if (group) afterJump(() => moveTo(group));
+      if (group && (!event || isLink(event) || scrollsAlone(group))) {
+        afterJump(() => moveTo(group));
+      }
     }
 
     // Not while React is still busy with the first render.
-    const first = window.setTimeout(openLinked);
+    const first = window.setTimeout(() => openLinked());
     window.addEventListener("hashchange", openLinked);
     return () => {
       window.clearTimeout(first);

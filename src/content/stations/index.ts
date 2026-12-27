@@ -86,11 +86,15 @@ export const operators: Record<OperatorId, InBothLanguages> = {
 const open = stations.filter((station) => isOpen(statusOf(station)));
 
 /** What the texts of the page say about the network, counted here. */
+const STRONGEST = Math.max(...open.map(strongest));
+
 export const facts = {
   stations: open.length,
   towns:
     cities.length + new Set(open.flatMap(({ town }) => town?.en ?? [])).size,
   confirmed: open.filter((station) => statusOf(station) === "confirmed").length,
   fast: open.filter(isFast).length,
-  strongest: Math.max(...open.map(strongest)),
+  strongest: STRONGEST,
+  atStrongest: open.filter((station) => strongest(station) === STRONGEST)
+    .length,
 };

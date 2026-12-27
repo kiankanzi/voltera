@@ -1,13 +1,21 @@
+import { isJumping, scrolling } from "@/lib/travel";
+
 /**
  * Moves the list of stations. On large screens it scrolls inside its column. On
  * phones it is part of the page and passes under the map, which stays on top.
  */
+
+/** Between the map and the first line below it, in pixels. */
+const BREATH = 16;
 
 function columnOf(entry: HTMLElement) {
   const column = entry.closest<HTMLElement>("[data-list]")!;
   const scrolls = getComputedStyle(column).overflowY === "auto";
   return { column, scrolls };
 }
+
+/** Whether the list moves by itself and leaves the page where it is. */
+export const scrollsAlone = (entry: HTMLElement) => columnOf(entry).scrolls;
 
 /** The part of the screen in which the list can be seen. */
 function visiblePart(entry: HTMLElement) {
@@ -29,26 +37,33 @@ function visiblePart(entry: HTMLElement) {
 export function moveTo(
   entry: HTMLElement,
   top = visiblePart(entry).top,
-  behavior: ScrollBehavior = "auto",
+  behavior?: ScrollBehavior,
 ) {
+  // The list may have changed again before this frame.
+  if (!entry.isConnected) return;
   const { column, scrolls } = columnOf(entry);
   const now = entry.getBoundingClientRect().top;
 
   if (scrolls) {
-    column.scrollBy({ top: now - top, behavior });
+    column.scrollBy({ top: now - top, behavior: behavior ?? "instant" });
     return;
   }
 
-  // Once its end is on the screen the section stands still while the page
-  // scrolls on. So the goal is where the section starts, which always moves.
-  const view = column.closest<HTMLElement>("section")!;
-  const inView = now - view.getBoundingClientRect().top;
-  const endReached = Math.min(0, window.innerHeight - view.offsetHeight);
-  const start = Math.max(top - inView, endReached);
+  // Not past the end of the section, where the next one would come in.
+  const { bottom } = column.closest("section")!.getBoundingClientRect();
+  const most = Math.max(0, bottom - window.innerHeight);
   window.scrollBy({
-    top: view.parentElement!.getBoundingClientRect().top - start,
-    behavior,
+    top: Math.min(now - top, most),
+    behavior: behavior ?? scrolling(),
   });
+}
+
+/** Brings the list into sight on a phone, with the line above that counts it. */
+export function showList(list: HTMLElement, count: HTMLElement) {
+  if (columnOf(list).scrolls) return;
+  const above =
+    list.getBoundingClientRect().top - count.getBoundingClientRect().top;
+  moveTo(list, visiblePart(list).top + above + BREATH);
 }
 
 /**
@@ -56,7 +71,8 @@ export function moveTo(
  * still running, the browser would drop it if it came in the same frame.
  */
 export function afterJump(scroll: () => void) {
-  requestAnimationFrame(() => requestAnimationFrame(scroll));
+  if (isJumping()) scroll();
+  else requestAnimationFrame(() => requestAnimationFrame(scroll));
 }
 
 /** The name of an area may stay in sight above its stations. */
@@ -69,6 +85,7 @@ function headingAbove(entry: HTMLElement) {
 
 /** Scrolls only as far as it takes to see the whole entry. */
 export function reveal(entry: HTMLElement) {
+  if (!entry.isConnected) return;
   const visible = visiblePart(entry);
   const highest = visible.top + headingAbove(entry);
   const { top, bottom, height } = entry.getBoundingClientRect();
