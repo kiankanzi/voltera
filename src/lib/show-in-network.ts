@@ -4,9 +4,12 @@ import { startFrom, travel } from "@/lib/travel";
 /**
  * Hands a search to the network section and goes there. The section has its own
  * search, so this writes into its field as a visitor would. `pick` opens the
- * first station that it finds.
+ * first station that it finds, `filter` is the name of a filter to press.
  */
-export function showInNetwork(query: string, { pick }: { pick: boolean }) {
+export function showInNetwork(
+  query: string,
+  { pick = false, filter: wanted }: { pick?: boolean; filter?: string },
+) {
   const network = document.getElementById("network")!;
   const field = network.querySelector<HTMLInputElement>(
     'input[type="search"]',
@@ -22,6 +25,11 @@ export function showInNetwork(query: string, { pick }: { pick: boolean }) {
     field
       .form!.querySelectorAll<HTMLButtonElement>('button[aria-pressed="true"]')
       .forEach((filter) => filter.click());
+    if (wanted) {
+      [...field.form!.querySelectorAll<HTMLButtonElement>("[aria-pressed]")]
+        .find(({ textContent }) => textContent === wanted)
+        ?.click();
+    }
 
     const write = Object.getOwnPropertyDescriptor(
       HTMLInputElement.prototype,

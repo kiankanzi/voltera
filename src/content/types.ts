@@ -1,6 +1,6 @@
 import type { Plug } from "@/content/stations/types";
 import type { LensId } from "@/lib/lenses";
-import type { Status } from "@/lib/stations";
+import type { SocketId, Status } from "@/lib/stations";
 
 /**
  * What every language has to say. `fa.ts` and `en.ts` each fill in all of it.
@@ -66,12 +66,26 @@ export type Content = {
     title: string;
     /** stations, towns */
     text: string;
-    /** destination, distance */
-    route: string;
-    /** car, stops, time */
-    with: string;
+  };
+
+  /** The trip and the car that every section speaks of. */
+  journey: {
+    label: string;
+    destination: string;
+    car: string;
+    /** size of the battery, in the list of the cars */
+    battery: string;
+    distance: string;
+    charging: string;
+    /** In the place of a time. */
+    arrival: string;
     /** The link to its trip. */
-    trip: string;
+    plan: string;
+    directions: string;
+    share: string;
+    shared: string;
+    /** the address, which somebody has to copy by hand */
+    notShared: string;
   };
 
   /** The search on the first screen. */
@@ -137,6 +151,24 @@ export type Content = {
   services: {
     eyebrow: string;
     title: Lines;
+    /** What a number about a service says. */
+    facts: {
+      /** name of the car */
+      night: string;
+      nightKm: string;
+      /** two battery levels, power */
+      fast: string;
+      /** towns */
+      towns: string;
+      confirmed: string;
+      /** all destinations, name of the car */
+      reachable: string;
+      destinations: Counted;
+      /** name of the farthest of them */
+      farthest: string;
+    };
+    /** Below numbers that are worked out for a car. */
+    estimate: string;
     /** `text` of the fast ones: stations, power of the strongest */
     items: {
       id: ServiceId;
@@ -176,11 +208,18 @@ export type Content = {
     nearlyEmpty: string;
     /** length of the gap, on the chart */
     noStation: string;
-    /** the road, its length, height of the highest point */
-    road: string;
+    /** what the height of the highest point is measured from */
+    above: string;
+    /** no stops */
+    none: string;
     chart: string;
     /** battery level on arrival and on leaving, and the time that it takes */
     stop: string;
+    full: string;
+    onMap: string;
+    /** Two more numbers about the road. */
+    highest: string;
+    stretch: string;
     atKm: string;
     skipped: string;
     reported: string;
@@ -193,6 +232,14 @@ export type Content = {
     eyebrow: string;
     title: string;
     steps: Record<"find" | "charge" | "pay", Point>;
+    /** What the sockets of cars look like. */
+    socket: {
+      question: string;
+      about: Record<SocketId, string>;
+      /** name of the socket */
+      alt: string;
+      power: string;
+    };
     /** What to pay with at the stations of MAPNA. */
     app: Link;
     /** name of a city */
@@ -269,14 +316,18 @@ export type Content = {
     /** kilometres */
     eyebrow: string;
     title: Lines;
-    /** name of the car, stops */
+    /** name of the car, destination, stops */
     text: string;
+    /** name of the car, destination */
+    direct: string;
+    notYet: string;
     primary: Link;
     secondary: Link;
   };
 
   footer: {
     line: string;
+    nearby: string;
     stations: string;
     trips: string;
     help: { title: string; links: Link[] };

@@ -12,7 +12,16 @@ const tones = {
   night: "bg-night text-white hover:bg-[#16252d]",
 };
 
-/** A step to take: one height and one shape on the whole page. */
+type Tone = keyof typeof tones;
+
+/** How a step looks, for buttons too: one height and one shape everywhere. */
+export const actionStyle = (tone: Tone, className?: string) =>
+  cn(
+    "inline-flex h-12 shrink-0 items-center justify-center gap-2.5 rounded-full px-6 text-base font-medium tracking-tight whitespace-nowrap max-[20rem]:h-auto max-[20rem]:min-h-12 max-[20rem]:max-w-full max-[20rem]:shrink max-[20rem]:py-2 max-[20rem]:whitespace-normal transition-colors duration-200",
+    tones[tone],
+    className,
+  );
+
 export function Action({
   tone = "volt",
   external = false,
@@ -20,7 +29,7 @@ export function Action({
   children,
   ...props
 }: ComponentPropsWithRef<"a"> & {
-  tone?: keyof typeof tones;
+  tone?: Tone;
   /** Leaves the page: opens a new tab and shows an arrow. */
   external?: boolean;
 }) {
@@ -28,11 +37,7 @@ export function Action({
     <a
       {...props}
       {...(external && { target: "_blank", rel: "noreferrer" })}
-      className={cn(
-        "inline-flex h-12 shrink-0 items-center justify-center gap-2.5 rounded-full px-6 text-base font-medium tracking-tight whitespace-nowrap transition-colors duration-200",
-        tones[tone],
-        className,
-      )}
+      className={actionStyle(tone, className)}
     >
       {children}
       {external && <ArrowOut className="size-3" />}

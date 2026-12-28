@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDownIcon, MenuIcon, XIcon } from "lucide-react";
+import { CarFrontIcon, ChevronDownIcon, MenuIcon, XIcon } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -12,8 +12,10 @@ import {
 } from "react";
 
 import { Action } from "@/components/action";
+import { useJourney } from "@/components/journey";
 import { LanguageLink } from "@/components/language-link";
 import { Logo } from "@/components/logo";
+import { CarChoice, Field } from "@/components/sections/journey-console";
 import {
   Sheet,
   SheetClose,
@@ -98,6 +100,14 @@ export function SiteHeader({
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
+          <span className="site-car">
+            <CarFrontIcon
+              aria-hidden="true"
+              className="size-4.5"
+              strokeWidth={1.5}
+            />
+            <CarChoice />
+          </span>
           <LanguageLink
             language={otherLanguage}
             short
@@ -278,6 +288,7 @@ function MobileMenu({
   otherLanguage: OtherLanguage;
   dir: Content["dir"];
 }) {
+  const { text: journey } = useJourney();
   const followedLink = useRef(false);
   const follow = () => {
     followedLink.current = true;
@@ -361,6 +372,9 @@ function MobileMenu({
               </li>
             ))}
           </ul>
+          <Field label={journey.car} className="site-menu-car">
+            <CarChoice />
+          </Field>
           <div className="mt-auto flex gap-2 pt-8">
             <SheetClose asChild>
               <Action

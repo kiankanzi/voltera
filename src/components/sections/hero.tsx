@@ -1,26 +1,22 @@
 import { Photo } from "@/components/photo";
+import { JourneyConsole } from "@/components/sections/journey-console";
 import { StationSearch } from "@/components/sections/station-search";
-import { car, stops, trip } from "@/content/example";
 import { photos } from "@/content/photos";
-import { facts, stations } from "@/content/stations";
+import { facts } from "@/content/stations";
 import type { Content } from "@/content/types";
-import { areaAnchor, tripAnchor } from "@/lib/anchors";
-import { fill, formatCount, formatNumber } from "@/lib/format";
+import { areaAnchor } from "@/lib/anchors";
+import { fill, formatNumber } from "@/lib/format";
 import { stationIndex } from "@/lib/station-index";
-import { minutesOf } from "@/lib/trip";
 
 /** The large cities come first in the index, the rest of the country after. */
 const CITIES = 5;
 
-const firstStop = stations.find(({ id }) => id === stops[0].station)!;
-
-/** One screen: Tehran at night, the search, and a real road out of the city. */
+/** One screen: Tehran at night, the search, and a road out of the city. */
 export function Hero({ content }: { content: Content }) {
-  const { hero, search, trips: tripTexts, network, units, locale } = content;
+  const { hero, search, network, units, locale } = content;
   const photo = photos.miladTower;
   const index = stationIndex(locale);
   const number = (value: number) => formatNumber(value, locale);
-  const km = (value: number) => fill(units.km, number(value));
 
   return (
     <section
@@ -71,59 +67,7 @@ export function Hero({ content }: { content: Content }) {
           </nav>
         </div>
 
-        {/* The stations on the way to Isfahan, at their true distances. */}
-        <div className="route-line">
-          <div className="route-head">
-            <p>
-              <span className="font-medium text-white">
-                {fill(hero.route, trip.name[locale], km(trip.km))}
-              </span>
-              <span className="route-with">
-                {fill(
-                  hero.with,
-                  car.name[locale],
-                  formatCount(stops.length, tripTexts.stops, locale),
-                  fill(
-                    units.minutes,
-                    number(Math.round(minutesOf({ stops }) / 5) * 5),
-                  ),
-                )}
-              </span>
-            </p>
-            <a href={`#${tripAnchor(trip.id)}`} className="route-link">
-              {hero.trip}
-            </a>
-          </div>
-          <div aria-hidden="true" className="route-track">
-            <span className="route-light" />
-            <span
-              className="route-end"
-              style={{ "--x": 0 } as React.CSSProperties}
-            />
-            {trip.stops.map(({ station, km }) => (
-              <span
-                key={station}
-                className="route-stop"
-                data-stop={stops.some((stop) => stop.station === station)}
-                style={{ "--x": km / trip.km } as React.CSSProperties}
-              />
-            ))}
-            <span
-              className="route-end"
-              style={{ "--x": 1 } as React.CSSProperties}
-            />
-          </div>
-          <div className="route-names">
-            <span>{tripTexts.from}</span>
-            <span
-              className="route-place"
-              style={{ "--x": stops[0].km / trip.km } as React.CSSProperties}
-            >
-              {firstStop.name[locale]}
-            </span>
-            <span>{trip.name[locale]}</span>
-          </div>
-        </div>
+        <JourneyConsole />
       </div>
     </section>
   );

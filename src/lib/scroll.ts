@@ -1,22 +1,3 @@
-/**
- * Keeps an element where it is on the screen for a while: what closes above it
- * would pull it away from the finger that tapped it.
- */
-export function holdInPlace(element: HTMLElement, ms: number) {
-  const topOf = () => element.getBoundingClientRect().top;
-  const top = topOf();
-  const end = performance.now() + ms;
-
-  function hold(now: number) {
-    const moved = topOf() - top;
-    if (Math.abs(moved) >= 0.5) {
-      window.scrollBy({ top: moved, behavior: "instant" });
-    }
-    if (now < end) requestAnimationFrame(hold);
-  }
-  requestAnimationFrame(hold);
-}
-
 const INERTIA_MS = 90;
 const SETTLED = 0.0005;
 

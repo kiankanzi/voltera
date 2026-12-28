@@ -2,6 +2,7 @@ import type { ComponentType, CSSProperties, SVGProps } from "react";
 
 import { Aparat, Instagram, LinkedIn, Telegram } from "@/components/icons";
 import { LanguageLink } from "@/components/language-link";
+import { NearestStation } from "@/components/nearest-station";
 import { Logo } from "@/components/logo";
 import { UpdatesForm } from "@/components/updates-form";
 import { company as ownDetails } from "@/content/company";
@@ -58,8 +59,8 @@ export function SiteFooter({
   ];
 
   return (
-    <footer data-surface="dark" className="relative -mt-px bg-night text-white">
-      <div className="shell pt-16 pb-6 lg:pt-20">
+    <footer data-surface="dark" className="footer text-white">
+      <div className="footer-panel">
         <div className="footer-top">
           <a
             href="#top"
@@ -69,6 +70,9 @@ export function SiteFooter({
             <Logo className="w-44 max-w-full lg:w-56" />
           </a>
           <p className="type-lead text-white/85">{footer.line}</p>
+          <NearestStation filter={content.network.nearby}>
+            {footer.nearby}
+          </NearestStation>
         </div>
 
         {(reachable || updates) && (

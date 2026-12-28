@@ -49,9 +49,21 @@ export const en: Content = {
   hero: {
     title: "Explore Iran by Electric Car",
     text: "Charge smarter. Drive further. {} charging stations in {} Iranian cities and along the freeways, on one map.",
-    route: "Tehran to {}, {}",
-    with: "In an {}, {} and about {} of charging",
-    trip: "Plan a trip",
+  },
+
+  journey: {
+    label: "Your trip from Tehran",
+    destination: "Destination",
+    car: "Your car",
+    battery: "{} battery",
+    distance: "Distance",
+    charging: "Charging on the way",
+    arrival: "Battery on arrival",
+    plan: "See the trip",
+    directions: "Route in Google Maps",
+    share: "Share this trip",
+    shared: "Link to the trip copied",
+    notShared: "Link to this trip: {}",
   },
 
   search: {
@@ -105,19 +117,33 @@ export const en: Content = {
   services: {
     eyebrow: "Services",
     title: ["At Home, in Town", "and on the Road"],
+    facts: {
+      night: "of the {} battery in an 8-hour night",
+      nightKm: "of freeway driving from that one night",
+      fast: "from {} to {} on {}",
+      towns: "in {} cities and along the freeways",
+      confirmed: "listed by at least two sources",
+      reachable: "of {} within reach in the {}",
+      destinations: {
+        one: "{}\u00a0destination",
+        other: "{}\u00a0destinations",
+      },
+      farthest: "to {}, the farthest of them",
+    },
+    estimate: "Our estimate. Temperature, speed and the car itself change it.",
     items: [
       {
         id: "home",
         title: "Home Charging",
         tag: "Overnight",
-        text: "A Luna GRE is full in about 8 hours on a 7 kW home charger. Plug in at night, set off in the morning.",
+        text: "Plug in at night, set off in the morning. A 7\u00a0kW home charger puts about 45\u00a0kWh into the battery overnight.",
         action: { label: "Plan a trip on a full battery", href: "#trips" },
       },
       {
         id: "fast",
         title: "Fast Charging",
         tag: "50 kW and more",
-        text: "{} stations on our list have a fast charger. On 60 kW, most electric cars sold in Iran go from 20% to 80% in 35 to 65 minutes.",
+        text: "{} stations on our list have a fast charger. Charging slows down above 80%, so on a trip it is usually better to drive on from there.",
         action: { label: "See the stations", href: "#network" },
       },
       {
@@ -157,10 +183,15 @@ export const en: Content = {
     notYet: "Not yet",
     withOther: "Try the {}",
     noStation: "{} without a working DC charger",
-    road: "{}, {}. The highest point is about {} above sea level.",
+    above: "Above sea level",
+    none: "No stops",
     chart:
       "Height of the road from Tehran to {}, with the charging stations on the way",
     stop: "{} to {} in {}",
+    full: "Full battery at the start",
+    onMap: "On the map",
+    highest: "Highest point",
+    stretch: "Without a DC charger",
     atKm: "km {}",
     skipped: "Other stations on this road",
     reported: "Only one source lists this station",
@@ -184,6 +215,17 @@ export const en: Content = {
         title: "Pay & Drive Away",
         text: "At MAPNA stations you pay with credit in the Sharinet app. Other networks have their own way to pay.",
       },
+    },
+    socket: {
+      question: "Which socket does your car have?",
+      about: {
+        gbt: "The Chinese standard, for fast charging. These cars have a second socket for slow charging.",
+        ccs2: "The European standard. The upper part is for slow charging, the two large pins below it for fast charging.",
+        type2:
+          "The European standard for slow charging. It is the upper part of CCS2.",
+      },
+      alt: "The {} socket of a car, seen from the front",
+      power: "The green pins carry the power.",
     },
     app: {
       label: "Sharinet on Cafe Bazaar",
@@ -288,13 +330,18 @@ export const en: Content = {
   closing: {
     eyebrow: "{} from Tehran",
     title: ["Ready to Power Your", "Next Journey?"],
-    text: "In an {}, {} is enough to get from Milad Tower to Khaju Bridge. Now try your own car and destination.",
+    text: "In the {}, you get from Milad Tower to {} with {} for charging.",
+    direct:
+      "In the {}, you get from Milad Tower to {} without a charging stop.",
+    notYet:
+      "For the {}, the road from Milad Tower to {} does not have enough chargers yet.",
     primary: { label: "Plan a trip", href: "#trips" },
     secondary: { label: "Find a station", href: "#network" },
   },
 
   footer: {
     line: "Iran’s charging stations, on one map",
+    nearby: "Find the station nearest to me",
     stations: "Stations",
     trips: "Trips from Tehran",
     help: {

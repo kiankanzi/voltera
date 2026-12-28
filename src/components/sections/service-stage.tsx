@@ -1,14 +1,30 @@
 "use client";
 
-import { MapPinIcon } from "lucide-react";
+import {
+  HouseIcon,
+  MapPinIcon,
+  RouteIcon,
+  SquareParkingIcon,
+  ZapIcon,
+  type LucideIcon,
+} from "lucide-react";
 import type { StaticImageData } from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 
 import { TextAction } from "@/components/action";
+import { Amount } from "@/components/amount";
+import { useJourney } from "@/components/journey";
 import { Photo } from "@/components/photo";
 import { PhotoCredit, type CreditText } from "@/components/photo-credit";
-import type { Content, ServiceId } from "@/content/types";
-import { holdInPlace } from "@/lib/scroll";
+import type { Content, Counted, ServiceId } from "@/content/types";
+import { estimateCharge } from "@/lib/charge";
+import { fill, formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Service = Content["services"]["items"][number] & {
@@ -22,31 +38,43 @@ type Service = Content["services"]["items"][number] & {
   };
 };
 
-/** As long as an entry takes to open in the styles, and a little more. */
-const OPENING = 450;
+type Network = {
+  stations: number;
+  towns: number;
+  confirmed: number;
+  counted: Counted;
+};
 
-/** Whether the list is a part of the page, and not beside its picture. */
-const inOneColumn = () => !window.matchMedia("(width >= 64rem)").matches;
+const icons: Record<ServiceId, LucideIcon> = {
+  home: HouseIcon,
+  fast: ZapIcon,
+  public: SquareParkingIcon,
+  app: RouteIcon,
+};
+
+/** These say something about one car, so they are estimates. */
+const estimated: ServiceId[] = ["home", "fast", "app"];
 
 const anchorOf = (id: ServiceId) => `${id}-charging`;
 
-/** A list that opens one service at a time, next to its picture. */
+/** One picture on the whole screen and, at its foot, what is in it for you. */
 export function ServiceStage({
   services,
+  text,
+  network,
   children,
 }: {
   services: Service[];
+  text: Pick<Content["services"], "eyebrow" | "facts" | "estimate">;
+  network: Network;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState<ServiceId | null>(services[0].id);
-  /** The picture stays when its text is closed. */
-  const [shown, setShown] = useState<ServiceId>(services[0].id);
+  const [open, setOpen] = useState<ServiceId>(services[0].id);
   /** Pictures load once they are asked for, and then stay. */
   const [seen, setSeen] = useState<ServiceId[]>([services[0].id]);
 
   function show(id: ServiceId) {
     setOpen(id);
-    setShown(id);
     setSeen((before) => (before.includes(id) ? before : [...before, id]));
   }
 
@@ -63,90 +91,235 @@ export function ServiceStage({
     return () => window.removeEventListener("hashchange", openLinked);
   }, [services]);
 
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const forward = document.documentElement.dir === "rtl" ? -1 : 1;
+    const now = services.findIndex(({ id }) => id === open);
+    const last = services.length - 1;
+    const next = {
+      ArrowRight: now + forward,
+      ArrowLeft: now - forward,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const { id } = services[(next + services.length) % services.length];
+    show(id);
+    document.getElementById(`service-tab-${id}`)?.focus();
+  }
+
+  const { photo: shown } = services.find(({ id }) => id === open)!;
+
   return (
-    <div className="services-frame shell">
+    <div className="services-stage">
       {services.map(({ id }) => (
         <span key={id} id={anchorOf(id)} className="services-anchor" />
       ))}
-      <div className="services-head">{children}</div>
 
       <div className="services-view">
         {services.map(({ id, photo }) => (
-          <figure
+          <div
             key={id}
-            aria-hidden={id !== shown}
-            className={cn("services-photo", id === shown && "is-open")}
+            aria-hidden={id !== open}
+            className={cn("services-photo", id === open && "is-open")}
           >
-            {(seen.includes(id) || id === services[1]?.id) && (
+            {(seen.includes(id) || id === services[1].id) && (
               <Photo
                 src={photo.src}
                 alt={photo.alt}
                 fill
                 // Cut on its sides, a picture is wider than its frame.
-                sizes="(width < 64rem) max(100vw, 50rem), max(66vw, 165vh)"
+                sizes="(width < 30rem) 680px, (width < 48rem) 60rem, max(100vw, 165vh)"
                 className="object-cover"
                 style={{ objectPosition: photo.focus }}
               />
             )}
-            <figcaption>
-              <MapPinIcon
-                aria-hidden="true"
-                className="mt-0.75 size-3.5 shrink-0"
-                strokeWidth={1.75}
-              />
-              <span>
-                {photo.place}
-                {photo.credit && (
-                  <PhotoCredit
-                    credit={photo.credit}
-                    tabIndex={id === shown ? undefined : -1}
-                  />
-                )}
-              </span>
-            </figcaption>
-          </figure>
+          </div>
         ))}
+        <div aria-hidden="true" className="services-shade" />
+        <p className="services-place">
+          <MapPinIcon
+            aria-hidden="true"
+            className="mt-0.75 size-3.5 shrink-0"
+            strokeWidth={1.75}
+          />
+          <span>
+            {shown.place}
+            {shown.credit && <PhotoCredit credit={shown.credit} />}
+          </span>
+        </p>
       </div>
 
-      <ul className="services-list">
-        {services.map(({ id, title, tag, text, action }) => (
-          <li key={id} data-open={id === open}>
-            <h3>
-              <button
-                type="button"
-                aria-expanded={id === open}
-                aria-controls={`service-${id}`}
-                onClick={({ currentTarget }) => {
-                  if (inOneColumn()) holdInPlace(currentTarget, OPENING);
-                  if (id === open) setOpen(null);
-                  else show(id);
-                }}
-              >
-                <span className="type-name grow">{title}</span>
-                <span className="services-tag">{tag}</span>
-                <svg
-                  viewBox="0 0 18 18"
-                  aria-hidden="true"
-                  className="size-4.5 shrink-0 stroke-volt stroke-[1.6]"
+      <div className="services-frame shell">
+        <div className="services-head">{children}</div>
+
+        <div className="services-panel panel">
+          <div
+            role="tablist"
+            aria-label={text.eyebrow}
+            className="services-tabs"
+            onKeyDown={onKeyDown}
+          >
+            {services.map(({ id, title, tag }) => {
+              const Icon = icons[id];
+              return (
+                <button
+                  key={id}
+                  id={`service-tab-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={id === open}
+                  aria-controls={`service-${id}`}
+                  tabIndex={id === open ? 0 : -1}
+                  onClick={() => show(id)}
                 >
-                  <path d="M2 9h14" />
-                  <path d="M9 2v14" className="services-plus" />
-                </svg>
-              </button>
-            </h3>
-            <div id={`service-${id}`} className="services-more">
-              <div>
+                  <Icon
+                    aria-hidden="true"
+                    className="size-5 shrink-0"
+                    strokeWidth={1.5}
+                  />
+                  <span>
+                    <span className="services-name">{title}</span>
+                    <span className="services-tag">{tag}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="services-bodies">
+            {services.map(({ id, text: about, action }) => (
+              <div
+                key={id}
+                id={`service-${id}`}
+                role="tabpanel"
+                aria-labelledby={`service-tab-${id}`}
+                data-open={id === open}
+                className="services-body"
+              >
+                <Figures id={id} text={text.facts} network={network} />
                 <div className="services-text">
-                  <p className="type-body text-white/85">{text}</p>
-                  <TextAction href={action.href} className="mt-2">
+                  <p className="type-body text-white/85">{about}</p>
+                  <TextAction href={action.href} className="mt-1.5">
                     {action.label}
                   </TextAction>
+                  {estimated.includes(id) && (
+                    <p className="type-note mt-1.5 text-white/70">
+                      {text.estimate}
+                    </p>
+                  )}
                 </div>
               </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
+  );
+}
+
+type Figure = {
+  value: string;
+  label: string;
+  /** Of a bar below the number, where it is a part of something. */
+  share?: number;
+};
+
+/** A night at a home charger, and how full a fast one makes the battery. */
+const NIGHT = { hours: 8, kw: 7, efficiency: 0.8 };
+const FAST = { from: 20, to: 80, kw: [60, 120] };
+
+/** On the freeway a car goes less far than its maker says. */
+const ON_FREEWAYS = 0.65;
+
+/** Two numbers for each service, worked out for the car of the page. */
+function Figures({
+  id,
+  text,
+  network,
+}: {
+  id: ServiceId;
+  text: Content["services"]["facts"];
+  network: Network;
+}) {
+  const { car, trips, plans, say, locale } = useJourney();
+
+  const figures: Record<ServiceId, () => Figure[]> = {
+    home() {
+      const share = Math.min(
+        1,
+        (NIGHT.hours * NIGHT.kw * NIGHT.efficiency) / car.kwh,
+      );
+      return [
+        {
+          value: say.level(share * 100),
+          label: fill(text.night, car.name),
+          share,
+        },
+        {
+          value: say.aboutKm(share * car.km * ON_FREEWAYS),
+          label: text.nightKm,
+        },
+      ];
+    },
+    fast() {
+      const { from, to } = FAST;
+      const minutes = FAST.kw.map(
+        (chargerKw) =>
+          estimateCharge({ from, to, batteryKwh: car.kwh, chargerKw }).minutes,
+      );
+      return FAST.kw.map((kw, index) => ({
+        value: say.time(minutes[index]),
+        label: fill(text.fast, say.level(from), say.level(to), say.kw(kw)),
+        share: minutes[index] / Math.max(...minutes),
+      }));
+    },
+    public: () => [
+      {
+        value: formatCount(network.stations, network.counted, locale),
+        label: fill(text.towns, say.number(network.towns)),
+        share: 1,
+      },
+      {
+        value: formatCount(network.confirmed, network.counted, locale),
+        label: text.confirmed,
+        share: network.confirmed / network.stations,
+      },
+    ],
+    app() {
+      const reached = trips.filter((trip) => !plans.get(trip.id)!.gap);
+      const farthest = reached.reduce((far, trip) =>
+        trip.km > far.km ? trip : far,
+      );
+      return [
+        {
+          value: formatCount(reached.length, text.destinations, locale),
+          label: fill(text.reachable, say.number(trips.length), car.name),
+          share: reached.length / trips.length,
+        },
+        {
+          value: say.km(farthest.km),
+          label: fill(text.farthest, farthest.name),
+        },
+      ];
+    },
+  };
+
+  return (
+    <dl className="services-figures">
+      {figures[id]().map(({ value, label, share }) => (
+        <div key={label}>
+          <dt className="type-note text-white/75">{label}</dt>
+          <dd className="figure">
+            <Amount>{value}</Amount>
+          </dd>
+          <dd aria-hidden="true" className="meter" data-none={!share}>
+            {share !== undefined && (
+              <span style={{ "--share": share } as CSSProperties} />
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

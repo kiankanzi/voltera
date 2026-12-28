@@ -1,7 +1,6 @@
 import type { StaticImageData } from "next/image";
 
 import besatChargers from "@/assets/photos/besat-chargers.jpg";
-import eTaxi from "@/assets/photos/e-taxi-charging.jpg";
 import filbandRoad from "@/assets/photos/filband-road.jpg";
 import gonabadRoad from "@/assets/photos/gonabad-road.jpg";
 import karajLake from "@/assets/photos/karaj-lake.jpg";
@@ -94,21 +93,6 @@ export const photos = {
     credit: {
       ...mirhosseini,
       href: "https://commons.wikimedia.org/wiki/File:%D8%A7%DB%8C%D8%B3%D8%AA%DA%AF%D8%A7%D9%87_%D8%B4%D8%A7%D8%B1%DA%98_%D8%AE%D9%88%D8%AF%D8%B1%D9%88%D9%87%D8%A7%DB%8C_%D8%A8%D8%B1%D9%82%DB%8C_%D9%BE%D8%A7%DB%8C%D8%A7%D9%86%D9%87_%D8%A8%D8%B9%D8%AB%D8%AA3.jpg",
-    },
-  },
-  eTaxi: {
-    src: eTaxi,
-    place: {
-      fa: "پایانه بعثت تهران، ویژه تاکسی‌های برقی",
-      en: "Besat Terminal in Tehran, for electric taxis",
-    },
-    alt: {
-      fa: "تاکسی برقی سفید و آبی، در حال شارژ در پایانه بعثت تهران",
-      en: "A white and blue electric taxi charging at Besat Terminal in Tehran",
-    },
-    credit: {
-      ...mirhosseini,
-      href: "https://commons.wikimedia.org/wiki/File:%D8%A7%DB%8C%D8%B3%D8%AA%DA%AF%D8%A7%D9%87_%D8%B4%D8%A7%D8%B1%DA%98_%D8%AE%D9%88%D8%AF%D8%B1%D9%88%D9%87%D8%A7%DB%8C_%D8%A8%D8%B1%D9%82%DB%8C_%D9%BE%D8%A7%DB%8C%D8%A7%D9%86%D9%87_%D8%A8%D8%B9%D8%AB%D8%AA8.jpg",
     },
   },
   pavehRoad: {

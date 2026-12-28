@@ -79,6 +79,34 @@
   }
 }
 
+/* The car that the whole page reckons with. */
+.site-car {
+  display: none;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+  color: rgb(255 255 255 / 0.9);
+  font-size: 0.9375rem;
+
+  @media (width >= 80rem) {
+    display: flex;
+  }
+
+  &:hover {
+    color: #fff;
+  }
+
+  & .choice {
+    height: 100%;
+  }
+}
+
+.site-menu-car {
+  flex: none;
+  margin-top: 1.5rem;
+}
+
 .site-menu {
   position: absolute;
   top: calc(100% - 0.75rem);
@@ -401,74 +429,313 @@
   }
 }
 
-/* ---------------------------------------------------------------- the road
-   At the foot of the first screen: the way to Isfahan with its stations. */
+/* ---------------------------------------------------------------- panels
+   What answers to somebody lies above the photos: a sheet of dark petrol with
+   an edge that catches the light, and a shadow below it. */
 
-.route-line {
-  margin-top: 1.75rem;
+.panel {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 1.75rem;
+  background: linear-gradient(rgb(22 40 49 / 0.8), rgb(9 20 27 / 0.9));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 1.5rem 3.5rem -1rem rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(22px) saturate(1.25);
 
-  @media (width >= 48rem) {
-    margin-top: 2.5rem;
-  }
-
-  @media (width >= 64rem) {
-    margin-top: 0;
-  }
-}
-
-.route-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  color: rgb(255 255 255 / 0.75);
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-
-.route-with {
-  display: none;
-  margin-inline-start: 0.75rem;
-
-  @media (width >= 64rem) {
-    display: inline;
+  @media (width < 48rem) {
+    border-radius: 1.5rem;
   }
 }
 
-.route-link {
+.field-label {
+  color: rgb(255 255 255 / 0.72);
+  font-size: 0.8125rem;
+  line-height: 1.375rem;
+}
+
+/* A large number, with its unit smaller next to it. */
+.figure {
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+
+  & > b {
+    font-size: clamp(2rem, 1.35rem + 2vw, 3.25rem);
+    font-weight: 440;
+    letter-spacing: -0.045em;
+  }
+
+  &:lang(fa) {
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    & > b {
+      letter-spacing: 0;
+    }
+  }
+}
+
+/* How much of the whole that is. */
+.meter {
+  height: 4px;
+  overflow: clip;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.16);
+
+  &[data-none="true"] {
+    background: none;
+  }
+
+  & > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transform-origin: var(--start);
+    background: var(--color-volt);
+    scale: var(--share) 1;
+    transition: scale 0.7s var(--ease-volt);
+  }
+}
+
+/* A word that opens the browser's list. */
+.choice {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  border-radius: 0.375rem;
+  white-space: nowrap;
+
+  &:has(select:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 0.1875rem;
+  }
+
+  & > select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    appearance: none;
+    cursor: pointer;
+    font-size: 1rem;
+    opacity: 0;
+  }
+
+  /* Windows and Linux draw the list in the colours of the page. */
+  & option {
+    background: #0a171e;
+    color: #fff;
+  }
+}
+
+.choice-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.choice-sign {
+  width: 1.125rem;
+  height: 1.125rem;
   flex: none;
-  margin-block: -0.625rem;
-  padding-block: 0.625rem;
-  border-radius: 0.125rem;
-  color: #fff;
-  font-weight: var(--font-weight-medium);
-  text-decoration: underline 2px var(--color-volt);
-  text-underline-offset: 0.5rem;
+  margin-inline-start: 0.375rem;
+  color: var(--color-volt);
+}
+
+/* In a headline. */
+.choice-title {
+  max-width: none;
+  border-radius: 0.12em;
+
+  & > .choice-name {
+    overflow: visible;
+    background: linear-gradient(var(--color-volt), var(--color-volt)) 0 100% /
+      100% 0.05em no-repeat;
+  }
+
+  &:hover > .choice-name {
+    background-size: 100% 0.09em;
+  }
+
+  & > .choice-sign {
+    width: 0.46em;
+    height: 0.46em;
+    margin-inline-start: 0.14em;
+  }
+}
+
+/* A label with its choice below, the whole of it to press. */
+.field {
+  position: relative;
+  min-width: 0;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.05);
+  padding: 0.5rem 1rem 0.625rem;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
 
   &:hover {
-    text-decoration-color: currentcolor;
+    border-color: rgb(255 255 255 / 0.26);
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  &:has(select:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  & > .field-label {
+    display: block;
+  }
+
+  & > .choice {
+    position: static;
+    display: flex;
+    justify-content: space-between;
+    outline: 0;
+    font-size: 1.0625rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.75rem;
+  }
+}
+
+/* ---------------------------------------------------------------- the console
+   At the foot of the first screen: where to, in which car, and the road. */
+
+.console {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: 1fr auto;
+    gap: 1.25rem 2rem;
+    margin-top: 2.5rem;
+    padding: 1.25rem;
+  }
+
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 27rem) 1fr auto;
+    align-items: center;
+    margin-top: 0;
+    padding: 1.25rem 1.5rem 1rem 1.25rem;
+
+    [dir="rtl"] & {
+      padding: 1.25rem 1.25rem 1rem 1.5rem;
+    }
+  }
+}
+
+.console-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+
+  @media (48rem <= width < 64rem) {
+    grid-column: 1 / -1;
+  }
+
+  /* A phone with letters twice as large. */
+  @media (width < 17.5rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.console-facts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+
+  @media (width >= 64rem) {
+    justify-content: space-evenly;
+    padding-inline: 0;
+  }
+
+  @media (width < 18.5rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fact-value {
+  font-size: 0.9375rem;
+  line-height: 2rem;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+
+  /* On a phone all three stay in one line, also with hours and minutes. */
+  @media (width < 48rem) {
+    font-size: 0.8125rem;
+  }
+
+  & > b {
+    font-size: 1.125rem;
+    font-weight: 460;
+    letter-spacing: -0.03em;
+
+    @media (width >= 48rem) {
+      font-size: 1.375rem;
+    }
+
+    @media (width >= 64rem) {
+      font-size: 1.625rem;
+    }
+  }
+
+  &:lang(fa),
+  &:lang(fa) > b {
+    letter-spacing: 0;
+  }
+}
+
+.console-action {
+  @media (width < 48rem) {
+    order: 1;
+  }
+}
+
+.route {
+  padding-inline: 0.5rem;
+
+  @media (width >= 48rem) {
+    grid-column: 1 / -1;
   }
 }
 
 .route-track {
   position: relative;
-  height: 1.5rem;
-  margin-block: 0.625rem 0.25rem;
+  height: 1.25rem;
 
   &::before,
-  & > .route-light {
+  & > .route-light,
+  & > .route-gap {
     position: absolute;
     top: calc(50% - 1px);
     height: 2px;
     inset-inline: 0;
-    background: rgb(255 255 255 / 0.28);
+    background: rgb(255 255 255 / 0.2);
     content: "";
   }
 
+  /* Up to where the car gets. */
   & > .route-light {
+    inset-inline-end: calc(100% * (1 - var(--from)));
     transform-origin: var(--start);
     background: var(--color-volt);
+  }
+
+  & > .route-gap {
+    inset-inline: calc(100% * var(--from)) calc(100% * (1 - var(--to)));
+    background: repeating-linear-gradient(
+      to right,
+      #fbbf24 0 0.5rem,
+      transparent 0.5rem 0.875rem
+    );
   }
 }
 
@@ -477,24 +744,28 @@
   position: absolute;
   top: 50%;
   inset-inline-start: calc(100% * var(--x));
-  width: 0.75rem;
+  width: 0.625rem;
   aspect-ratio: 1;
   translate: calc(var(--flip) * -100% * var(--x)) -50%;
   border-radius: 50%;
   background: #fff;
+
+  &[data-far="true"] {
+    background: #6f7d84;
+  }
 }
 
 .route-stop {
   width: 0.5rem;
-  border: 1.5px solid var(--color-volt);
-  background: var(--color-night);
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  background: #101f27;
   translate: calc(var(--flip) * -50%) -50%;
 
   &[data-stop="true"] {
-    width: 1.25rem;
+    width: 1.125rem;
     border: 0;
     background: var(--color-volt);
-    box-shadow: 0 0 0 0.375rem rgb(74 222 128 / 0.22);
+    box-shadow: 0 0 0 0.3125rem rgb(74 222 128 / 0.22);
   }
 }
 
@@ -504,8 +775,9 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-medium);
+  line-height: 1.5rem;
 }
 
 /* Below its dot. */
@@ -513,15 +785,18 @@
   position: absolute;
   inset-inline-start: calc(100% * var(--x));
   translate: calc(var(--flip) * -50%);
-  color: rgb(255 255 255 / 0.75);
-  font-size: 0.9375rem;
+  color: rgb(255 255 255 / 0.8);
   font-weight: var(--font-weight-normal);
   white-space: nowrap;
+
+  @media (width < 48rem) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .route-light {
-    animation: light-up 2.6s var(--ease-volt) 0.5s backwards;
+    animation: light-up 1.6s var(--ease-volt) backwards;
   }
 }
 
@@ -543,27 +818,48 @@
   }
 }
 
+/* All of them above the four kinds on a phone, one control on larger screens. */
 .mosaic-lenses {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  column-gap: 1.25rem;
+  gap: 0.375rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 0.04);
+  padding: 0.375rem;
+
+  @media (width >= 48rem) {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    border-radius: 99rem;
+  }
 
   & > button {
     display: flex;
-    min-height: 2.875rem;
+    min-height: 2.75rem;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.16);
-    color: rgb(255 255 255 / 0.75);
-    font-size: 1rem;
+    gap: 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 0.9375rem;
+    padding-inline: 0.875rem;
+    color: rgb(255 255 255 / 0.8);
     white-space: nowrap;
-    outline-offset: -2px;
-    transition: color 0.2s;
+    outline-offset: 0;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
 
-    /* All of them above the four kinds. */
-    &:first-child {
-      grid-column: 1 / -1;
+    @media (width >= 48rem) {
+      border-radius: 99rem;
+      padding-inline: 1.125rem;
+    }
+
+    @media (width < 48rem) {
+      &:first-child {
+        grid-column: 1 / -1;
+      }
     }
 
     & > :last-child {
@@ -572,25 +868,21 @@
     }
 
     &:hover {
+      background: rgb(255 255 255 / 0.06);
       color: #fff;
     }
 
     &[aria-pressed="true"] {
-      border-color: var(--color-volt);
-      box-shadow: inset 0 -1px var(--color-volt);
+      border-color: rgb(255 255 255 / 0.12);
+      background: linear-gradient(#2a414c, #1d323c);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.1),
+        0 0.25rem 0.75rem rgb(0 0 0 / 0.3);
       color: #fff;
-      font-weight: var(--font-weight-medium);
-    }
-  }
 
-  @media (width >= 48rem) {
-    display: flex;
-    column-gap: clamp(1.5rem, 4vw, 3.5rem);
-    border-bottom: 1px solid rgb(255 255 255 / 0.16);
-
-    & > button {
-      margin-bottom: -1px;
-      border-color: transparent;
+      & > :last-child {
+        color: var(--color-volt);
+      }
     }
   }
 }
@@ -613,10 +905,8 @@
   --tall: 90rem;
 
   position: relative;
-  overflow: hidden;
   height: calc(var(--tiny-tall) * var(--tall));
-  margin-top: 1.25rem;
-  border-radius: 1.5rem;
+  margin: 1.25rem -0.25rem 0;
 
   @media (width >= 17.5rem) {
     --tall: 55rem;
@@ -631,10 +921,10 @@
   }
 
   @media (width >= 64rem) {
-    --tall: 37.5rem;
+    --tall: clamp(37.5rem, 74svh, 46rem);
 
     height: var(--tall);
-    border-radius: 1.75rem;
+    margin-inline: calc(var(--gutter) * -0.5);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -695,10 +985,27 @@
   --pad: 0.75rem;
 
   position: absolute;
-  inset: 2px;
+  inset: 0.25rem;
   overflow: hidden;
+  border-radius: 1.125rem;
   background: rgb(var(--tone, 17 31 39));
   container: picture / size;
+
+  @media (width >= 64rem) {
+    inset: 0.375rem;
+    border-radius: 1.5rem;
+  }
+
+  /* The light on its edge. */
+  &::after {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    content: "";
+    pointer-events: none;
+  }
 
   & > img {
     transition:
@@ -778,6 +1085,13 @@
     font-weight: var(--font-weight-normal);
   }
 
+  /* The number leads where there is room for it. */
+  & > :nth-child(2) > b {
+    font-size: calc(1em * var(--lead, 1));
+    font-weight: 440;
+    line-height: 1.2;
+  }
+
   /* Its fast ones, or all of them. */
   & > :nth-child(3) {
     font-size: max(0.875rem, var(--size) * 0.5);
@@ -795,19 +1109,26 @@
 
 /* A plus, and a minus on the open one. */
 .mosaic-sign {
+  --disc: 0px;
+
   position: relative;
-  width: 0.75rem;
-  height: calc(var(--size, 1rem) * 1.4);
+  display: grid;
+  width: max(0.75rem, var(--disc));
+  height: max(var(--size, 1rem) * 1.4, var(--disc));
   flex: none;
+  place-items: center;
 
   &::before,
   &::after {
-    position: absolute;
-    inset: calc(50% - 1px) 0 auto;
-    height: 2px;
-    background: var(--color-volt);
+    grid-area: 1 / 1;
+    width: 0.75rem;
+    height: 1.5px;
+    background: #fff;
     content: "";
-    transition: rotate 0.3s var(--ease-volt);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: rotate 0.3s var(--ease-volt);
+    }
   }
 
   &::after {
@@ -1150,14 +1471,34 @@
   .mosaic-name,
   .mosaic-sign {
     --size: 1.25rem;
+    --lead: 1.5;
   }
 
   .mosaic-sign {
-    width: 0.875rem;
+    --disc: 2.25rem;
+
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
   }
 
   .mosaic-shade {
-    --head: 6.5rem;
+    --head: 7.25rem;
+  }
+}
+
+/* Its number and its unit stay in one line. */
+@container picture (11.5rem <= width < 13rem) and (height >= 8.5rem) {
+  .mosaic-open {
+    gap: 0.5rem;
+  }
+
+  .mosaic-name {
+    --size: 1.125rem;
+  }
+
+  .mosaic-sign {
+    --disc: 1.875rem;
   }
 }
 
@@ -1189,11 +1530,16 @@
 
   .mosaic-name,
   .mosaic-sign {
-    --size: 2.25rem;
+    --size: 1.875rem;
+    --lead: 2.1;
+  }
+
+  .mosaic-sign {
+    --disc: 2.75rem;
   }
 
   .mosaic-shade {
-    --head: 9rem;
+    --head: 10.5rem;
   }
 
   .mosaic-tile[data-kind="city"] {
@@ -1256,6 +1602,17 @@
   }
 }
 
+/* An open one says beside the number how many there are in all. */
+@container picture (width >= 24rem) {
+  .is-open .mosaic-name > :nth-child(n + 2) {
+    display: inline;
+  }
+
+  .is-open .mosaic-of-all {
+    margin-inline-start: 0.25rem;
+  }
+}
+
 @container picture (24rem <= width < 43rem) and (height < 33rem) {
   .mosaic-place {
     display: none;
@@ -1285,6 +1642,14 @@
   }
 }
 
+/* On the smallest phones the names of the stations need two lines. */
+@container picture (16rem <= width < 21rem) and (height >= 24rem) {
+  .is-open .mosaic-place,
+  .mosaic-stations > li:nth-child(n + 3) {
+    display: none;
+  }
+}
+
 @container picture (width >= 43rem) and (height >= 30rem) {
   .mosaic-stations > li:nth-child(n + 5) {
     display: grid;
@@ -1299,46 +1664,55 @@
   overflow: clip;
 }
 
-.services-frame {
-  padding-block: 1rem 5rem;
-
-  @media (width >= 64rem) {
-    display: flex;
-    min-height: max(100svh, 46rem);
-    flex-direction: column;
-    justify-content: center;
-    padding-block: 6.5rem 4rem;
-    /* The picture is behind it, with links in its credit. */
-    pointer-events: none;
-
-    & > .services-head,
-    & > .services-list {
-      pointer-events: auto;
-    }
-
-    & > .services-list {
-      width: 28rem;
-    }
-  }
-}
-
 .services-anchor {
   position: absolute;
   top: 0;
 }
 
-.services-view {
+/* The place and the photographer behind it stay within reach. */
+.services-frame {
   position: relative;
-  height: min(58svh, 26rem);
-  margin: 1.75rem calc(var(--gutter) * -1) 0.5rem;
+  padding-block: 1rem 4rem;
+  pointer-events: none;
+
+  & .services-head > *,
+  & > .services-panel {
+    pointer-events: auto;
+  }
+
+  @media (width >= 48rem) {
+    display: flex;
+    min-height: max(100svh, 48rem);
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14rem;
+    padding-block: 7rem 4rem;
+  }
 
   @media (width >= 64rem) {
-    position: absolute;
-    z-index: -1;
-    inset-block: 0;
-    inset-inline: calc(max(0px, (100vw - 90rem) / 2) + var(--gutter) + 28rem) 0;
-    height: auto;
-    margin: 0;
+    gap: 8rem;
+  }
+}
+
+/* On phones a picture between the headline and the panel, on larger screens
+   behind both. */
+.services-view {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
+
+  @media (width < 48rem) {
+    inset: 0 0 auto;
+    height: 34rem;
+  }
+}
+
+.services-head {
+  @media (width < 48rem) {
+    display: flex;
+    height: 30rem;
+    flex-direction: column;
+    padding-top: 1rem;
   }
 }
 
@@ -1357,168 +1731,245 @@
     visibility: visible;
     transition: opacity 0.6s;
   }
+}
 
-  /* Like the map of the network, it comes out of the night. */
-  &::after {
-    position: absolute;
-    inset: 0;
+/* Where that is, on the dark foot of the picture. */
+.services-place {
+  position: absolute;
+  z-index: 2;
+  bottom: 4rem;
+  display: flex;
+  gap: 0.375rem;
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  inset-inline: max(1.25rem, 4.1667vw, (100vw - 90rem) / 2 + 3.75rem);
+
+  @media (width >= 48rem) {
+    bottom: 1.375rem;
+  }
+}
+
+.services-shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--color-night), transparent 40%),
+    linear-gradient(
+      to bottom,
+      var(--color-night),
+      rgb(5 14 19 / 0.78) 26%,
+      transparent 62%
+    );
+
+  @media (width >= 48rem) {
     background:
-      linear-gradient(to top, var(--color-night), transparent 34%),
-      linear-gradient(to bottom, var(--color-night), transparent 22%);
-    content: "";
+      linear-gradient(
+        to top,
+        var(--color-night),
+        rgb(5 14 19 / 0.7) 26%,
+        transparent 58%
+      ),
+      linear-gradient(
+        to bottom,
+        var(--color-night),
+        rgb(5 14 19 / 0.45) 16%,
+        transparent 40%
+      ),
+      linear-gradient(to var(--start), transparent 46%, rgb(5 14 19 / 0.62) 86%);
+  }
+}
 
-    @media (width >= 64rem) {
-      background:
-        linear-gradient(
-          to top,
-          var(--color-night),
-          rgb(5 14 19 / 0.55) 12%,
-          transparent 30%
-        ),
-        linear-gradient(
-          to bottom,
-          var(--color-night),
-          rgb(5 14 19 / 0.5) 12%,
-          transparent 30%
-        ),
-        linear-gradient(
-          to var(--start),
-          transparent 52%,
-          rgb(5 14 19 / 0.72) 82%,
-          var(--color-night)
-        );
-    }
+.services-panel {
+  padding: 0.5rem;
+
+  @media (width >= 48rem) {
+    padding: 0.625rem;
+  }
+}
+
+.services-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem;
+  border-radius: 1.125rem;
+  background: rgb(0 0 0 / 0.28);
+  padding: 0.375rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(4, 1fr);
   }
 
-  & > figcaption {
-    position: absolute;
-    z-index: 1;
-    inset: auto var(--gutter) 1rem;
+  @media (width < 17.5rem) {
+    grid-template-columns: 1fr;
+  }
+
+  & > button {
     display: flex;
-    gap: 0.375rem;
-    color: rgb(255 255 255 / 0.85);
-    font-size: 0.8125rem;
-    line-height: 1.25rem;
+    min-height: 3.25rem;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 0.8125rem;
+    padding: 0.5rem 0.875rem;
+    color: rgb(255 255 255 / 0.8);
+    text-align: start;
+    outline-offset: 0;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+
+    &:hover {
+      background: rgb(255 255 255 / 0.06);
+      color: #fff;
+    }
+
+    &[aria-selected="true"] {
+      border-color: rgb(255 255 255 / 0.12);
+      background: linear-gradient(#2a414c, #1d323c);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.1),
+        0 0.25rem 0.75rem rgb(0 0 0 / 0.3);
+      color: #fff;
+
+      & > svg {
+        color: var(--color-volt);
+      }
+    }
 
     @media (width >= 64rem) {
-      inset: auto var(--gutter) 2rem auto;
-
-      [dir="rtl"] & {
-        inset: auto auto 2rem var(--gutter);
-      }
+      min-height: 4rem;
+      padding-inline: 1.125rem;
     }
   }
 }
 
-.services-list {
+.services-name {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+
+  &:lang(fa) {
+    letter-spacing: 0;
+    line-height: 1.6;
+  }
+
   @media (width >= 64rem) {
-    margin-top: 2.5rem;
-  }
-
-  & > li {
-    border-bottom: 1px solid rgb(255 255 255 / 0.12);
-
-    &:first-child {
-      border-top: 1px solid rgb(255 255 255 / 0.12);
-    }
-  }
-
-  & button {
-    display: flex;
-    width: 100%;
-    height: 4rem;
-    align-items: center;
-    gap: 0.75rem;
-    text-align: start;
-    outline-offset: -2px;
-
-    &:hover > .type-name {
-      text-decoration: underline 1px;
-      text-underline-offset: 0.375rem;
-    }
+    font-size: 1.0625rem;
   }
 }
 
 .services-tag {
-  color: rgb(255 255 255 / 0.7);
-  font-size: 0.9375rem;
-  white-space: nowrap;
+  color: rgb(255 255 255 / 0.72);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
 
-  @media (width < 26rem) {
+  @media (width < 64rem) {
     display: none;
   }
 }
 
-.services-plus {
-  transform-origin: center;
-  transition: scale 0.3s;
-
-  [data-open="true"] & {
-    scale: 1 0;
-  }
+/* All four in one place, so that the panel keeps its height. */
+.services-bodies {
+  display: grid;
 }
 
-.services-more {
+.services-body {
   display: grid;
-  grid-template-rows: 0fr;
+  grid-area: 1 / 1;
+  align-content: start;
+  gap: 1.5rem;
+  padding: 1.25rem 0.75rem 0.75rem;
+  opacity: 0;
   visibility: hidden;
-  transition:
-    grid-template-rows 0.4s var(--ease-volt),
-    visibility 0s 0.4s;
 
-  [data-open="true"] > & {
-    grid-template-rows: 1fr;
+  &[data-open="true"] {
+    opacity: 1;
     visibility: visible;
-    transition: grid-template-rows 0.4s var(--ease-volt);
+    transition: opacity 0.35s;
+
+    @starting-style {
+      opacity: 0;
+    }
   }
 
-  & > div {
-    min-height: 0;
-    overflow: clip;
+  @media (width >= 48rem) {
+    padding: 1.75rem 1.125rem 1.125rem;
+  }
 
-    & > :last-child {
-      margin-bottom: 1rem;
-    }
-
-    /* All of one height, so that the picture stays where it is. */
-    & > .services-text {
-      @media (width >= 64rem) {
-        min-height: 8.75rem;
-      }
-    }
+  @media (width >= 64rem) {
+    grid-template-columns: 1.55fr 1fr;
+    gap: 3.5rem;
   }
 
   @media (scripting: none) {
-    grid-template-rows: 1fr;
+    grid-area: auto;
+    opacity: 1;
     visibility: visible;
+  }
+}
+
+.services-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem 1.5rem;
+
+  @media (width >= 48rem) {
+    column-gap: 3rem;
+  }
+
+  @media (width < 22rem) {
+    grid-template-columns: 1fr;
+  }
+
+  /* The number stands above what it says, which comes first in the text. */
+  & > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & .figure {
+    order: -1;
+  }
+
+  & .meter {
+    order: -1;
+    margin-block: 0.625rem 0.75rem;
   }
 }
 
 /* ---------------------------------------------------------------- trips */
 
-/* The place is in the upper half, clear, and ends in the night. --at and
-   --height are where in the photo it is; it stands on the side that the
-   headline leaves free. */
+/* The place that somebody chose, clear in the upper half. --at and --height
+   are where in the photo it is; it stands on the side that the headline leaves
+   free. */
 .trips-view {
-  --view: clamp(22rem, 50svh, 30rem);
+  --view: clamp(27rem, 66svh, 42rem);
 
   position: absolute;
   inset: 0 0 auto;
-  height: calc(var(--view) + 5rem);
+  height: calc(var(--view) + 6rem);
   mask-image: linear-gradient(transparent 2px, #000 1rem);
   overflow: clip;
   container-type: inline-size;
+
+  @media (width < 48rem) {
+    --view: 25rem;
+  }
 }
 
 .trips-photo {
   /* 1.79: even the widest photo is as tall as the view */
-  --width: max(190cqw, (var(--view) + 5rem) * 1.79);
+  --width: max(190cqw, (var(--view) + 6rem) * 1.79);
   --here: 50cqw;
 
   position: absolute;
   top: clamp(
-    var(--view) + 5rem - var(--width) * 0.56,
-    var(--view) * 0.56 - var(--height) * var(--width) * 0.65,
+    var(--view) + 6rem - var(--width) * 0.56,
+    var(--view) * 0.5 - var(--height) * var(--width) * 0.65,
     0px
   );
   left: clamp(
@@ -1537,7 +1988,7 @@
   }
 
   @media (width >= 48rem) {
-    --width: max(116cqw, (var(--view) + 5rem) * 1.79);
+    --width: max(112cqw, (var(--view) + 6rem) * 1.79);
     --here: calc(var(--ltr) * 66cqw + var(--rtl) * 34cqw);
   }
 }
@@ -1548,215 +1999,333 @@
   background:
     linear-gradient(
       to top,
-      var(--color-night) 3%,
-      rgb(5 14 19 / 0.74) 24%,
-      rgb(5 14 19 / 0.5) 42%,
-      transparent 62%
+      var(--color-night) 4%,
+      rgb(5 14 19 / 0.8) 26%,
+      rgb(5 14 19 / 0.62) 48%,
+      rgb(5 14 19 / 0.45) 62%,
+      transparent 84%
     ),
     linear-gradient(
       to bottom,
       var(--color-night),
       rgb(5 14 19 / 0.55) 12%,
-      transparent 34%
+      transparent 32%
     );
 
   @media (width >= 48rem) {
     background:
       linear-gradient(
         to top,
-        var(--color-night) 3%,
-        rgb(5 14 19 / 0.6) 22%,
-        transparent 46%
+        var(--color-night) 4%,
+        rgb(5 14 19 / 0.72) 22%,
+        transparent 50%
       ),
       linear-gradient(
         to bottom,
         var(--color-night),
-        rgb(5 14 19 / 0.55) 12%,
-        transparent 34%
+        rgb(5 14 19 / 0.5) 12%,
+        transparent 32%
       ),
       linear-gradient(
         to var(--start),
-        transparent 40%,
-        rgb(5 14 19 / 0.3) 54%,
-        rgb(5 14 19 / 0.72) 70%,
-        rgb(5 14 19 / 0.93) 84%,
-        var(--color-night) 97%
+        transparent 44%,
+        rgb(5 14 19 / 0.4) 60%,
+        rgb(5 14 19 / 0.78) 82%,
+        rgb(5 14 19 / 0.9)
       );
   }
 }
 
 .trips-frame {
-  display: flex;
-  flex-direction: column;
-  padding-block: 0 4rem;
+  padding-bottom: 4.5rem;
 
   @media (width >= 64rem) {
-    padding-bottom: 5.5rem;
+    padding-bottom: 6.5rem;
   }
 }
 
 .trips-head {
   display: flex;
-  min-height: clamp(22rem, 50svh, 30rem);
+  min-height: 20rem;
   flex-direction: column;
   justify-content: flex-end;
-}
 
-.trips-answer {
-  display: grid;
-  gap: 0.375rem 1.25rem;
-  margin-top: 1.25rem;
-
-  @media (width >= 64rem) {
-    grid-template-columns: 1fr 1fr;
-    align-items: baseline;
-    margin-top: 1.75rem;
+  @media (width >= 48rem) {
+    min-height: clamp(20rem, 50svh, 32rem);
   }
 }
 
-.trips-choice {
-  &:has(select:focus-visible) {
-    outline: 2px solid var(--ring);
-    outline-offset: 0.1em;
-  }
-
-  /* Windows and Linux draw the list in the colours of the page. */
-  & option {
-    background: #0a171e;
-    color: #fff;
-  }
-}
-
-.trips-choice-name {
-  background: linear-gradient(var(--color-volt), var(--color-volt)) 0 100% /
-    100% 0.05em no-repeat;
-
-  .trips-choice:hover & {
-    background-size: 100% 0.09em;
-  }
-}
-
-/* The eight roads, like the board of a station. */
+/* The eight places, each with its picture. */
 .trips-places {
   min-width: 0;
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
+
+  @media (width >= 64rem) {
+    margin-top: 2rem;
+  }
 
   & > div {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.5rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    scroll-padding-inline: var(--gutter);
-
-    /* On phones all eight at once, in two rows. */
-    @media (width < 48rem) {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.25rem 0.375rem;
-      margin-inline: 0;
-      padding-inline: 0;
-    }
-
-    @media (width < 17.5rem) {
-      grid-template-columns: 1fr 1fr;
-    }
 
     @media (width >= 64rem) {
-      gap: 0;
-      overflow: visible;
-      margin: 0;
-      padding: 0;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (width < 22rem) {
+      grid-template-columns: 1fr 1fr;
     }
   }
 
   & label {
     position: relative;
-    display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-    border-top: 1px solid rgb(255 255 255 / 0.3);
-    padding: 0.625rem 1rem 0.625rem 0;
-    line-height: 1.5rem;
-    white-space: nowrap;
+    display: block;
+    height: 5.75rem;
+    border-radius: 0.875rem;
+
+    @media (width < 22rem) {
+      height: 4.5rem;
+    }
+
+    overflow: clip;
+    isolation: isolate;
+    background: #0f1f27;
     cursor: pointer;
 
-    [dir="rtl"] & {
-      padding: 0.625rem 0 0.625rem 1rem;
+    @media (width >= 48rem) {
+      height: 7.5rem;
+      border-radius: 1rem;
     }
 
-    @media (width < 48rem) {
-      padding-inline: 0 !important;
+    /* What it shows is above the name. */
+    & > img {
+      position: absolute;
+      z-index: -2;
+      inset: -18% 0 auto;
+      width: 100%;
+      height: 122%;
+      object-fit: cover;
+      filter: brightness(1.12);
     }
 
-    @media (width < 22.5rem) {
-      font-size: 0.875rem;
-      letter-spacing: -0.02em;
-
-      & > :last-child {
-        font-size: 0.75rem;
-      }
-    }
-
+    /* The name stands on the dark foot of its picture. */
     &::before {
       position: absolute;
-      inset: -2px 0 auto;
-      height: 3px;
-      transform-origin: var(--start);
-      background: var(--color-volt);
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgb(5 14 19 / 0.94) 14%,
+        rgb(5 14 19 / 0.74) 40%,
+        rgb(5 14 19 / 0.3) 58%,
+        transparent 76%
+      );
       content: "";
-      scale: 0 1;
-      transition: scale 0.4s var(--ease-volt);
     }
 
-    &:has(:checked)::before {
-      scale: 1 1;
+    /* Light on its edge, and green on the one that was chosen. */
+    &::after {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgb(255 255 255 / 0.18);
+      border-radius: inherit;
+      content: "";
+      transition: border-color 0.2s;
     }
 
-    &:not(:has(:checked)) > .font-medium {
-      color: rgb(255 255 255 / 0.85);
+    &:hover::after {
+      border-color: rgb(255 255 255 / 0.55);
     }
 
-    &:hover > .font-medium {
-      text-decoration: underline 1px;
-      text-underline-offset: 0.375rem;
+    &:has(:checked)::after {
+      border: 2px solid var(--color-volt);
     }
 
     &:has(:focus-visible) {
       outline: 2px solid var(--ring);
-      outline-offset: -2px;
+      outline-offset: 2px;
     }
   }
 }
 
-.trips-notes {
+.trips-place-name {
+  position: absolute;
+  inset: auto 0.625rem 0.375rem;
+
+  @media (22rem <= width < 24rem) {
+    letter-spacing: -0.02em;
+    inset-inline: 0.375rem;
+  }
+
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  white-space: nowrap;
+
+  & > :last-child {
+    color: rgb(255 255 255 / 0.85);
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+  }
+
+  @media (width >= 48rem) {
+    inset: auto 0.875rem 0.625rem;
+    font-size: 1rem;
+    line-height: 1.625rem;
+
+    & > :last-child {
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
+    }
+  }
+}
+
+.trips-panel {
+  margin-top: 0.75rem;
+  padding: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    margin-top: 1rem;
+    padding: 2.25rem 2.5rem 2rem;
+  }
+}
+
+.trips-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem 1rem;
+
+  @media (width >= 48rem) {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  @media (width < 17.5rem) {
+    grid-template-columns: 1fr;
+  }
+
+  & > div {
+    min-width: 0;
+
+    &[data-warning="true"] b {
+      color: #fbbf24;
+    }
+  }
+}
+
+.trips-answer {
+  max-width: 46rem;
+  margin-top: 1.25rem;
+}
+
+/* The stops, on the same sheet. */
+.trips-stops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+
+  & > li {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 0.05);
+    padding: 0.75rem 0.75rem 0.75rem 1rem;
+    line-height: 1.5rem;
+
+    [dir="rtl"] & {
+      padding: 0.75rem 1rem 0.75rem 0.75rem;
+    }
+  }
+}
+
+.trips-stop-number {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-volt);
+  color: #000;
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+
+.trips-stop-map {
+  display: flex;
+  height: 2.75rem;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 99rem;
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: rgb(255 255 255 / 0.45);
+  }
+
+  @media (width < 26rem) {
+    padding-inline: 0.75rem;
+
+    & > span {
+      display: none;
+    }
+  }
+}
+
+.trips-foot {
+  display: grid;
+  gap: 1rem 3rem;
+  margin-top: 1.25rem;
+
+  @media (width >= 64rem) {
+    grid-template-columns: auto minmax(0, 40rem);
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+  }
+}
+
+.trips-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
-  margin-top: 1.25rem;
+  gap: 0.5rem;
+
+  @media (width < 26rem) {
+    & > :not(p) {
+      width: 100%;
+    }
+  }
+}
+
+.trips-said {
+  width: 100%;
+  overflow-wrap: anywhere;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .trips-place {
   display: flex;
   gap: 0.375rem;
-}
-
-/* On large screens the stops are named above the road. */
-.trips-stops {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-
-  @media (width >= 64rem) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+  margin-top: 1rem;
+  padding-inline: 0.25rem;
 }
 
 /* --car-x and --car-y are where the car is, --x and --y where something else
@@ -1767,16 +2336,15 @@
   position: relative;
   display: flex;
   min-height: 13.5rem;
-  flex: 1 1 0;
   flex-direction: column;
-  margin-top: 1.25rem;
+  margin-top: 0.75rem;
   padding-top: var(--labels);
 
   @media (width >= 64rem) {
-    min-height: 17.5rem;
+    min-height: 16rem;
 
     &:has(.profile-stop) {
-      --labels: 4.25rem;
+      --labels: 2.75rem;
     }
   }
 }
@@ -1830,6 +2398,11 @@
 /* In the middle of the gap. Where that is too short for it, the label goes on
    towards the middle of the plot. */
 .profile-gap-label {
+  /* The answer above it says the same. */
+  @media (width < 18rem) {
+    display: none;
+  }
+
   position: absolute;
   bottom: 0.625rem;
   min-width: calc(100% * (var(--to) - var(--from)));
@@ -2102,131 +2675,257 @@
   }
 }
 
-/* ---------------------------------------------------------------- how it works */
+/* ---------------------------------------------------------------- how it works
+   A light room between two nights, with three things on the table. */
 
-.how-steps {
-  margin-top: 2.5rem;
+.how {
+  background: linear-gradient(#f3f6f6, #e6ecec);
+  padding-block: 5rem;
 
   @media (width >= 64rem) {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    column-gap: 1.25rem;
-    margin-top: 3.5rem;
+    padding-block: 7rem 7.5rem;
   }
 }
 
-/* Phones: a cable along the start of the text. Large screens: one below the
-   pictures. */
-.how-step {
-  --number: 2.25rem;
-
-  position: relative;
+.how-steps {
   display: grid;
-  grid-template-columns: var(--number) 1fr;
   gap: 1rem;
-  align-content: start;
-
-  &:not(:last-child) {
-    padding-bottom: 2.5rem;
-  }
-
-  &:not(:last-child)::before {
-    position: absolute;
-    top: 0.5rem;
-    bottom: -0.5rem;
-    inset-inline-start: calc(var(--number) / 2 - 1px);
-    width: 2px;
-    background: var(--color-volt);
-    content: "";
-  }
-
-  & > .how-picture {
-    grid-area: 2 / 2;
-  }
-
-  & > .how-text {
-    grid-area: 1 / 2;
-  }
+  margin-top: 2rem;
 
   @media (width >= 64rem) {
-    display: block;
-    padding: 0 !important;
+    grid-template-columns: 1.62fr 1fr;
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+}
 
-    &:not(:last-child)::before {
-      top: calc(var(--picture) + 1.25rem + var(--number) / 2 - 1px);
-      bottom: auto;
-      width: calc(100% + 1.25rem);
-      height: 2px;
-      inset-inline-start: 0;
+.how-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-radius: 1.75rem;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(5 14 19 / 0.06),
+    0 2rem 3.5rem -1.5rem rgb(5 14 19 / 0.22);
+
+  @media (width < 48rem) {
+    border-radius: 1.5rem;
+  }
+}
+
+.how-text {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+
+  & p {
+    max-width: 34rem;
+    color: rgb(0 0 0 / 0.75);
+  }
+
+  @media (width >= 48rem) {
+    padding: 1.75rem 2rem 1.75rem;
+  }
+}
+
+.how-number {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-volt);
+  color: #000;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+
+/* The map fills its card, and the station lies half out of it. */
+.how-find {
+  & > .how-text {
+    padding-top: 4rem;
+
+    @media (width >= 48rem) {
+      padding-top: 3.25rem;
     }
   }
 }
 
 .how-picture {
   position: relative;
-  height: 15rem;
-  border-radius: 1.25rem;
-  overflow: clip;
-  background: var(--color-night);
+  min-height: 24rem;
+  flex: 1 1 auto;
+  margin: 0.5rem 0.5rem 0;
   color: #fff;
 
+  @media (width >= 64rem) {
+    min-height: 28rem;
+  }
+}
+
+/* The socket of a car, as on a table with light from above. */
+.how-plug > .how-text {
+  margin-top: auto;
+  padding-top: 0;
+}
+
+.socket-stage {
+  display: grid;
+  margin: 0.5rem 0.5rem 0;
+  place-items: center;
+  border-radius: 1.375rem;
+  background: radial-gradient(120% 90% at 50% 0%, #f6f9f9, #d5dfe0);
+  padding: 1.75rem 1.25rem;
+
+  @media (width < 48rem) {
+    border-radius: 1.125rem;
+  }
+}
+
+.socket-drawing {
+  width: 100%;
+  height: clamp(12.5rem, 26svh, 16rem);
+  filter: drop-shadow(0 1.25rem 1.125rem rgb(5 14 19 / 0.32));
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: socket-in 0.4s var(--ease-volt);
+  }
+}
+
+@keyframes socket-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.socket-choice {
+  min-width: 0;
+  margin: 1.25rem 1.25rem 0;
+
   @media (width >= 48rem) {
-    height: 24rem;
+    margin-inline: 2rem;
   }
 
-  .how-step & {
-    @media (width >= 64rem) {
-      height: var(--picture);
+  & > div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    border-radius: 0.875rem;
+    background: #e9eeef;
+    padding: 0.25rem;
+  }
+
+  & label {
+    display: grid;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 0.6875rem;
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: rgb(255 255 255 / 0.6);
+    }
+
+    &:has(:checked) {
+      background: var(--color-night);
+      color: #fff;
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
     }
   }
 }
 
-.how-steps {
-  --picture: clamp(20rem, 46svh, 30rem);
-}
+.socket-about {
+  padding: 0.75rem 1.25rem 1rem;
 
-.how-step:first-child > .how-picture {
-  @media (width < 64rem) {
-    height: 22rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    min-height: 9.5rem;
   }
 }
 
-.how-number {
-  position: relative;
-  display: grid;
-  width: var(--number);
-  aspect-ratio: 1;
-  place-items: center;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: var(--color-volt);
-  color: #000;
-  font-weight: var(--font-weight-medium);
-  line-height: 1;
+/* The way on, as wide as the page. */
+.how-road {
+  min-height: 32rem;
+  justify-content: flex-end;
+  overflow: clip;
+  isolation: isolate;
+  background: var(--color-night);
+  color: #fff;
 
   @media (width >= 64rem) {
-    margin-top: 1.25rem;
+    min-height: 26rem;
+    grid-column: 1 / -1;
+  }
+
+  & > img {
+    z-index: -2;
+
+    /* On a phone the road is above the text. */
+    @media (width < 48rem) {
+      height: 62% !important;
+    }
+  }
+
+  & > .how-text {
+    @media (width >= 48rem) {
+      max-width: 36rem;
+      padding: 2rem 2.5rem 2.25rem;
+    }
+
+    & p {
+      color: rgb(255 255 255 / 0.88);
+    }
   }
 }
 
-.how-text {
-  @media (width >= 64rem) {
-    max-width: 26rem;
-    margin-top: 0.875rem;
-    padding-inline-end: 1rem;
+.how-road-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--color-night) 38%,
+    rgb(5 14 19 / 0.7) 48%,
+    transparent 66%
+  );
+
+  @media (width >= 48rem) {
+    background:
+      linear-gradient(to top, rgb(5 14 19 / 0.6), transparent 60%),
+      linear-gradient(
+        to var(--start),
+        transparent 34%,
+        rgb(5 14 19 / 0.6) 66%,
+        rgb(5 14 19 / 0.86)
+      );
   }
 }
 
 .how-place {
-  position: absolute;
-  inset: auto 0 0;
-  background: linear-gradient(
-    to top,
-    rgb(5 14 19 / 0.88),
-    rgb(5 14 19 / 0.66) 55%,
-    transparent
-  );
-  padding: 3rem 1rem 0.875rem;
+  padding: 0 1.25rem 1.25rem;
+  color: rgb(255 255 255 / 0.85);
+
+  @media (width >= 48rem) {
+    position: absolute;
+    bottom: 1.75rem;
+    padding: 0;
+    inset-inline-end: 2rem;
+  }
 }
 
 /* The map of Tehran, with the example at 34% / 40% of what can be seen. */
@@ -2235,7 +2934,14 @@
 
   position: absolute;
   inset: 0;
+  border-radius: 1.375rem;
+  overflow: clip;
+  background: var(--color-night);
   container-type: size;
+
+  @media (width < 48rem) {
+    border-radius: 1.125rem;
+  }
 }
 
 .how-map-sheet {
@@ -2283,17 +2989,21 @@
 /* An entry of the list next to the map of the network. */
 .how-found {
   position: absolute;
-  bottom: 1rem;
-  inset-inline: 1rem;
+  z-index: 1;
+  bottom: -2.75rem;
   border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 1.25rem;
-  background: rgb(5 14 19 / 0.97);
+  background: linear-gradient(#182b35, #0b1920);
   padding: 1rem 1.25rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 1.5rem 2.5rem -0.75rem rgb(5 14 19 / 0.5);
+  inset-inline: 0.75rem;
 
   @media (width >= 48rem) {
-    inset-inline: 1.5rem auto;
-    bottom: 1.5rem;
-    width: 21rem;
+    bottom: -2rem;
+    width: 22rem;
+    inset-inline: auto 1.5rem;
   }
 }
 
@@ -2333,30 +3043,54 @@
   }
 }
 
+/* The page ends at the place, and the panel of the footer lies on its foot. */
 .closing-frame {
   display: flex;
-  min-height: max(92svh, 42rem);
+  min-height: max(100svh, 46rem);
   flex-direction: column;
   justify-content: space-between;
   gap: 12rem;
-  padding-block: 6.5rem 2.5rem;
+  padding-block: 6.5rem 11rem;
 
   @media (width >= 64rem) {
-    padding-block: clamp(6rem, 12svh, 8.5rem) 3rem;
+    padding-block: clamp(6rem, 12svh, 8.5rem) 10.5rem;
   }
 }
 
-/* The bridge is at 44% to 62% of the photo. On phones the photo ends above the
-   text, which takes more room there. */
+.closing-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem 2.5rem;
+
+  @media (width >= 64rem) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
 .closing-photo,
 .closing-shade {
   position: absolute;
   z-index: -1;
-  inset: 0 0 auto;
-  height: 78%;
+  inset: 0;
 
-  @media (width >= 48rem) {
-    height: 100%;
+  @media (width < 48rem) {
+    bottom: 9rem;
+  }
+}
+
+.closing-photo {
+  & > img {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: closing-in 0.7s;
+    }
+  }
+}
+
+@keyframes closing-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -2366,30 +3100,68 @@
     to bottom,
     var(--color-night),
     rgb(5 14 19 / 0.72) 8%,
-    rgb(5 14 19 / 0.4) 20%,
-    rgb(5 14 19 / 0.1) 36%,
-    transparent 44% 58%,
-    rgb(5 14 19 / 0.75) 74%,
-    var(--color-night) 97%
+    rgb(5 14 19 / 0.42) 20%,
+    rgb(5 14 19 / 0.14) 38%,
+    transparent 46% 54%,
+    rgb(5 14 19 / 0.72) 72%,
+    var(--color-night) 98%
   );
+}
+
+.closing-place {
+  position: absolute;
+  bottom: 7.75rem;
+  display: flex;
+  gap: 0.375rem;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  inset-inline: max(1.25rem, 4.1667vw, (100vw - 90rem) / 2 + 3.75rem);
 }
 
 /* ---------------------------------------------------------------- footer */
 
+.footer {
+  position: relative;
+  margin-top: -6rem;
+  /* The place behind its upper edge, the night behind the rest. */
+  background: linear-gradient(transparent 6rem, var(--color-night) 6rem);
+  padding: 0 clamp(0.5rem, 1.6vw, 1.5rem) clamp(0.5rem, 1.6vw, 1.5rem);
+}
+
+.footer-panel {
+  max-width: 94rem;
+  margin-inline: auto;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 2rem;
+  background: linear-gradient(#15272f, #0a171e 24rem);
+  padding: 2rem 1.25rem 1.25rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 -1rem 3rem rgb(0 0 0 / 0.35);
+
+  @media (width >= 48rem) {
+    padding: 3rem 2.75rem 1.5rem;
+  }
+}
+
 .footer-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem 3rem;
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+
+  & > button {
+    @media (width >= 64rem) {
+      margin-inline-start: auto;
+    }
+  }
 }
 
 .footer-contact {
   display: grid;
   gap: 2.5rem 1.25rem;
   margin-top: 3rem;
-  border-top: 1px solid rgb(255 255 255 / 0.12);
-  padding-top: 2rem;
 
   @media (width >= 48rem) {
     grid-template-columns: repeat(2, 1fr);
@@ -2397,21 +3169,21 @@
 }
 
 .footer-title {
-  color: rgb(255 255 255 / 0.7);
+  color: rgb(255 255 255 / 0.72);
   font-size: 0.9375rem;
   line-height: 1.5rem;
 }
 
-/* Lists with hairlines, like those of the network. The long ones have two
-   columns, read from top to bottom. */
+/* The long lists have two columns, read from top to bottom. */
 .footer-links {
   display: grid;
-  gap: 2.5rem 1.25rem;
-  margin-top: 3rem;
+  gap: 2.25rem 3rem;
+  margin-top: 2.5rem;
 
   @media (width >= 64rem) {
-    grid-template-columns: 2fr 2fr 1fr;
-    margin-top: 4rem;
+    grid-template-columns: 1.25fr 1.25fr 1fr;
+    gap: 2.25rem 4.5rem;
+    margin-top: 3.5rem;
   }
 
   & ul {
@@ -2419,8 +3191,12 @@
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     grid-template-rows: repeat(var(--rows), auto);
-    column-gap: 1.25rem;
-    margin-top: 0.75rem;
+    column-gap: 2.5rem;
+    margin-top: 0.5rem;
+
+    @media (width < 48rem) {
+      column-gap: 1.5rem;
+    }
 
     /* A phone with letters twice as large. */
     @media (width < 17.5rem) {
@@ -2429,20 +3205,21 @@
     }
   }
 
-  & li {
-    border-top: 1px solid rgb(255 255 255 / 0.12);
-  }
-
   & a {
     display: flex;
     min-height: 2.75rem;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding-block: 0.5rem;
+    border-radius: 0.25rem;
+    padding-block: 0.375rem;
     line-height: 1.75rem;
-    outline-offset: -2px;
+    outline-offset: 0;
     text-underline-offset: 0.375rem;
+
+    @media (width >= 64rem) {
+      min-height: 2.5rem;
+    }
 
     @media (width < 28rem) {
       line-height: 1.3;
@@ -2465,7 +3242,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.5rem;
-  margin-top: 3rem;
+  margin-top: 2.5rem;
   border-top: 1px solid rgb(255 255 255 / 0.12);
   padding-top: 1.25rem;
   color: rgb(255 255 255 / 0.75);

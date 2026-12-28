@@ -11,13 +11,10 @@ import {
   type ReactNode,
 } from "react";
 
-import type {
-  StationOnTheWay,
-  TripView,
-} from "@/components/sections/trip-planner";
 import type { Content, Locale } from "@/content/types";
 import { comma, fill, formatNumber } from "@/lib/format";
-import { driveOf, type Plan, type Stop } from "@/lib/trip";
+import type { StationOnTheWay, TripView } from "@/lib/journey";
+import { driveOf, type Plan } from "@/lib/trip";
 import { cn } from "@/lib/utils";
 
 /** The same scale for all trips, so that their mountains can be compared. */
@@ -36,10 +33,9 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /**
  * About the room that the label of a stop takes, as a share of the way, on the
- * smallest screens that show it: their road is 940 pixels long.
+ * smallest screens that show it: their road is 880 pixels long.
  */
-const shareOf = (lines: string[]) =>
-  (Math.max(...lines.map(({ length }) => length)) * 7.2 + 20) / 940;
+const shareOf = (name: string) => (name.length * 7.2 + 20) / 880;
 
 /** What the name of a town needs up to the next one and up to both ends. */
 const TOWN_ROOM = {
@@ -61,7 +57,6 @@ export function RoadProfile({
   text,
   units,
   locale,
-  stopText,
 }: {
   trip: TripView;
   plan: Plan;
@@ -69,7 +64,6 @@ export function RoadProfile({
   text: Content["trips"];
   units: Content["units"];
   locale: Locale;
-  stopText: (stop: Stop) => string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const shade = useId();
@@ -153,14 +147,7 @@ export function RoadProfile({
     at: station.km / trip.km,
     stop: plan.stops.findIndex((stop) => stop.station === station.id),
   }));
-  // Where the car cannot get there, how long it charges says nothing.
-  const stops = places
-    .filter(({ stop }) => stop >= 0)
-    .map(({ id, name, at, stop }) => ({
-      id,
-      at,
-      lines: gap ? [name] : [name, stopText(plan.stops[stop])],
-    }));
+  const stops = places.filter(({ stop }) => stop >= 0);
   const sides = sidesOf(stops);
   const onPhones = namedTowns(trip, TOWN_ROOM.phone);
   const onDesktops = namedTowns(trip, TOWN_ROOM.desktop);
@@ -243,15 +230,14 @@ export function RoadProfile({
           </span>
         ))}
 
-        {stops.map(({ id, at, lines: [name, charging] }, index) => (
+        {stops.map(({ id, at, name }, index) => (
           <div
             key={id}
             className="profile-stop"
             data-side={sides[index]}
             style={markStyle(at, roadAt(at))}
           >
-            <span className="font-medium">{name}</span>
-            {charging && <span className="text-white/80">{charging}</span>}
+            {name}
           </div>
         ))}
 
@@ -319,11 +305,11 @@ const markStyle = (x: number, y: number) =>
   ({ "--x": x.toFixed(4), "--y": y.toFixed(4) }) as CSSProperties;
 
 /** Each label stands after its line, or before it if it would touch the next. */
-function sidesOf(stops: { at: number; lines: string[] }[]) {
+function sidesOf(stops: { at: number; name: string }[]) {
   const sides: ("after" | "before")[] = [];
   let end = 1;
-  for (const { at, lines } of stops.toReversed()) {
-    const share = shareOf(lines);
+  for (const { at, name } of stops.toReversed()) {
+    const share = shareOf(name);
     const side = end - at < share ? "before" : "after";
     sides.unshift(side);
     end = side === "before" ? at - share : at;

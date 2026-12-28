@@ -7,15 +7,15 @@ import type { Content, ServiceId } from "@/content/types";
 import { fill, formatNumber } from "@/lib/format";
 
 const pictures: Record<ServiceId, { photo: PhotoInfo; focus: string }> = {
-  home: { photo: photos.tehranHomes, focus: "30% 45%" },
+  home: { photo: photos.tehranHomes, focus: "30% 42%" },
   fast: { photo: photos.besatChargers, focus: "58% 50%" },
   public: { photo: photos.tehranAlborz, focus: "38% 50%" },
   app: { photo: photos.filbandRoad, focus: "52% 45%" },
 };
 
-/** Four ways to charge, each with the place it belongs to. */
+/** Four ways to charge, each in its place and with what it does for one car. */
 export function Services({ content }: { content: Content }) {
-  const { services, locale } = content;
+  const { services, network, locale } = content;
 
   return (
     <section
@@ -39,6 +39,13 @@ export function Services({ content }: { content: Content }) {
             },
           };
         })}
+        text={services}
+        network={{
+          stations: facts.stations,
+          towns: facts.towns,
+          confirmed: facts.confirmed,
+          counted: network.stations,
+        }}
       >
         <Eyebrow>{services.eyebrow}</Eyebrow>
         <h2 id="services-title" className="type-title mt-3">

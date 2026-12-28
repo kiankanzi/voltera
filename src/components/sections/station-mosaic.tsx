@@ -11,6 +11,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 
+import { Amount } from "@/components/amount";
 import { Photo } from "@/components/photo";
 import type { AreaId } from "@/content/stations/types";
 import type { Content, Locale } from "@/content/types";
@@ -22,6 +23,7 @@ import { boards, compose, type BoardId } from "@/lib/mosaic";
 import type { IndexedStation, StationIndex } from "@/lib/station-index";
 import { showInNetwork } from "@/lib/show-in-network";
 import { scrolling } from "@/lib/travel";
+import { useWide } from "@/lib/use-wide";
 
 type AreaPhoto = {
   src: StaticImageData;
@@ -79,7 +81,8 @@ export function StationMosaic({
   locale: Locale;
 }) {
   const [lens, setLens] = useState<LensId>("all");
-  const [opened, setOpened] = useState<AreaId | null>(null);
+  const [chosen, setOpened] = useState<AreaId | null>();
+  const wide = useWide();
   const [moving, setMoving] = useState(false);
   const board = useRef<HTMLUListElement>(null);
 
@@ -113,11 +116,16 @@ export function StationMosaic({
     })
     .sort((a, b) => b.count - a.count);
 
+  // Beside each other there is room for one of them to be open from the start.
+  const first = areas[0].id;
+  const opened = chosen === undefined ? (wide ? first : null) : chosen;
+
   const countOf = (id: AreaId) =>
     areas.find((area) => area.id === id)!.shown.length;
-  const places = boardIds.map(
-    (id) => [id, compose(boards[id], countOf, opened)] as const,
-  );
+  const places = boardIds.map((id) => {
+    const open = chosen === undefined && boards[id].columns ? first : opened;
+    return [id, compose(boards[id], countOf, open)] as const;
+  });
 
   // What a picture says waits until it has its new size.
   useEffect(() => {
@@ -282,9 +290,13 @@ export function StationMosaic({
                     <span className="mosaic-name">
                       <span>{name}</span>{" "}
                       <span>
-                        {shown.length
-                          ? formatCount(shown.length, counted, locale)
-                          : text.none}
+                        {shown.length ? (
+                          <Amount>
+                            {formatCount(shown.length, counted, locale)}
+                          </Amount>
+                        ) : (
+                          text.none
+                        )}
                       </span>{" "}
                       {lens !== "all" && shown.length > 0 && (
                         <span className="mosaic-of-all">

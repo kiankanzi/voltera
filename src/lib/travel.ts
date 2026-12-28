@@ -69,8 +69,16 @@ export function followAnchor(anchor: string) {
     }
     target.scrollIntoView({ behavior: scrolling() });
     startFrom(target);
+
+    const section = target.closest("section") ?? target;
+    const topOf = () => section.getBoundingClientRect().top + window.scrollY;
+    const top = topOf();
     // What is there may have to open first. This tells it about the link.
     window.dispatchEvent(new HashChangeEvent("hashchange"));
+    // What changed above it may have moved it.
+    if (Math.abs(topOf() - top) >= 1) {
+      target.scrollIntoView({ behavior: scrolling() });
+    }
   });
 }
 
